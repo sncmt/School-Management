@@ -39,6 +39,17 @@ export const schoolLanguageNames = (max = 100) => ({ nameEn: optionalName(max), 
 export const nameIn = (language: "EN" | "BN", record: Names) =>
   (language === "BN" ? record.nameBn || record.nameEn : record.nameEn || record.nameBn) || "";
 
+/** Whether the text is written in Bangla (has Bangla letters). */
+export const isBangla = (text: string) => /[\u0980-\u09FF]/.test(text);
+
+/*
+ * A one-language field with an optional copy in the other language (father's name, class and
+ * section names), in the language asked: the main value when it is written in that language,
+ * else the other copy, else the main value as it is.
+ */
+export const inLanguage = (language: "EN" | "BN", main: string, alt: string | null | undefined) =>
+  isBangla(main) === (language === "BN") ? main : alt?.trim() || main;
+
 /** A record's name for messages and sorting: English if it has one, else Bangla. */
 export const displayName = (record: Names) => record.nameEn || record.nameBn || "";
 

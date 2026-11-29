@@ -26,12 +26,14 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { applyServerErrors } from "@/lib/auth/formErrors";
+import { fromEnBn, toEnBn } from "@/lib/i18n/names";
 import { useErrorMessage } from "@/lib/i18n/useErrorMessage";
 import type { AcademicTrack } from "@/lib/school/academicYears";
 import { useCreateClass, useUpdateClass, type SchoolClass } from "@/lib/school/classes";
 import { useInstitutionTracks } from "@/lib/school/tracks";
 import { TrackSwitch } from "@/components/school/years/TrackSwitch";
 import { classFormSchema, type ClassFormInput, type ClassFormValues } from "@/zod/schoolSetup";
+import { NameFields, useSchoolLanguage } from "../NameFields";
 
 type Props = {
   open: boolean;
@@ -59,7 +61,7 @@ export function ClassFormDialog({ open, schoolClass, nextLevel, onClose }: Props
   );
 }
 
-const FIELDS: FieldPath<ClassFormInput>[] = ["name", "numericLevel"];
+const FIELDS: FieldPath<ClassFormInput>[] = ["nameEn", "nameBn", "numericLevel"];
 
 function ClassForm({
   schoolClass,
@@ -79,31 +81,35 @@ function ClassForm({
   const saving = create.isPending || update.isPending;
   const tTracks = useTranslations("school.tracks");
   const { hasBoth, main } = useInstitutionTracks();
+  const language = useSchoolLanguage();
   // school or college (an institution with both); a new class from level 11 up is likely college
   const [track, setTrack] = useState<AcademicTrack>(
     schoolClass?.track ?? (hasBoth && nextLevel >= 11 ? "COLLEGE" : main),
   );
 
   const form = useForm<ClassFormInput, unknown, ClassFormValues>({
-    resolver: zodResolver(classFormSchema),
+    resolver: zodResolver(classFormSchema(language)),
     defaultValues: {
-      name: schoolClass?.name ?? "",
+      // the saved name and its other-language copy, each in the box of its language
+      ...toEnBn(schoolClass?.name, schoolClass?.nameAlt),
       numericLevel: String(schoolClass?.numericLevel ?? nextLevel),
     },
   });
 
-  const onSubmit = form.handleSubmit(async (values) => {
+  const onSubmit = form.handleSubmit(async ({ nameEn, nameBn, numericLevel }) => {
     setFormError(null);
+    // the name in the school's language is the class's name; the other one its ID-card copy
+    const names = fromEnBn(language, nameEn, nameBn);
     try {
       if (schoolClass) {
         await update.mutateAsync({
           classId: schoolClass.id,
-          body: { ...values, ...(hasBoth && track !== schoolClass.track ? { track } : {}) },
+          body: { ...names, numericLevel, ...(hasBoth && track !== schoolClass.track ? { track } : {}) },
         });
-        toast.success(t("updated", { name: values.name }));
+        toast.success(t("updated", { name: names.name }));
       } else {
-        await create.mutateAsync({ ...values, ...(hasBoth ? { track } : {}) });
-        toast.success(t("created", { name: values.name }));
+        await create.mutateAsync({ ...names, numericLevel, ...(hasBoth ? { track } : {}) });
+        toast.success(t("created", { name: names.name }));
       }
       onDone();
     } catch (error) {
@@ -116,18 +122,12 @@ function ClassForm({
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         <FormError message={formError} />
 
-        <FormField
+        {/* the school's language first and required: the name every page shows */}
+        <NameFields
           control={form.control}
-          name="name"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel required>{t("name")}</FormLabel>
-              <FormControl>
-                <Input placeholder={t("namePlaceholder")} autoFocus {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
+          labels={{ nameEn: t("nameEn"), nameBn: t("nameBn") }}
+          placeholders={{ nameEn: t("nameEnPlaceholder"), nameBn: t("nameBnPlaceholder") }}
+          autoFocus
         />
 
         <FormField

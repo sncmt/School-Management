@@ -221,7 +221,7 @@ export function PayView({ studentId, enrollments }: { studentId: string; enrollm
             <Input id="pay-day" type="date" value={day} max={today} onChange={(e) => setDay(e.target.value || today)} className="w-40" />
           </div>
           <Button className="ml-auto" size="lg" onClick={submit} disabled={!canSubmit}>
-            <HandCoins /> {record.isPending ? t("working") : t("submit", { amount: money(total) })}
+            <HandCoins /> {record.isPending ? t("working") : t("submit")}
           </Button>
         </div>
       </ListState>

@@ -8,6 +8,12 @@ const name = z
   .min(1, "Class name is required")
   .max(50, "Class name cannot exceed 50 characters");
 
+// the name in the other language ("ষষ্ঠ" for "Six"), for ID cards in that language; "" or null clears it
+const nameAlt = z.preprocess(
+  (v) => (typeof v === "string" && v.trim() === "" ? null : v),
+  z.string().trim().max(50, "Class name cannot exceed 50 characters").nullable().optional(),
+);
+
 // orders the classes and drives promotion: Nursery = 0, Class 1 = 1 ... Class 12 = 12
 const numericLevel = z
   .number({ error: "Level is required" })
@@ -16,11 +22,11 @@ const numericLevel = z
   .max(30, "Level cannot be more than 30");
 
 // school or college (an institution with both); the others get their one track
-const createClass = z.object({ name, numericLevel, track: trackSchema.optional() });
+const createClass = z.object({ name, nameAlt, numericLevel, track: trackSchema.optional() });
 
 // missing = leave as it is
 const updateClass = z
-  .strictObject({ name: name.optional(), numericLevel: numericLevel.optional(), track: trackSchema.optional() })
+  .strictObject({ name: name.optional(), nameAlt, numericLevel: numericLevel.optional(), track: trackSchema.optional() })
   .refine((d) => Object.keys(d).length > 0, { message: "Provide at least one field to update" });
 
 const classIdParams = z.object({ classId: idSchema("Class id") });

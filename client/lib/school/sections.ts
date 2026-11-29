@@ -25,6 +25,8 @@ export type SectionYearConfig = {
 export type Section = {
   id: string;
   name: string;
+  // the name in the other language ("ক" for "A"), for ID cards in that language
+  nameAlt: string | null;
   // the class's automatic section: its name is never shown
   isDefault: boolean;
   class: { id: string; name: string; numericLevel: number };
@@ -60,11 +62,13 @@ export const sectionsApi = {
   list: async () => (await httpClient.get<ApiResponse<SectionList>>("/section")).data.data,
 
   // every class gets every name; existing pairs are skipped
-  create: async (body: { classIds: string[]; names: string[] }) =>
+  // namesAlt: each name in the other language, in the same order (optional)
+  create: async (body: { classIds: string[]; names: string[]; namesAlt?: string[] }) =>
     (await httpClient.post<ApiResponse<CreateSectionsResult>>("/section/create", body)).data.data,
 
-  rename: async ({ sectionId, name }: { sectionId: string; name: string }) =>
-    (await httpClient.patch<ApiResponse<Section>>(`/section/${sectionId}`, { name })).data.data,
+  // nameAlt: "" or null clears it; left out leaves it
+  rename: async ({ sectionId, name, nameAlt }: { sectionId: string; name: string; nameAlt?: string | null }) =>
+    (await httpClient.patch<ApiResponse<Section>>(`/section/${sectionId}`, { name, ...(nameAlt !== undefined ? { nameAlt } : {}) })).data.data,
 
   // with what was done in it; its students stay, unplaced (super admin)
   remove: async ({ sectionId, reason }: { sectionId: string; reason?: string }) => {

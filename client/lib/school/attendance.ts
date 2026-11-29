@@ -84,7 +84,7 @@ export type Absentees = {
   date: string;
   total: number;
   items: {
-    student: StudentBrief & { guardianName: string | null; guardianPhone: string | null; phone: string | null; fatherName: string };
+    student: StudentBrief & { guardianName: string | null; guardianPhone: string | null; phone: string | null; fatherNameBn: string | null; fatherNameEn: string | null };
     rollNumber: string | null;
     note: string | null;
     class: { id: string; name: string; numericLevel: number };

@@ -40,7 +40,7 @@ const ownChild = async (auth: Auth, studentId: string) => {
   const student = guardian
     ? await prisma.student.findFirst({
         where: { id: studentId, schoolId: auth.schoolId!, userId: auth.userId },
-        select: { id: true, nameEn: true, admissionNo: true, phone: true, guardianPhone: true, email: true, presentAddress: true, fatherName: true },
+        select: { id: true, nameEn: true, admissionNo: true, phone: true, guardianPhone: true, email: true, presentAddress: true, fatherNameEn: true, fatherNameBn: true },
       })
     : null;
   if (!student) throw new AppError("Student not found!", httpStatus.NOT_FOUND);
@@ -109,7 +109,7 @@ const start = async (auth: Auth, studentId: string, feeIds: string[]) => {
       cancelUrl: back("cancel"),
       ipnUrl: back("ipn"),
       productName: `School fees: ${student.nameEn} (${student.admissionNo})`,
-      customer: { name: user?.fullname ?? student.fatherName, phone, email: user?.email ?? student.email, address: student.presentAddress },
+      customer: { name: user?.fullname ?? student.fatherNameEn ?? student.fatherNameBn ?? student.nameEn, phone, email: user?.email ?? student.email, address: student.presentAddress },
       valueA: schoolId,
       valueB: studentId,
     });

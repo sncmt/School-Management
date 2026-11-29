@@ -6,11 +6,29 @@ import type { ApiResponse } from "@/lib/api/types";
 import { uploadFile } from "@/lib/api/upload";
 import type { Gender } from "./teachers";
 
+export type ParentNames = { fatherNameBn: string | null; fatherNameEn: string | null; motherNameBn: string | null; motherNameEn: string | null };
+
+/** A student's father as a bilingual name: `name(fatherOf(s))` gives it in the current language ("" when not given). */
+export const fatherOf = (s: Partial<ParentNames>) => ({ nameEn: s.fatherNameEn ?? null, nameBn: s.fatherNameBn ?? null });
+/** The same for the mother. */
+export const motherOf = (s: Partial<ParentNames>) => ({ nameEn: s.motherNameEn ?? null, nameBn: s.motherNameBn ?? null });
+
 export const STUDENT_STATUSES = ["ACTIVE", "INACTIVE", "SUSPENDED", "GRADUATED"] as const;
 export type StudentStatus = (typeof STUDENT_STATUSES)[number];
 
 export const RELIGIONS = ["ISLAM", "HINDUISM", "CHRISTIANITY", "BUDDHISM", "OTHER"] as const;
 export type Religion = (typeof RELIGIONS)[number];
+
+// A+ A- B+ B- AB+ AB- O+ O-
+export const BLOOD_GROUPS = ["A_POS", "A_NEG", "B_POS", "B_NEG", "AB_POS", "AB_NEG", "O_POS", "O_NEG"] as const;
+export type BloodGroup = (typeof BLOOD_GROUPS)[number];
+
+/* "B_POS" -> "B+" (English) or "বি+" (Bangla), as printed. */
+export const bloodGroupLabel = (group: BloodGroup, language: "EN" | "BN" = "EN") => {
+  const [type, sign] = group.split("_");
+  const letters = language === "BN" ? ({ A: "এ", B: "বি", AB: "এবি", O: "ও" } as Record<string, string>)[type] : type;
+  return `${letters}${sign === "POS" ? "+" : "−"}`;
+};
 
 export type EnrollmentStatus = "ACTIVE" | "PROMOTED" | "REPEATED" | "TRANSFERRED" | "WITHDRAWN" | "GRADUATED";
 // new to the school that year (admission fee) or an old student (re-admission fee)
@@ -38,8 +56,12 @@ export type Student = {
   nameBn: string;
   dob: string | null;
   gender: Gender;
-  fatherName: string;
-  motherName: string;
+  bloodGroup: BloodGroup | null;
+  // the parents' names in Bangla and in English, each optional (see fatherOf / motherOf)
+  fatherNameBn: string | null;
+  fatherNameEn: string | null;
+  motherNameBn: string | null;
+  motherNameEn: string | null;
   // the family's login number (+8801XXXXXXXXX); siblings share it
   phone: string | null;
   email: string | null;
@@ -110,8 +132,13 @@ export type StudentProfileBody = {
   gender: Gender;
   religion: Religion;
   dob: string; // YYYY-MM-DD
-  fatherName: string;
-  motherName: string;
+  // "" = not given (clears it when editing)
+  bloodGroup: BloodGroup | "";
+  // the parents' names in each language ("" = none; clears it when editing)
+  fatherNameBn: string;
+  fatherNameEn: string;
+  motherNameBn: string;
+  motherNameEn: string;
   guardianName: string;
   guardianPhone: string;
   phone: string;

@@ -133,7 +133,7 @@ export type Receipt = Payment & {
     email: string | null;
     language: "EN" | "BN";
   } | null;
-  student: StudentRef & { fatherName: string | null; guardianName: string | null };
+  student: StudentRef & { fatherNameBn: string | null; fatherNameEn: string | null; guardianName: string | null };
   enrollment: {
     rollNumber: string | null;
     academicYear: { id: string; name: string };

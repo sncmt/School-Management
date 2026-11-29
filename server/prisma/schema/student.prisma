@@ -9,8 +9,14 @@ model Student {
   nameBn           String
   dob              DateTime?
   gender           Gender
-  fatherName       String
-  motherName       String
+  // optional; printed on the ID card
+  bloodGroup       BloodGroup?
+  // the parents names in Bangla and in English, each optional; screens and cards show the one
+  // of their language, else the other
+  fatherNameBn     String?
+  fatherNameEn     String?
+  motherNameBn     String?
+  motherNameEn     String?
   // login number of the family account (+8801XXXXXXXXX). Optional: a student can be
   // admitted without one. Not unique, because siblings share it.
   phone            String?
@@ -44,7 +50,8 @@ model Student {
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
 
-  @@unique([schoolId, nameEn, nameBn, fatherName])
+  // duplicates (same names, parents and family login) are checked by the service
+  @@index([schoolId, nameEn])
   @@unique([schoolId, admissionNo])
   @@index([userId])
   @@index([schoolId, status])

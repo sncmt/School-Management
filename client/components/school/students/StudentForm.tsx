@@ -37,11 +37,14 @@ import { useYearLabel } from "@/components/school/years/TrackSwitch";
 import { useClasses } from "@/lib/school/classes";
 import { useGroups } from "@/lib/school/groups";
 import {
+  BLOOD_GROUPS,
+  bloodGroupLabel,
   localPhone,
   RELIGIONS,
   useAdmitStudent,
   useSetStudentPhoto,
   useUpdateStudent,
+  type BloodGroup,
   type FamilyAccount,
   type Religion,
   type StudentDetail,
@@ -60,13 +63,13 @@ import { FamilyCredentialsDialog, type FamilyCredentials } from "./FamilyCredent
 
 // the section is required only for a class that has sections (see `required` below)
 const REQUIRED = new Set<FieldPath<StudentFormInput>>([
-  "nameEn", "nameBn", "gender", "religion", "fatherName", "motherName", "classId", "admissionDate",
+  "nameEn", "nameBn", "gender", "religion", "classId", "admissionDate",
 ]);
 
 const NO_GROUP = "none"; // Select can't hold an empty value
 
 const FIELDS: FieldPath<StudentFormInput>[] = [
-  "nameEn", "nameBn", "gender", "religion", "dob", "fatherName", "motherName", "guardianName", "guardianPhone",
+  "nameEn", "nameBn", "gender", "bloodGroup", "religion", "dob", "fatherNameBn", "fatherNameEn", "motherNameBn", "motherNameEn", "guardianName", "guardianPhone",
   "phone", "email", "whatsApp", "presentAddress", "permanentAddress", "admissionNo", "admissionDate", "classId", "sectionId",
   "groupId", "rollNumber",
 ];
@@ -75,10 +78,13 @@ const initialValues = (student?: StudentDetail): StudentFormInput => ({
   nameEn: student?.nameEn ?? "",
   nameBn: student?.nameBn ?? "",
   gender: student?.gender ?? "",
+  bloodGroup: student?.bloodGroup ?? "",
   religion: student?.religion ?? "",
   dob: student?.dob ? dayKey(student.dob) : "",
-  fatherName: student?.fatherName ?? "",
-  motherName: student?.motherName ?? "",
+  fatherNameBn: student?.fatherNameBn ?? "",
+  fatherNameEn: student?.fatherNameEn ?? "",
+  motherNameBn: student?.motherNameBn ?? "",
+  motherNameEn: student?.motherNameEn ?? "",
   guardianName: student?.guardianName ?? "",
   guardianPhone: localPhone(student?.guardianPhone ?? null),
   phone: localPhone(student?.phone ?? null),
@@ -192,7 +198,7 @@ export function StudentForm({ student }: { student?: StudentDetail }) {
       form.setError("sectionId", { message: "validation.sectionRequired" }, { shouldFocus: true });
       return;
     }
-    const profile = { ...rest, gender: rest.gender as Gender, religion: rest.religion as Religion } satisfies StudentProfileBody;
+    const profile = { ...rest, gender: rest.gender as Gender, religion: rest.religion as Religion, bloodGroup: rest.bloodGroup as BloodGroup | "" } satisfies StudentProfileBody;
     // when editing, the admission date goes only when it changed (it needs its own permission)
     const dateChange = student && admissionDate !== dayKey(student.admissionDate) ? { admissionDate } : {};
 
@@ -353,6 +359,12 @@ export function StudentForm({ student }: { student?: StudentDetail }) {
                 RELIGIONS.map((r) => ({ value: r, label: tReligion(r) })),
               )}
               {textField("dob", t("dob"), { type: "date", max: new Date().toISOString().slice(0, 10) })}
+              {selectField(
+                "bloodGroup",
+                t("bloodGroup"),
+                [{ value: NO_GROUP, label: t("bloodGroupNone") }, ...BLOOD_GROUPS.map((b) => ({ value: b, label: bloodGroupLabel(b) }))],
+                { emptyValue: NO_GROUP },
+              )}
               {isEdit && textField("admissionNo", t("admissionNo"))}
               <div className="sm:col-span-2">
                 {textField(
@@ -417,8 +429,13 @@ export function StudentForm({ student }: { student?: StudentDetail }) {
 
           <Band title={t("sections.family")} hint={t("sectionHints.family")}>
             <div className={FIELDS_GRID}>
-              {textField("fatherName", t("fatherName"))}
-              {textField("motherName", t("motherName"))}
+              {/* each parent in Bangla and English, all optional; the school's language first */}
+              {(language === "BN"
+                ? (["fatherNameBn", "fatherNameEn", "motherNameBn", "motherNameEn"] as const)
+                : (["fatherNameEn", "fatherNameBn", "motherNameEn", "motherNameBn"] as const)
+              ).map((field) => (
+                <div key={field}>{textField(field, t(field), { lang: field.endsWith("Bn") ? "bn" : "en" })}</div>
+              ))}
               {textField("guardianName", t("guardianName"), {}, t("guardianNameHint"))}
               {textField("guardianPhone", t("guardianPhone"), { type: "tel", inputMode: "tel" })}
             </div>

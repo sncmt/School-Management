@@ -4,7 +4,8 @@ import { prisma } from "../../../../lib/prisma";
 import { AppError } from "../../errorHandler/AppError";
 import { fileUrl } from "../../shared/storage";
 import { requireYear, trackOfSection } from "../../shared/academicYears";
-import { idCardSettingsSchema, type IdCardSettings, type IdCardsQuery } from "./idCard.validation";
+import { isBangla } from "../../shared/names";
+import { idCardSettingsSchema, legacyIdCardTextSchema, type IdCardSettings, type IdCardsQuery } from "./idCard.validation";
 
 /*
  * Student ID cards: the school's chosen design, and one card per student on roll in a
@@ -17,15 +18,37 @@ const DEFAULT_TEXT = {
   BN: { backText: "এই কার্ডটি বিদ্যালয়ের সম্পত্তি। কেউ পেলে অনুগ্রহ করে বিদ্যালয়ের অফিসে ফেরত দিন।", signatureLabel: "প্রধান শিক্ষক" },
 } as const;
 
-/* The design, every field filled in (the defaults where nothing was saved). */
+/*
+ * The design, every field filled in: the note and the signature label in both languages (the
+ * defaults where nothing was saved), and the address in both ("" = the school's own address).
+ */
 const getSettings = async (schoolId: string): Promise<Required<IdCardSettings>> => {
   const [row, school] = await Promise.all([
     prisma.idCardSetting.findUnique({ where: { schoolId }, select: { settings: true } }),
     prisma.school.findUnique({ where: { id: schoolId }, select: { language: true } }),
   ]);
   const settings = idCardSettingsSchema.parse(row?.settings ?? {});
-  const text = DEFAULT_TEXT[school?.language ?? "BN"];
-  return { ...settings, backText: settings.backText ?? text.backText, signatureLabel: settings.signatureLabel ?? text.signatureLabel };
+  // a design saved with one note and one signature label: each goes to the language it is written in
+  const legacy = legacyIdCardTextSchema.parse(row?.settings ?? {});
+  const legacyIn = (language: "EN" | "BN", text: string | undefined) =>
+    text?.trim() && isBangla(text) === (language === "BN") ? text : undefined;
+  const filled = (language: "EN" | "BN") => ({
+    backText: settings[`backText${language === "EN" ? "En" : "Bn"}`] ?? legacyIn(language, legacy.backText) ?? DEFAULT_TEXT[language].backText,
+    signatureLabel:
+      settings[`signatureLabel${language === "EN" ? "En" : "Bn"}`] ?? legacyIn(language, legacy.signatureLabel) ?? DEFAULT_TEXT[language].signatureLabel,
+  });
+  const en = filled("EN");
+  const bn = filled("BN");
+  return {
+    ...settings,
+    language: settings.language ?? school?.language ?? "BN",
+    addressEn: settings.addressEn ?? "",
+    addressBn: settings.addressBn ?? "",
+    backTextEn: en.backText,
+    backTextBn: bn.backText,
+    signatureLabelEn: en.signatureLabel,
+    signatureLabelBn: bn.signatureLabel,
+  };
 };
 
 const saveSettings = async (schoolId: string, userId: string, data: IdCardSettings) => {
@@ -64,10 +87,10 @@ const getCards = async (schoolId: string, query: IdCardsQuery) => {
       select: {
         id: true,
         rollNumber: true,
-        class: { select: { id: true, name: true, numericLevel: true } },
-        section: { select: { id: true, name: true, isDefault: true } },
+        class: { select: { id: true, name: true, nameAlt: true, numericLevel: true } },
+        section: { select: { id: true, name: true, nameAlt: true, isDefault: true } },
         group: { select: { id: true, nameEn: true, nameBn: true } },
-        student: { select: { id: true, nameEn: true, nameBn: true, fatherName: true, admissionNo: true, photo: true, phone: true, guardianPhone: true } },
+        student: { select: { id: true, nameEn: true, nameBn: true, fatherNameBn: true, fatherNameEn: true, bloodGroup: true, admissionNo: true, photo: true, phone: true, guardianPhone: true } },
       },
     }),
   ]);

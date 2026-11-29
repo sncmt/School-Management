@@ -179,7 +179,9 @@ const createSections = async (schoolId: string, data: CreateSectionPayload) => {
 
         replacedDefaultSections += await removeUnusedDefaults(tx, schoolId, schoolClass.id);
         for (const name of names) {
-          created.push(await tx.section.create({ data: { schoolId, classId: schoolClass.id, name }, include: sectionInclude }));
+          // its name in the other language: the one at the same place in the list
+          const nameAlt = data.namesAlt?.[data.names.indexOf(name)] || null;
+          created.push(await tx.section.create({ data: { schoolId, classId: schoolClass.id, name, nameAlt }, include: sectionInclude }));
         }
       }
 
@@ -242,7 +244,12 @@ const getSectionById = async (schoolId: string, sectionId: string, query: Sectio
 /* Rename only. A section never moves to another class: enrollments store both. */
 const updateSection = async (schoolId: string, sectionId: string, data: UpdateSectionPayload) => {
   const section = await findSection(schoolId, sectionId);
-  if (data.name === section.name) return section;
+  const altChanges = data.nameAlt !== undefined && data.nameAlt !== section.nameAlt;
+  if (data.name === section.name && !altChanges) return section;
+  // only the other-language name: nothing else changes (a default section stays default)
+  if (data.name === section.name) {
+    return prisma.section.update({ where: { id: sectionId }, data: { nameAlt: data.nameAlt }, include: sectionInclude });
+  }
 
   try {
     return await prisma.$transaction(async (tx) => {
@@ -251,7 +258,7 @@ const updateSection = async (schoolId: string, sectionId: string, data: UpdateSe
       return tx.section.update({
         where: { id: sectionId },
         // a renamed default is an ordinary section from now on
-        data: { name: data.name, isDefault: false },
+        data: { name: data.name, isDefault: false, ...(data.nameAlt !== undefined ? { nameAlt: data.nameAlt } : {}) },
         include: sectionInclude,
       });
     });

@@ -154,7 +154,8 @@
     "titleBnRequired": "Bangla title is required",
     "bodyEnRequired": "English text is required",
     "bodyBnRequired": "Bangla text is required",
-    "packageRequired": "Choose a package"
+    "packageRequired": "Choose a package",
+    "sectionNamesCount": "Give one name for each section, in the same order"
   },
   "auth": {
     "email": "Email",
@@ -844,14 +845,16 @@
         "addTitle": "New class",
         "editTitle": "Edit class",
         "addDescription": "A class starts with one section. Add more sections when the class is split.",
-        "name": "Name",
-        "namePlaceholder": "Class 6",
         "level": "Level",
         "levelHint": "Orders the classes and decides promotion: Nursery 0, Class 1 is 1, Class 10 is 10.",
         "save": "Save",
         "saving": "Saving…",
         "created": "{name} created.",
-        "updated": "{name} updated."
+        "updated": "{name} updated.",
+        "nameEn": "Name (English)",
+        "nameBn": "Name (Bangla)",
+        "nameEnPlaceholder": "e.g. Six",
+        "nameBnPlaceholder": "e.g. ষষ্ঠ"
       }
     },
     "sections": {
@@ -886,22 +889,24 @@
         "classes": "Classes",
         "selectAll": "Select all",
         "clear": "Clear",
-        "names": "Section names",
-        "namesHint": "Separate names with commas, like A, B, C.",
         "preview": "{count, plural, =0 {Nothing to add yet} one {Adds # section} other {Adds # sections}}",
         "save": "Add sections",
         "saving": "Adding…",
         "created": "{count, plural, one {# section added} other {# sections added}}",
         "skipped": "Already there, so skipped: {list}",
-        "nothingNew": "Every chosen class already has these sections."
+        "nothingNew": "Every chosen class already has these sections.",
+        "namesEn": "Names (English)",
+        "namesBn": "Names (Bangla)",
+        "namesBothHint": "Separate names with commas. Give the other language's names in the same order (A, B and ক, খ), or leave it empty."
       },
       "renameDialog": {
         "title": "Rename section",
         "defaultNote": "This is the class's automatic section. Naming it makes it an ordinary section.",
-        "name": "Name",
         "save": "Save",
         "saving": "Saving…",
-        "renamed": "Section renamed to {name}."
+        "renamed": "Section renamed to {name}.",
+        "nameEn": "Name (English)",
+        "nameBn": "Name (Bangla)"
       },
       "settingsDialog": {
         "title": "{className} {section}: settings for {year}",
@@ -1491,7 +1496,13 @@
         "admissionDateLocked": "Changing it needs the Change Admission Date permission.",
         "admissionTypeHint": "Entering students who were already at the school? Choose Old.",
         "academicYear": "Academic year",
-        "currentYearOption": "{year} (current)"
+        "currentYearOption": "{year} (current)",
+        "bloodGroup": "Blood group",
+        "bloodGroupNone": "Not given",
+        "fatherNameBn": "Father's name (Bangla)",
+        "fatherNameEn": "Father's name (English)",
+        "motherNameBn": "Mother's name (Bangla)",
+        "motherNameEn": "Mother's name (English)"
       },
       "credentials": {
         "title": "Family login for {name}",
@@ -1525,7 +1536,8 @@
           "email": "Email",
           "whatsApp": "WhatsApp",
           "presentAddress": "Present address",
-          "permanentAddress": "Permanent address"
+          "permanentAddress": "Permanent address",
+          "bloodGroup": "Blood group"
         },
         "loginState": {
           "active": "Has set their own password",
@@ -3227,7 +3239,7 @@
           "transactionRef": "Transaction ID",
           "refPlaceholder": "e.g. bKash TrxID",
           "date": "Date",
-          "submit": "Take {amount}",
+          "submit": "Collect fee",
           "working": "Saving…",
           "done": "{amount} received. Receipt {no}.",
           "paidYear": "Paid fees of",
@@ -4701,23 +4713,17 @@
         "saving": "Saving…",
         "undo": "Undo changes",
         "saved": "ID card design saved",
-        "preview": "Preview"
-      },
-      "card": {
-        "title": "Student ID card",
-        "father": "Father",
-        "class": "Class",
-        "section": "Section",
-        "roll": "Roll",
-        "admissionNo": "Adm. no",
-        "mobile": "Mobile",
-        "year": "Year",
-        "validFor": "Academic year {year}"
-      },
-      "sample": {
-        "name": "Ayesha Rahman",
-        "father": "Abdur Rahman",
-        "class": "Eight"
+        "preview": "Preview",
+        "previewEnlarged": "Enlarged",
+        "previewActual": "Actual size",
+        "previewEnlargedNote": "Enlarged to read on screen. Printed cards are the real ID card size, 54 × 85.6 mm.",
+        "previewActualNote": "About the size the card prints at (54 × 85.6 mm), depending on your screen.",
+        "language": "Card language",
+        "languageHint": "Cards print in this language, whatever language the website is in. Father's, class and section names show in it when their second-language name is filled in, otherwise as typed.",
+        "texts": "Card text in both languages",
+        "textsHint": "Fill in both: a card prints the one in its language.",
+        "address": "School address",
+        "addressHint": "Left empty: the school's address as saved by the platform."
       },
       "single": {
         "title": "ID card",

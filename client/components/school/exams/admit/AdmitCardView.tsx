@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useLocalizedName } from "@/lib/i18n/names";
 import type { AdmitCard, AdmitCardSheet } from "@/lib/school/admitCards";
+import { fatherOf, motherOf } from "@/lib/school/students";
 
 /*
  * One admit card: half an A4 sheet (190 x 134 mm inside the print margins), in the result
@@ -53,10 +54,10 @@ export function AdmitCardView({ sheet, card }: { sheet: Omit<AdmitCardSheet, "ca
             <span className="text-[14.5px] font-bold">{name(card.student)}</span>
           </Row>
           <Row label={t("father")} wide>
-            {card.student.fatherName}
+            {name(fatherOf(card.student)) || "—"}
           </Row>
           <Row label={t("mother")} wide>
-            {card.student.motherName}
+            {name(motherOf(card.student)) || "—"}
           </Row>
           <Row label={t("class")}>{card.class.name}</Row>
           <Row label={t("roll")}>

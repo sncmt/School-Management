@@ -30,6 +30,8 @@ const profileFields = {
   nameEn: name("validation.englishNameRequired"),
   nameBn: name("validation.banglaNameRequired"),
   gender: z.enum(["MALE", "FEMALE", "OTHER", ""]).refine((v) => v !== "", "validation.genderRequired"),
+  // optional; "" = not given
+  bloodGroup: z.enum(["A_POS", "A_NEG", "B_POS", "B_NEG", "AB_POS", "AB_NEG", "O_POS", "O_NEG", ""]),
   religion: z
     .enum(["ISLAM", "HINDUISM", "CHRISTIANITY", "BUDDHISM", "OTHER", ""])
     .refine((v) => v !== "", "validation.religionRequired"),
@@ -37,8 +39,11 @@ const profileFields = {
     .string()
     .regex(/^(\d{4}-\d{2}-\d{2})?$/)
     .refine((v) => !v || new Date(v).getTime() < Date.now(), "validation.dobPast"),
-  fatherName: name("validation.fatherNameRequired"),
-  motherName: name("validation.motherNameRequired"),
+  // the parents' names in Bangla and in English, each optional
+  fatherNameBn: text(100),
+  fatherNameEn: text(100),
+  motherNameBn: text(100),
+  motherNameEn: text(100),
   guardianName: text(100),
   guardianPhone: optionalPhone,
   phone: optionalPhone,

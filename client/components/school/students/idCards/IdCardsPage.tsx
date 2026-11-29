@@ -192,21 +192,28 @@ function DesignTab({ canManage }: { canManage: boolean }) {
   return <Designer key={settings.dataUpdatedAt} saved={settings.data} canManage={canManage} />;
 }
 
-/* A made-up student for the previews. */
-const useSample = (): { card: IdCard; year: IdCardYear } => {
-  const t = useTranslations("school.idCards.sample");
-  return {
-    card: {
-      id: "sample",
-      rollNumber: "12",
-      class: { id: "c", name: t("class"), numericLevel: 8 },
-      section: { id: "s", name: "A", isDefault: false },
-      group: null,
-      student: { id: "st", nameEn: t("name"), nameBn: t("name"), fatherName: t("father"), admissionNo: "2026-0045", photo: null, mobile: "+8801712345678" },
+/* A made-up student for the previews, with every name in both languages so either card language shows fully. */
+const useSample = (): { card: IdCard; year: IdCardYear } => ({
+  card: {
+    id: "sample",
+    rollNumber: "12",
+    class: { id: "c", name: "Eight", nameAlt: "অষ্টম", numericLevel: 8 },
+    section: { id: "s", name: "A", nameAlt: "ক", isDefault: false },
+    group: null,
+    student: {
+      id: "st",
+      nameEn: "Ayesha Rahman",
+      nameBn: "আয়েশা রহমান",
+      fatherNameBn: "আব্দুর রহমান",
+      fatherNameEn: "Abdur Rahman",
+      bloodGroup: "B_POS",
+      admissionNo: "2026-0045",
+      photo: null,
+      mobile: "+8801712345678",
     },
-    year: { id: "y", name: String(new Date().getFullYear()), startDate: "", endDate: "" },
-  };
-};
+  },
+  year: { id: "y", name: String(new Date().getFullYear()), startDate: "", endDate: "" },
+});
 
 function Designer({ saved, canManage }: { saved: IdCardSettings; canManage: boolean }) {
   const t = useTranslations("school.idCards.design");
@@ -215,6 +222,8 @@ function Designer({ saved, canManage }: { saved: IdCardSettings; canManage: bool
   const save = useSaveIdCardSettings();
   const sample = useSample();
   const [s, setS] = useState(saved);
+  // the preview: enlarged to read on screen, or at the card's real printed size
+  const [actualSize, setActualSize] = useState(false);
   const set = <K extends keyof IdCardSettings>(k: K, v: IdCardSettings[K]) => setS((x) => ({ ...x, [k]: v }));
   const dirty = JSON.stringify(s) !== JSON.stringify(saved);
   // the real school (with its address) once loaded; the login's name and logo until then
@@ -249,8 +258,33 @@ function Designer({ saved, canManage }: { saved: IdCardSettings; canManage: bool
         </div>
       </section>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto]">
-        <section className="space-y-4 rounded-2xl border border-border/70 bg-card p-5">
+      {/* side by side only when the settings still get room: the enlarged preview is ~780px wide */}
+      <div
+        className={cn(
+          "grid gap-5",
+          actualSize ? "xl:grid-cols-[minmax(22rem,1fr)_auto]" : "min-[1600px]:grid-cols-[minmax(24rem,1fr)_auto]",
+        )}
+      >
+        <section className="min-w-0 space-y-4 rounded-2xl border border-border/70 bg-card p-5">
+          {/* the language printed on the cards, whatever language the website is in */}
+          <div className="space-y-2">
+            <Label>{t("language")}</Label>
+            <div className="inline-flex rounded-lg border bg-muted/60 p-0.5 text-sm font-medium">
+              {(["BN", "EN"] as const).map((language) => (
+                <button
+                  key={language}
+                  type="button"
+                  disabled={!canManage}
+                  onClick={() => set("language", language)}
+                  aria-pressed={s.language === language}
+                  className={cn("rounded-md px-3 py-1", s.language === language ? "bg-card shadow-sm" : "text-muted-foreground hover:text-foreground")}
+                >
+                  {language === "BN" ? "বাংলা" : "English"}
+                </button>
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground">{t("languageHint")}</p>
+          </div>
           <div className="space-y-2">
             <Label>{t("colour")}</Label>
             <div className="flex flex-wrap items-center gap-2">
@@ -285,18 +319,41 @@ function Designer({ saved, canManage }: { saved: IdCardSettings; canManage: bool
               <Switch checked={s[k]} disabled={!canManage} onCheckedChange={(v) => set(k, v)} />
             </label>
           ))}
-          {s.showBack && (
-            <>
-              <div className="space-y-1.5">
-                <Label htmlFor="id-back">{t("backText")}</Label>
-                <Textarea id="id-back" rows={3} maxLength={300} value={s.backText} disabled={!canManage} onChange={(e) => set("backText", e.target.value)} />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="id-sign">{t("signatureLabel")}</Label>
-                <Input id="id-sign" maxLength={40} value={s.signatureLabel} disabled={!canManage} onChange={(e) => set("signatureLabel", e.target.value)} className="sm:w-64" />
-              </div>
-            </>
-          )}
+          {/* the card's texts in both languages: a card prints the ones of its language */}
+          <div className="space-y-4 border-t pt-4">
+            <div>
+              <h3 className="text-sm font-semibold">{t("texts")}</h3>
+              <p className="text-xs text-muted-foreground">{t("textsHint")}</p>
+            </div>
+            <BilingualField
+              label={t("address")}
+              hint={t("addressHint")}
+              values={[s.addressEn, s.addressBn]}
+              placeholder={school?.address ?? ""}
+              maxLength={300}
+              disabled={!canManage}
+              onChange={(en, bn) => setS((x) => ({ ...x, addressEn: en, addressBn: bn }))}
+            />
+            {s.showBack && (
+              <>
+                <BilingualField
+                  label={t("backText")}
+                  values={[s.backTextEn, s.backTextBn]}
+                  maxLength={300}
+                  multiline
+                  disabled={!canManage}
+                  onChange={(en, bn) => setS((x) => ({ ...x, backTextEn: en, backTextBn: bn }))}
+                />
+                <BilingualField
+                  label={t("signatureLabel")}
+                  values={[s.signatureLabelEn, s.signatureLabelBn]}
+                  maxLength={40}
+                  disabled={!canManage}
+                  onChange={(en, bn) => setS((x) => ({ ...x, signatureLabelEn: en, signatureLabelBn: bn }))}
+                />
+              </>
+            )}
+          </div>
           {canManage && (
             <div className="flex gap-2 pt-2">
               <Button
@@ -313,14 +370,77 @@ function Designer({ saved, canManage }: { saved: IdCardSettings; canManage: bool
         </section>
 
         {/* the chosen design, front and back */}
-        <section className="space-y-2">
-          <h2 className="font-semibold">{t("preview")}</h2>
-          <div className="flex flex-wrap gap-4 rounded-xl border bg-muted/40 p-4">
-            <IdCardFront school={school} settings={s} year={sample.year} card={sample.card} />
-            {s.showBack && <IdCardBack school={school} settings={s} year={sample.year} />}
+        <section className="min-w-0 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-semibold">{t("preview")}</h2>
+            <div className="inline-flex rounded-lg border bg-muted/60 p-0.5 text-[13px] font-medium">
+              {([false, true] as const).map((actual) => (
+                <button
+                  key={String(actual)}
+                  type="button"
+                  onClick={() => setActualSize(actual)}
+                  aria-pressed={actualSize === actual}
+                  className={cn("rounded-md px-2.5 py-1", actualSize === actual ? "bg-card shadow-sm" : "text-muted-foreground hover:text-foreground")}
+                >
+                  {t(actual ? "previewActual" : "previewEnlarged")}
+                </button>
+              ))}
+            </div>
           </div>
+          <div className="overflow-x-auto rounded-xl border bg-muted/40 p-4">
+            {/* zoom only enlarges this preview on screen; printed cards stay 54 x 85.6 mm */}
+            <div className={cn("flex flex-wrap justify-center gap-4", !actualSize && "[zoom:1.35] sm:[zoom:1.75]")}>
+              <IdCardFront school={school} settings={s} year={sample.year} card={sample.card} />
+              {s.showBack && <IdCardBack school={school} settings={s} year={sample.year} />}
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground">{t(actualSize ? "previewActualNote" : "previewEnlargedNote")}</p>
         </section>
       </div>
+    </div>
+  );
+}
+
+/* One card text in English and Bangla, side by side (stacked on a phone). */
+function BilingualField({
+  label,
+  hint,
+  values: [en, bn],
+  placeholder,
+  maxLength,
+  multiline,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  hint?: string;
+  values: [string, string];
+  placeholder?: string;
+  maxLength: number;
+  multiline?: boolean;
+  disabled?: boolean;
+  onChange: (en: string, bn: string) => void;
+}) {
+  const fields = [
+    { lang: "en", tag: "English", value: en, set: (v: string) => onChange(v, bn) },
+    { lang: "bn", tag: "বাংলা", value: bn, set: (v: string) => onChange(en, v) },
+  ] as const;
+  return (
+    <div className="space-y-1.5">
+      <Label>{label}</Label>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {fields.map((f) => (
+          <div key={f.lang} className="space-y-1">
+            <span className="text-xs font-medium text-muted-foreground">{f.tag}</span>
+            {multiline ? (
+              <Textarea lang={f.lang} rows={3} maxLength={maxLength} value={f.value} placeholder={placeholder} disabled={disabled} aria-label={`${label} (${f.tag})`} onChange={(e) => f.set(e.target.value)} />
+            ) : (
+              <Input lang={f.lang} maxLength={maxLength} value={f.value} placeholder={placeholder} disabled={disabled} aria-label={`${label} (${f.tag})`} onChange={(e) => f.set(e.target.value)} />
+            )}
+          </div>
+        ))}
+      </div>
+      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
   );
 }

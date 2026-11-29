@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { trackSchema } from "../../shared/academicYears";
-import { AdmissionType, Gender, Religion, StudentStatus } from "../../../../generated/prisma/enums";
+import { AdmissionType, BloodGroup, Gender, Religion, StudentStatus } from "../../../../generated/prisma/enums";
 import { idSchema } from "../../shared/financeSchemas";
 import { dateOnlySchema } from "../../shared/scheduleSchemas";
 import { bdPhoneSchema, emailSchema } from "../../utils/identity";
@@ -45,8 +45,13 @@ const createStudent = z.object({
   nameEn: name("English name"),
   nameBn: name("Bangla name"),
   gender: z.enum(Gender, { error: "Gender is required!" }),
-  fatherName: name("Father's name"),
-  motherName: name("Mother's name"),
+  // optional; printed on the ID card
+  bloodGroup: opt(z.enum(BloodGroup)),
+  // the parents' names in Bangla and in English, each optional
+  fatherNameBn: opt(text(150)),
+  fatherNameEn: opt(text(150)),
+  motherNameBn: opt(text(150)),
+  motherNameEn: opt(text(150)),
   dob: opt(dob),
   // the family's login number; the account is created from it
   phone: opt(bdPhoneSchema),
@@ -71,8 +76,11 @@ const updateStudent = z
     nameEn: name("English name").optional(),
     nameBn: name("Bangla name").optional(),
     gender: z.enum(Gender).optional(),
-    fatherName: name("Father's name").optional(),
-    motherName: name("Mother's name").optional(),
+    bloodGroup: clearable(z.enum(BloodGroup)),
+    fatherNameBn: clearable(text(150)),
+    fatherNameEn: clearable(text(150)),
+    motherNameBn: clearable(text(150)),
+    motherNameEn: clearable(text(150)),
     status: z.enum(StudentStatus).optional(),
     dob: clearable(dob),
     phone: clearable(bdPhoneSchema),

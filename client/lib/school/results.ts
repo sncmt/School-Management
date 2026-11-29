@@ -70,7 +70,7 @@ export type SubjectLine = {
   sortOrder: number;
 };
 
-type StudentBrief = { id: string; nameEn: string; nameBn: string; admissionNo: string; photo: string | null; fatherName: string; motherName: string };
+type StudentBrief = { id: string; nameEn: string; nameBn: string; admissionNo: string; photo: string | null; fatherNameBn: string | null; fatherNameEn: string | null; motherNameBn: string | null; motherNameEn: string | null };
 
 export type Tabulation = {
   exam: NameRef;

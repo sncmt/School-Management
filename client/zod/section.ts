@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { toAsciiDigits } from "@/lib/i18n/digits";
+import { schoolNameFields, type SchoolLanguage } from "./names";
 
 // Mirrors the server's section.validation.ts.
 // Messages are translation keys; <FormMessage> shows them in the current language.
@@ -42,22 +43,47 @@ export const splitSectionNames = (text: string) =>
     .map((n) => n.trim())
     .filter(Boolean);
 
-export const addSectionsSchema = z.object({
-  classIds: z.array(z.string()).min(1, "validation.chooseClasses"),
-  names: z
+const nameList = (required: boolean) =>
+  z
     .string()
     .transform(splitSectionNames)
     .pipe(
       z
         .array(sectionName)
-        .min(1, "validation.sectionNamesRequired")
+        .min(required ? 1 : 0, "validation.sectionNamesRequired")
         .max(20)
         // "A" and "a" are the same name
         .refine((names) => new Set(names.map((n) => n.toLowerCase())).size === names.length, "validation.sectionNamesRepeated"),
-    ),
-});
+    );
 
-export const renameSectionSchema = z.object({ name: sectionName });
+/*
+ * New sections: the names in English and in Bangla, each a list ("A, B" and "ক, খ", in the
+ * same order). The list in the school's language is required (those are the section names);
+ * the other is optional, but when given it needs a name for each section.
+ */
+export const addSectionsSchema = (language: SchoolLanguage) => {
+  const main = language === "BN" ? "namesBn" : "namesEn";
+  const other = language === "BN" ? "namesEn" : "namesBn";
+  return z
+    .object({
+      classIds: z.array(z.string()).min(1, "validation.chooseClasses"),
+      namesEn: nameList(language === "EN"),
+      namesBn: nameList(language === "BN"),
+    })
+    .superRefine((v, ctx) => {
+      if (v[other].length > 0 && v[other].length !== v[main].length) {
+        ctx.addIssue({ code: "custom", path: [other], message: "validation.sectionNamesCount" });
+      }
+    })
+    .transform((v) => ({
+      classIds: v.classIds,
+      names: v[main],
+      ...(v[other].length > 0 ? { namesAlt: v[other] } : {}),
+    }));
+};
+
+/* A section's name in English and in Bangla; the one in the school's language is required. */
+export const renameSectionSchema = (language: SchoolLanguage) => z.object(schoolNameFields(language, 50));
 
 // <input type="time"> gives "HH:mm", or "" when empty
 const time = z.string().regex(/^(\d{2}:\d{2})?$/);
@@ -87,7 +113,7 @@ export const sectionSettingsSchema = z
     message: "validation.endTimeAfterStart",
   });
 
-export type AddSectionsInput = z.input<typeof addSectionsSchema>;
-export type AddSectionsValues = z.output<typeof addSectionsSchema>;
+export type AddSectionsInput = z.input<ReturnType<typeof addSectionsSchema>>;
+export type AddSectionsValues = z.output<ReturnType<typeof addSectionsSchema>>;
 export type SectionSettingsInput = z.input<typeof sectionSettingsSchema>;
 export type SectionSettingsValues = z.output<typeof sectionSettingsSchema>;

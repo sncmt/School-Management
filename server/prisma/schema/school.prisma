@@ -237,6 +237,8 @@ model SchoolClass {
   school   School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
 
   name         String // "Class 1", "Six", "Nursery"
+  // the name in the other language ("ষষ্ঠ" for "Six"), for ID cards in that language
+  nameAlt      String?
   numericLevel Int // for sorting + promotion logic (Nursery=0, Class 1=1, ...)
 
   // school or college: the class is taught only in years of its track, and promotion
@@ -274,6 +276,8 @@ model Section {
   class   SchoolClass @relation(fields: [classId], references: [id], onDelete: Cascade)
 
   name String // "A", "B"
+  // the name in the other language ("ক" for "A"), for ID cards in that language
+  nameAlt String?
 
   // the section created automatically for a class that has none (a school that does not
   // use sections); the UI hides its label. Renaming it makes it an ordinary section.

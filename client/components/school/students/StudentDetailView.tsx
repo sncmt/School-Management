@@ -64,6 +64,7 @@ import { useErrorMessage } from "@/lib/i18n/useErrorMessage";
 import { useClasses } from "@/lib/school/classes";
 import { useGroups } from "@/lib/school/groups";
 import {
+  bloodGroupLabel,
   localPhone,
   useChangePlacement,
   useRemoveStudentPhoto,
@@ -297,14 +298,19 @@ function Detail({ student }: { student: StudentDetail }) {
       <div className="grid gap-4 md:grid-cols-2">
         <InfoCard title={t("sections.personal")}>
           <Field label={t("fields.gender")}>{tGender(student.gender)}</Field>
+          <Field label={t("fields.bloodGroup")}>{student.bloodGroup ? bloodGroupLabel(student.bloodGroup) : notSet}</Field>
           <Field label={t("fields.religion")}>{student.religion ? tReligion(student.religion) : notSet}</Field>
           <Field label={t("fields.dob")}>{date(student.dob) ?? notSet}</Field>
           <Field label={t("fields.admitted")}>{date(student.admissionDate)}</Field>
         </InfoCard>
 
         <InfoCard title={t("sections.family")}>
-          <Field label={t("fields.father")}>{student.fatherName}</Field>
-          <Field label={t("fields.mother")}>{student.motherName}</Field>
+          <Field label={t("fields.father")}>
+            <BothNames bn={student.fatherNameBn} en={student.fatherNameEn} empty={notSet} />
+          </Field>
+          <Field label={t("fields.mother")}>
+            <BothNames bn={student.motherNameBn} en={student.motherNameEn} empty={notSet} />
+          </Field>
           <Field label={t("fields.guardian")}>{student.guardianName ?? notSet}</Field>
           <Field label={t("fields.guardianPhone")}>
             {student.guardianPhone ? localPhone(student.guardianPhone) : notSet}
@@ -648,5 +654,16 @@ function StatusDialog({
         )}
       </AlertDialogContent>
     </AlertDialog>
+  );
+}
+
+/* A parent's name in both languages, the second in brackets; neither: the "not set" mark. */
+function BothNames({ bn, en, empty }: { bn: string | null; en: string | null; empty: ReactNode }) {
+  if (!bn && !en) return <>{empty}</>;
+  return (
+    <>
+      {bn ?? en}
+      {bn && en && <span className="text-muted-foreground"> ({en})</span>}
+    </>
   );
 }

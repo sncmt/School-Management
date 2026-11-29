@@ -8,6 +8,8 @@ import type { AcademicTrack } from "@/lib/school/academicYears";
 export type SectionBrief = {
   id: string;
   name: string;
+  // the name in the other language, for ID cards in that language
+  nameAlt: string | null;
   // the section a class gets automatically; its name is never shown
   isDefault: boolean;
 };
@@ -15,6 +17,8 @@ export type SectionBrief = {
 export type SchoolClass = {
   id: string;
   name: string;
+  // the name in the other language ("ষষ্ঠ" for "Six"), for ID cards in that language
+  nameAlt: string | null;
   numericLevel: number;
   // school or college: the class is taught only in years of its track
   track: AcademicTrack;
@@ -32,7 +36,8 @@ export type ClassList = {
 };
 
 // track: only for an institution with school and college
-export type ClassBody = { name: string; numericLevel: number; track?: AcademicTrack };
+// nameAlt: "" or null clears it
+export type ClassBody = { name: string; nameAlt?: string | null; numericLevel: number; track?: AcademicTrack };
 
 /** The classes of one track (all when no track is given). */
 export const classesOfTrack = <C extends { track: AcademicTrack }>(classes: C[] | undefined, track?: AcademicTrack | null) =>

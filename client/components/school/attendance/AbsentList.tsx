@@ -15,7 +15,7 @@ import { useErrorMessage } from "@/lib/i18n/useErrorMessage";
 import { useAbsentees } from "@/lib/school/attendance";
 import { todayKey } from "@/lib/school/calendar";
 import { useClasses } from "@/lib/school/classes";
-import { localPhone } from "@/lib/school/students";
+import { fatherOf, localPhone } from "@/lib/school/students";
 import { StudentAvatar } from "../students/StudentAvatar";
 
 const ALL = "all";
@@ -113,7 +113,7 @@ export function AbsentList({ date, onDate }: { date: string; onDate: (date: stri
                     {item.rollNumber && <span className="text-muted-foreground"> · {t("roll", { roll: item.rollNumber })}</span>}
                   </TableCell>
                   <TableCell>
-                    <div>{item.student.guardianName ?? item.student.fatherName}</div>
+                    <div>{item.student.guardianName ?? (name(fatherOf(item.student)) || "—")}</div>
                     {item.contactPhone ? (
                       <a href={`tel:${item.contactPhone}`} className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
                         <Phone className="size-3" /> {localPhone(item.contactPhone)}

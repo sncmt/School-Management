@@ -74,7 +74,7 @@ export const loadExamStudents = async (db: Db, examClassId: string, opts: { sect
       leftAt: true,
       section: { select: { id: true, name: true, isDefault: true } },
       group: { select: { id: true, nameEn: true, nameBn: true } },
-      student: { select: { id: true, nameEn: true, nameBn: true, admissionNo: true, religion: true, photo: true, fatherName: true, motherName: true } },
+      student: { select: { id: true, nameEn: true, nameBn: true, admissionNo: true, religion: true, photo: true, fatherNameBn: true, fatherNameEn: true, motherNameBn: true, motherNameEn: true } },
       optionalSubject: { select: { classSubjectId: true } },
       mainSubjects: { select: { classSubjectId: true } },
     },

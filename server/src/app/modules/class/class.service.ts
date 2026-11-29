@@ -48,20 +48,20 @@ const hasYearRecords = async (classId: string) => {
 };
 
 const sectionsSelect = {
-  select: { id: true, name: true, isDefault: true },
+  select: { id: true, name: true, nameAlt: true, isDefault: true },
   orderBy: { name: "asc" as const },
 };
 
 // -------------------------------------------------------------------- create
 
 const createClass = async (schoolId: string, payload: CreateClassPayload) => {
-  const { name, numericLevel } = payload;
+  const { name, nameAlt, numericLevel } = payload;
   await assertNameFree(schoolId, name);
   const track = await trackForNew(prisma, schoolId, payload.track);
 
   try {
     return await prisma.$transaction(async (tx) => {
-      const schoolClass = await tx.schoolClass.create({ data: { schoolId, name, numericLevel, track } });
+      const schoolClass = await tx.schoolClass.create({ data: { schoolId, name, nameAlt: nameAlt ?? null, numericLevel, track } });
 
       // Every class needs a section, because enrollments, roll numbers, the class teacher
       // and the class hours all belong to a section. It makes way for real sections later.
@@ -152,6 +152,7 @@ const updateClass = async (schoolId: string, classId: string, data: UpdateClassP
       where: { id: classId },
       data: {
         ...(data.name !== undefined ? { name: data.name } : {}),
+        ...(data.nameAlt !== undefined ? { nameAlt: data.nameAlt } : {}),
         ...(data.numericLevel !== undefined ? { numericLevel: data.numericLevel } : {}),
         ...(trackChanges ? { track: data.track } : {}),
       },

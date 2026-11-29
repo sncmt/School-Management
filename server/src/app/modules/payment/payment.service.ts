@@ -442,13 +442,13 @@ const getReceipt = async (schoolId: string, paymentId: string) => {
       },
     }),
     payment.receivedBy ? prisma.user.findUnique({ where: { id: payment.receivedBy }, select: { fullname: true } }) : null,
-    prisma.student.findUnique({ where: { id: payment.studentId }, select: { fatherName: true, guardianName: true } }),
+    prisma.student.findUnique({ where: { id: payment.studentId }, select: { fatherNameBn: true, fatherNameEn: true, guardianName: true } }),
   ]);
 
   return {
     ...payment,
     school: school && { ...school, logo: await fileUrl(school.logo) },
-    student: { ...payment.student, fatherName: student?.fatherName ?? null, guardianName: student?.guardianName ?? null },
+    student: { ...payment.student, fatherNameBn: student?.fatherNameBn ?? null, fatherNameEn: student?.fatherNameEn ?? null, guardianName: student?.guardianName ?? null },
     enrollment,
     receivedByName: receivedBy?.fullname ?? null,
   };

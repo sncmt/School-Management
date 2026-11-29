@@ -49,7 +49,7 @@ const saveSettings = async (schoolId: string, userId: string, data: CardSettings
 
 const resultInclude = {
   subjects: { orderBy: { sortOrder: "asc" } },
-  student: { select: { id: true, nameEn: true, nameBn: true, admissionNo: true, photo: true, fatherName: true, motherName: true } },
+  student: { select: { id: true, nameEn: true, nameBn: true, admissionNo: true, photo: true, fatherNameBn: true, fatherNameEn: true, motherNameBn: true, motherNameEn: true } },
   enrollment: {
     select: {
       rollNumber: true,

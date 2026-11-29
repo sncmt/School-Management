@@ -15,12 +15,26 @@ export const idCardSettingsSchema = z.object({
     .string()
     .regex(/^#[0-9a-fA-F]{6}$/, "Choose a colour")
     .default("#1e3a8a"),
+  // the language printed on the cards (labels and names); left out = the school's language
+  language: z.enum(["EN", "BN"]).optional(),
   showLogo: z.boolean().default(true),
   showAdmissionNo: z.boolean().default(false),
   // the back: the school's contacts, this text and the signature line
   showBack: z.boolean().default(true),
-  backText: z.string().trim().max(300).optional(),
-  signatureLabel: z.string().trim().max(40).optional(),
+  // the card's texts in both languages; the card prints the ones of its language. Left out:
+  // the address is the school's own, the note and the signature label the defaults
+  addressEn: z.string().trim().max(300).optional(),
+  addressBn: z.string().trim().max(300).optional(),
+  backTextEn: z.string().trim().max(300).optional(),
+  backTextBn: z.string().trim().max(300).optional(),
+  signatureLabelEn: z.string().trim().max(40).optional(),
+  signatureLabelBn: z.string().trim().max(40).optional(),
+});
+
+/* Designs saved before the texts came in two languages: one note and one signature label. */
+export const legacyIdCardTextSchema = z.object({
+  backText: z.string().optional(),
+  signatureLabel: z.string().optional(),
 });
 
 export type IdCardSettings = z.output<typeof idCardSettingsSchema>;

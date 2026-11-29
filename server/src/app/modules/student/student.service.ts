@@ -39,7 +39,7 @@ const TX_OPTIONS = { maxWait: 10_000, timeout: 20_000 };
 
 
 const CONFLICT_MESSAGE =
-  "A conflicting record already exists (admission number, same name with the same father's name, or roll number). Check the details and try again";
+  "A conflicting record already exists (admission number or roll number). Check the details and try again";
 
 const enrollmentSelect = {
   id: true,
@@ -190,32 +190,43 @@ const assertPlacement = async (
   }
 };
 
+type ParentNames = { fatherNameBn?: string | null; fatherNameEn?: string | null; motherNameBn?: string | null; motherNameEn?: string | null };
+
+/*
+ * The admission number is the school's own. And a student already admitted is the same
+ * English and Bangla names (case aside) under the same family login number: siblings share
+ * a number but not names. Without a login number nothing is compared, so two students who
+ * happen to share a name can both be admitted. Parents' names play no part.
+ */
 const assertNoClash = async (
   db: Db,
   schoolId: string,
-  v: { admissionNo: string; nameEn: string; nameBn: string; fatherName: string },
+  v: { admissionNo: string; nameEn: string; nameBn: string; phone: string | null },
   excludeStudentId?: string,
 ) => {
+  const notSelf = excludeStudentId ? { id: { not: excludeStudentId } } : {};
+  const numberTaken = await db.student.findFirst({ where: { schoolId, admissionNo: v.admissionNo, ...notSelf }, select: { id: true } });
+  if (numberTaken) throw new AppError(`Admission number ${v.admissionNo} is already in use`, httpStatus.CONFLICT);
+
+  if (!v.phone) return;
   const clash = await db.student.findFirst({
     where: {
       schoolId,
-      ...(excludeStudentId ? { id: { not: excludeStudentId } } : {}),
-      OR: [
-        { admissionNo: v.admissionNo },
-        { nameEn: v.nameEn, nameBn: v.nameBn, fatherName: v.fatherName },
-      ],
+      ...notSelf,
+      phone: v.phone,
+      nameEn: { equals: v.nameEn.trim(), mode: "insensitive" },
+      nameBn: { equals: v.nameBn.trim(), mode: "insensitive" },
     },
-    select: { admissionNo: true },
+    select: { id: true },
   });
   if (clash) {
-    throw new AppError(
-      clash.admissionNo === v.admissionNo
-        ? `Admission number ${v.admissionNo} is already in use`
-        : "A student with the same name and father's name already exists",
-      httpStatus.CONFLICT,
-    );
+    throw new AppError("A student with the same name and family login number already exists", httpStatus.CONFLICT);
   }
 };
+
+/* The name the family account goes by: the guardian's, else a parent's, else the student's. */
+const familyName = (s: { guardianName?: string | null; nameEn: string } & ParentNames) =>
+  s.guardianName?.trim() || s.fatherNameBn || s.fatherNameEn || s.motherNameBn || s.motherNameEn || s.nameEn;
 
 /*
  * Next number from the school's own counter, e.g. 20270001. The counter row is locked
@@ -288,7 +299,7 @@ const createStudent = async (schoolId: string, data: CreateStudentPayload) => {
         ? await provisionAccount(tx, {
             schoolId,
             phone,
-            fullname: profile.guardianName ?? profile.fatherName,
+            fullname: familyName(profile),
           })
         : null;
 
@@ -297,7 +308,7 @@ const createStudent = async (schoolId: string, data: CreateStudentPayload) => {
         admissionNo,
         nameEn: profile.nameEn,
         nameBn: profile.nameBn,
-        fatherName: profile.fatherName,
+        phone: phone ?? null,
       });
 
       // the package must have room for one more active student
@@ -495,11 +506,13 @@ const updateStudent = async (schoolId: string, studentId: string, data: UpdateSt
         }
       }
 
+      // the student as they will be (null clears a parent's name or the phone)
+      const merged = <K extends keyof typeof student>(key: K, value: (typeof student)[K] | undefined) => (value === undefined ? student[key] : value);
       if (
         rest.admissionNo !== undefined ||
         rest.nameEn !== undefined ||
         rest.nameBn !== undefined ||
-        rest.fatherName !== undefined
+        phone !== undefined
       ) {
         await assertNoClash(
           tx,
@@ -508,7 +521,7 @@ const updateStudent = async (schoolId: string, studentId: string, data: UpdateSt
             admissionNo: rest.admissionNo ?? student.admissionNo,
             nameEn: rest.nameEn ?? student.nameEn,
             nameBn: rest.nameBn ?? student.nameBn,
-            fatherName: rest.fatherName ?? student.fatherName,
+            phone: merged("phone", phone),
           },
           studentId,
         );
@@ -525,8 +538,14 @@ const updateStudent = async (schoolId: string, studentId: string, data: UpdateSt
           account = await provisionAccount(tx, {
             schoolId,
             phone,
-            fullname:
-              rest.guardianName ?? student.guardianName ?? rest.fatherName ?? student.fatherName,
+            fullname: familyName({
+              guardianName: merged("guardianName", rest.guardianName),
+              nameEn: rest.nameEn ?? student.nameEn,
+              fatherNameBn: merged("fatherNameBn", rest.fatherNameBn),
+              fatherNameEn: merged("fatherNameEn", rest.fatherNameEn),
+              motherNameBn: merged("motherNameBn", rest.motherNameBn),
+              motherNameEn: merged("motherNameEn", rest.motherNameEn),
+            }),
           });
           newUserId = account.userId;
         }
@@ -718,7 +737,10 @@ const getStudents = async (schoolId: string, query: ListStudentsQuery) => {
             { nameEn: { contains: search, mode: "insensitive" } },
             { nameBn: { contains: search, mode: "insensitive" } },
             { admissionNo: { contains: search, mode: "insensitive" } },
-            { fatherName: { contains: search, mode: "insensitive" } },
+            { fatherNameBn: { contains: search, mode: "insensitive" } },
+            { fatherNameEn: { contains: search, mode: "insensitive" } },
+            { motherNameBn: { contains: search, mode: "insensitive" } },
+            { motherNameEn: { contains: search, mode: "insensitive" } },
             { phone: { contains: search } },
             { guardianPhone: { contains: search } },
           ],

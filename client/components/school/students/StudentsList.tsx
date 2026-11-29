@@ -26,18 +26,7 @@ import { useGroups } from "@/lib/school/groups";
 import { ExportMenu } from "@/components/data/ExportMenu";
 import { useSchoolMe } from "@/lib/auth/hooks";
 import { datedFileName, type ListExport } from "@/lib/export/listExport";
-import {
-  listAllStudents,
-  localPhone,
-  RELIGIONS,
-  useStudents,
-  type StudentFilterQuery,
-  type StudentListItem,
-  type StudentSort,
-  type AdmissionType,
-  type Religion,
-  type StudentStatus,
-} from "@/lib/school/students";
+import { type AdmissionType, fatherOf, listAllStudents, localPhone, type Religion, RELIGIONS, type StudentFilterQuery, type StudentListItem, type StudentSort, type StudentStatus, useStudents } from "@/lib/school/students";
 import type { Gender } from "@/lib/school/teachers";
 import { cn } from "@/lib/utils";
 import { StudentAvatar } from "./StudentAvatar";
@@ -767,7 +756,7 @@ function StudentRow({ student, columns, canUpdate }: { student: StudentListItem;
     ),
     father: (
       <TableCell key="father" className={CELL}>
-        {student.fatherName}
+        {name(fatherOf(student)) || <span className="text-muted-foreground">—</span>}
       </TableCell>
     ),
     phone: (
@@ -873,7 +862,7 @@ function ExportButton({
           e && !e.section.isDefault ? e.section.name : "",
           e?.group ? name(e.group) : "",
           e?.rollNumber,
-          s.fatherName,
+          name(fatherOf(s)),
           s.gender ? tGender(s.gender) : "",
           s.phone ? localPhone(s.phone) : "",
           tStatus(s.status),

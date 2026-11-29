@@ -412,7 +412,7 @@ const getAbsentees = async (schoolId: string, query: DayQuery) => {
       note: true,
       enrollment: { select: { rollNumber: true } },
       student: {
-        select: { ...studentBrief, guardianName: true, guardianPhone: true, phone: true, fatherName: true },
+        select: { ...studentBrief, guardianName: true, guardianPhone: true, phone: true, fatherNameBn: true, fatherNameEn: true },
       },
       session: {
         select: {

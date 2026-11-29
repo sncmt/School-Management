@@ -5,6 +5,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { useLocalizedName } from "@/lib/i18n/names";
 import type { ResultCard, ResultCards } from "@/lib/school/results";
 import { cn } from "@/lib/utils";
+import { fatherOf, motherOf } from "@/lib/school/students";
 
 /*
  * One student's result card, drawn from the school's card settings. Sized for an A4 page
@@ -103,8 +104,8 @@ export function ResultCardView({ data, card }: { data: Omit<ResultCards, "cards"
           {card.group && <Info label={t("group")}>{name(card.group)}</Info>}
           {s.showParents && (
             <>
-              <Info label={t("father")}>{card.student.fatherName}</Info>
-              <Info label={t("mother")}>{card.student.motherName}</Info>
+              <Info label={t("father")}>{name(fatherOf(card.student)) || "—"}</Info>
+              <Info label={t("mother")}>{name(motherOf(card.student)) || "—"}</Info>
             </>
           )}
         </dl>

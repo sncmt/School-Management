@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useErrorMessage } from "@/lib/i18n/useErrorMessage";
+import { useSchoolLanguage } from "../NameFields";
 import type { SchoolClass } from "@/lib/school/classes";
 import { useCreateSections } from "@/lib/school/sections";
 import {
@@ -74,15 +75,18 @@ function AddSectionsForm({
   const tCommon = useTranslations("common");
   const describeError = useErrorMessage();
   const create = useCreateSections();
+  const language = useSchoolLanguage();
   const [formError, setFormError] = useState<string | null>(null);
 
   const form = useForm<AddSectionsInput, unknown, AddSectionsValues>({
-    resolver: zodResolver(addSectionsSchema),
-    defaultValues: { classIds: initialClassIds, names: "" },
+    resolver: zodResolver(addSectionsSchema(language)),
+    defaultValues: { classIds: initialClassIds, namesEn: "", namesBn: "" },
   });
 
   const classIds = form.watch("classIds");
-  const nameCount = splitSectionNames(form.watch("names")).length;
+  // the school's language first and required: those are the section names
+  const order = language === "BN" ? (["namesBn", "namesEn"] as const) : (["namesEn", "namesBn"] as const);
+  const nameCount = splitSectionNames(form.watch(order[0])).length;
 
   const onSubmit = form.handleSubmit(async (values) => {
     setFormError(null);
@@ -149,20 +153,32 @@ function AddSectionsForm({
           }}
         />
 
-        <FormField
-          control={form.control}
-          name="names"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel required>{t("names")}</FormLabel>
-              <FormControl>
-                <Input placeholder="A, B, C" {...field} onChange={capitalizingChange(capitalizeSectionNames, field.onChange)} />
-              </FormControl>
-              <FormDescription>{t("namesHint")}</FormDescription>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        <div className="space-y-2">
+          <div className="grid gap-4 sm:grid-cols-2">
+            {order.map((name, i) => (
+              <FormField
+                key={name}
+                control={form.control}
+                name={name}
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel required={i === 0}>{t(name)}</FormLabel>
+                    <FormControl>
+                      <Input
+                        lang={name === "namesBn" ? "bn" : "en"}
+                        placeholder={name === "namesBn" ? "ক, খ, গ" : "A, B, C"}
+                        {...field}
+                        onChange={capitalizingChange(capitalizeSectionNames, field.onChange)}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            ))}
+          </div>
+          <FormDescription>{t("namesBothHint")}</FormDescription>
+        </div>
 
         <p className="text-sm font-medium">{t("preview", { count: classIds.length * nameCount })}</p>
 

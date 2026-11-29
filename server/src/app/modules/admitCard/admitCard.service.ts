@@ -64,7 +64,7 @@ const enrollmentSelect = {
   class: { select: { id: true, name: true, numericLevel: true } },
   section: { select: { id: true, name: true, isDefault: true } },
   group: { select: { id: true, nameEn: true, nameBn: true } },
-  student: { select: { id: true, nameEn: true, nameBn: true, admissionNo: true, fatherName: true, motherName: true, photo: true } },
+  student: { select: { id: true, nameEn: true, nameBn: true, admissionNo: true, fatherNameBn: true, fatherNameEn: true, motherNameBn: true, motherNameEn: true, photo: true } },
 } satisfies Prisma.EnrollmentSelect;
 
 type EnrollmentRow = Prisma.EnrollmentGetPayload<{ select: typeof enrollmentSelect }>;
