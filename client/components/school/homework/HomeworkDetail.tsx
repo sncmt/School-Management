@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
+import { PageHero } from "@/components/layout/PageHero";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -44,17 +45,20 @@ export function HomeworkDetail({ homeworkId }: { homeworkId: string }) {
   const { data, isPending, error } = useHomework(homeworkId);
 
   return (
-    <div className="space-y-5">
-      <Link href="/homework" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" /> {t("back")}
-      </Link>
+    <div className="space-y-2">
       {isPending ? (
-        <div className="space-y-4">
-          <Skeleton className="h-40 rounded-xl" />
-          <Skeleton className="h-72 rounded-xl" />
+        <div className="space-y-2">
+          <Skeleton className="h-36 rounded-2xl" />
+          <Skeleton className="h-72 rounded-2xl" />
         </div>
       ) : error ? (
-        <p className="rounded-2xl border border-border/70 bg-card p-8 text-center text-sm text-muted-foreground">{describeError(error)}</p>
+        <>
+          {/* the way back, when there is no header panel to carry the trail */}
+          <Link href="/homework" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+            <ArrowLeft className="size-4" /> {t("back")}
+          </Link>
+          <p className="rounded-2xl border border-border/70 bg-card p-8 text-center text-sm text-muted-foreground">{describeError(error)}</p>
+        </>
       ) : (
         <>
           <Summary homework={data} />
@@ -74,41 +78,57 @@ function Summary({ homework }: { homework: Detail }) {
   const [deleting, setDeleting] = useState(false);
   const sections = sectionNames(homework.sections);
 
+  const hasBody = !!homework.instructions || homework.attachments.length > 0;
+
   return (
-    <section className="space-y-4 rounded-2xl border border-border/70 bg-card p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04)] sm:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 space-y-1">
-          <div className="text-sm text-muted-foreground">
-            {homework.class.name}
-            {sections && ` · ${t("sectionsList", { names: sections })}`} · <span className="font-medium text-foreground">{name(homework.classSubject.subject)}</span>
-          </div>
-          <h1 className="text-xl leading-snug font-semibold">{homework.title}</h1>
-          <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-            <span>{t("givenOn", { date: day(homework.assignedOn, "weekday") })}</span>
-            <span>
-              {t("dueOn", { date: day(homework.dueDate, "weekday") })} · <DueLabel dueDate={homework.dueDate} />
+    <>
+      {/* the header panel: the trail ("… / Homework / its title"), the title, where it was given,
+          its dates, and Edit / Delete for those who may */}
+      <PageHero
+        trail={[{ label: homework.title }]}
+        title={homework.title}
+        description={
+          <>
+            <span className="block">
+              {homework.class.name}
+              {sections && ` · ${t("sectionsList", { names: sections })}`} ·{" "}
+              <span className="font-medium text-white">{name(homework.classSubject.subject)}</span>
             </span>
-            {homework.fullMarks !== null && <span>{t("outOf", { marks: homework.fullMarks })}</span>}
-            {homework.author && <span>{t("by", { name: homework.author })}</span>}
-          </div>
-        </div>
-        {homework.canManage && (
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
-              <Pencil /> {t("edit")}
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => setDeleting(true)} aria-label={t("delete")}>
-              <Trash2 />
-            </Button>
-          </div>
-        )}
-      </div>
-      {homework.instructions && <NoticeText body={homework.instructions} />}
-      <AttachmentList attachments={homework.attachments} />
+            <span className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-white/70">
+              <span>{t("givenOn", { date: day(homework.assignedOn, "weekday") })}</span>
+              <span>
+                {t("dueOn", { date: day(homework.dueDate, "weekday") })} · <DueLabel dueDate={homework.dueDate} />
+              </span>
+              {homework.fullMarks !== null && <span>{t("outOf", { marks: homework.fullMarks })}</span>}
+              {homework.author && <span>{t("by", { name: homework.author })}</span>}
+            </span>
+          </>
+        }
+        actions={
+          homework.canManage && (
+            <>
+              <Button variant="outline" onClick={() => setEditing(true)}>
+                <Pencil /> {t("edit")}
+              </Button>
+              <Button variant="outline" size="icon" onClick={() => setDeleting(true)} aria-label={t("delete")}>
+                <Trash2 />
+              </Button>
+            </>
+          )
+        }
+      />
+
+      {/* what to do, and the files */}
+      {hasBody && (
+        <section className="space-y-4 rounded-2xl border border-border/70 bg-card p-5 sm:p-6">
+          {homework.instructions && <NoticeText body={homework.instructions} />}
+          <AttachmentList attachments={homework.attachments} />
+        </section>
+      )}
 
       <HomeworkFormDialog open={editing} homework={homework} onClose={() => setEditing(false)} />
       <DeleteDialog homework={deleting ? homework : null} onClose={() => setDeleting(false)} />
-    </section>
+    </>
   );
 }
 

@@ -3,6 +3,7 @@
 import { Lock, MoreHorizontal, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
+import { PageHero } from "@/components/layout/PageHero";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -91,19 +92,26 @@ export function SubjectsList({ scope }: { scope: SubjectScope }) {
     ? ([["code", t("columns.code")], ["nameEn", t("columns.nameEn")], ["nameBn", t("columns.nameBn")], ["type", t("columns.type")], ["source", tSchool("columns.source")]] as const)
     : ([["code", t("columns.code")], ["nameEn", t("columns.nameEn")], ["nameBn", t("columns.nameBn")], ["type", t("columns.type")]] as const);
 
+  const addButton = permissions.create && (
+    <Button onClick={() => setAdding(true)}>
+      <Plus /> {isSchool ? tSchool("add") : t("add")}
+    </Button>
+  );
+
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{isSchool ? tSchool("title") : t("title")}</h1>
-          <p className="text-sm text-muted-foreground">{isSchool ? tSchool("description") : t("description")}</p>
+    <div className={isSchool ? "space-y-2" : "space-y-4"}>
+      {/* a school's page opens with its accent header panel; the platform admin's keeps its own heading */}
+      {isSchool ? (
+        <PageHero title={tSchool("title")} description={tSchool("description")} actions={addButton} />
+      ) : (
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("title")}</h1>
+            <p className="text-sm text-muted-foreground">{t("description")}</p>
+          </div>
+          {addButton}
         </div>
-        {permissions.create && (
-          <Button onClick={() => setAdding(true)}>
-            <Plus /> {isSchool ? tSchool("add") : t("add")}
-          </Button>
-        )}
-      </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-64 flex-1">
