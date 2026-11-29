@@ -23,7 +23,7 @@ export const ACCENT_COLORS = ["NAVY", "BLUE", "INDIGO", "VIOLET", "MAROON", "TEA
 export type AccentColor = (typeof ACCENT_COLORS)[number];
 
 /** A school's accent until it picks one (saved as no choice; any other is saved by name). */
-export const DEFAULT_ACCENT: AccentColor = "NAVY";
+export const DEFAULT_ACCENT: AccentColor = "TEAL";
 
 export const SIDEBAR_COLORS = ["LIGHT", "NAVY", "INDIGO", "TEAL", "OCEAN", "EMERALD", "PURPLE", "CHARCOAL"] as const;
 export type SidebarColor = (typeof SIDEBAR_COLORS)[number];
@@ -40,7 +40,7 @@ const WHITE = "oklch(0.985 0 0)";
 type Shade = { brand: string; soft: string; ink: string; inkSoft: string };
 type Accent = { light: Shade; dark: Shade; band?: { color: string; text: string } };
 const ACCENTS: Record<AccentColor, Accent> = {
-  // the platform's own (what globals.css has); a school without a choice gets NAVY instead
+  // the platform's own (what globals.css has); a school without a choice gets TEAL instead
   BLUE: {
     light: { brand: "oklch(0.5 0.17 262)", soft: "oklch(0.952 0.022 262)", ink: "oklch(0.305 0.1 258)", inkSoft: "oklch(0.955 0.018 258)" },
     dark: { brand: "oklch(0.64 0.15 262)", soft: "oklch(0.29 0.05 262)", ink: "oklch(0.82 0.07 258)", inkSoft: "oklch(0.27 0.05 258)" },
@@ -160,7 +160,7 @@ export type SchoolColors = { accent: AccentColor | null; sidebar: SidebarColor |
  */
 export const schoolColorsCss = ({ accent, sidebar }: SchoolColors) => {
   let css = "";
-  // no choice = the default accent (navy); blue is what globals.css already has
+  // no choice = the default accent (teal); blue is what globals.css already has
   const chosen = accent ?? DEFAULT_ACCENT;
   if (chosen !== "BLUE") {
     const { light, dark } = ACCENTS[chosen];

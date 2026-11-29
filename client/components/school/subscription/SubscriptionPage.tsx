@@ -39,7 +39,7 @@ export function SubscriptionPage() {
     <div className="space-y-2">
       <PageHero title={t("title")} description={t("description")} />
       {me && (
-        <div className="mx-auto max-w-3xl">
+        <div>
           <SubscriptionPanel />
         </div>
       )}

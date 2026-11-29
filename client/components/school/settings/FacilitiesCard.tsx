@@ -59,7 +59,7 @@ function FacilitiesForm({ saved }: { saved: SiteFacility[] }) {
 
   return (
     <div className="space-y-5">
-      <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+      <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">
         {SITE_FACILITIES.map((key) => {
           const Icon = FACILITY_ICONS[key];
           const on = picked.includes(key);

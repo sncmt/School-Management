@@ -1,8 +1,10 @@
 "use client";
 
-import { Check, GalleryHorizontalEnd, Palette } from "lucide-react";
+import { Building2, Check, GalleryHorizontalEnd, GraduationCap, Images, Info, Palette, UsersRound, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -33,26 +35,60 @@ import { SiteTeachersCard } from "./SiteTeachersCard";
 import { PhotoListCard } from "./PhotoListCard";
 import { PageHero } from "@/components/layout/PageHero";
 
-/** The school's own settings (super admin only): the colours of its site, and its homepage's slider and admission section. */
+// the settings, a tab each, in the homepage's own order after the colours
+const TABS: { name: string; icon: LucideIcon; card: () => ReactNode }[] = [
+  { name: "appearance", icon: Palette, card: () => <AppearanceCard /> },
+  { name: "slides", icon: Images, card: () => <PhotoListCard list="slides" /> },
+  { name: "about", icon: Info, card: () => <AboutCard /> },
+  { name: "teachers", icon: UsersRound, card: () => <SiteTeachersCard /> },
+  { name: "facilities", icon: Building2, card: () => <FacilitiesCard /> },
+  { name: "admission", icon: GraduationCap, card: () => <AdmissionCard /> },
+  { name: "gallery", icon: GalleryHorizontalEnd, card: () => <PhotoListCard list="gallery" icon={GalleryHorizontalEnd} /> },
+];
+
+/**
+ * The school's own settings (super admin only): the colours of its site and each part of its
+ * homepage, a tab each. The open tab is in the address (/settings?tab=about), so a reload or a
+ * link returns to it. Every tab stays mounted while hidden, so an unsaved edit in one survives a
+ * look at another.
+ */
 export function SchoolSettingsPage() {
   const t = useTranslations("school.settings");
   const me = useSchoolMe();
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+
+  const asked = params.get("tab");
+  const tab = TABS.some((x) => x.name === asked) ? asked! : TABS[0].name;
+  const setTab = (next: string) => {
+    const query = new URLSearchParams(params);
+    if (next === TABS[0].name) query.delete("tab");
+    else query.set("tab", next);
+    const qs = query.toString();
+    router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  };
 
   if (me && !me.isSuperAdmin) return <p className="py-12 text-center text-sm text-muted-foreground">{t("superAdminOnly")}</p>;
 
   return (
     <div className="space-y-2">
       <PageHero title={t("title")} description={t("description")} />
-      {/* the cards keep a reading width under the full-width panel */}
-      <div className="mx-auto max-w-3xl space-y-5">
-        <AppearanceCard />
-        <PhotoListCard list="slides" />
-        <AboutCard />
-        <SiteTeachersCard />
-        <FacilitiesCard />
-        <AdmissionCard />
-        <PhotoListCard list="gallery" icon={GalleryHorizontalEnd} />
-      </div>
+      <Tabs value={tab} onValueChange={setTab} className="gap-2">
+        <TabsList variant="strip">
+          {TABS.map(({ name, icon: Icon }) => (
+            <TabsTrigger key={name} value={name}>
+              <Icon />
+              {t(`tabs.${name}` as "tabs.appearance")}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {TABS.map(({ name, card }) => (
+          <TabsContent key={name} value={name} forceMount className="data-[state=inactive]:hidden">
+            {card()}
+          </TabsContent>
+        ))}
+      </Tabs>
     </div>
   );
 }
@@ -206,7 +242,7 @@ function Swatches({
         <h3 className="text-sm font-semibold">{title}</h3>
         <p className="text-xs text-muted-foreground">{hint}</p>
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3" role="radiogroup" aria-label={title}>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5" role="radiogroup" aria-label={title}>
         {options.map((o) => (
           <button
             key={o.key}

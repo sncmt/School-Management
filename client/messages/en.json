@@ -3730,6 +3730,15 @@
       "title": "School settings",
       "description": "How your school's site looks.",
       "superAdminOnly": "Only the school's super admin can change the school settings.",
+      "tabs": {
+        "appearance": "Colours",
+        "slides": "Slider",
+        "about": "About",
+        "teachers": "Teachers",
+        "facilities": "Facilities",
+        "admission": "Admission",
+        "gallery": "Gallery"
+      },
       "appearance": {
         "cardTitle": "Colours",
         "cardHint": "Your dashboard's and public homepage's colours. Click to try one; nothing changes for others until you save.",
