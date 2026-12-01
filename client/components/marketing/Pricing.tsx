@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 import { withSign } from "@/lib/i18n/currency";
 import { CUSTOM_PACKAGE, INCLUDED_FEATURES, contactHref, priceOf, yearlySaving, type Billing, type PublicPackage } from "@/lib/marketing/packages";
+import { headIn } from "@/lib/marketing/reveal";
 import { cn } from "@/lib/utils";
 import { HP_PAGE } from "./MarketingHeader";
 import s from "./Pricing.module.css";
@@ -44,22 +45,24 @@ export function Pricing({ packages }: { packages: PublicPackage[] }) {
   return (
     <section id="pricing" aria-labelledby="pricing-title" className={cn("hp-sans", s.section)}>
       <div className={HP_PAGE}>
-        <div className={s.head}>
-          <h2 id="pricing-title">{t("title")}</h2>
-          <p>{t("subtitle")}</p>
+        <RevealOnScroll className={s.head}>
+          <h2 id="pricing-title" {...headIn(0)}>
+            {t("title")}
+          </h2>
+          <p {...headIn(1)}>{t("subtitle")}</p>
           {packages.length > 0 && (
             <>
-              <div role="group" aria-label={t("billing")} className={s.switch} data-billing={billing}>
+              <div role="group" aria-label={t("billing")} data-billing={billing} {...headIn(2, s.switch)}>
                 {BILLINGS.map((option) => (
                   <button key={option} type="button" aria-pressed={billing === option} onClick={() => setBilling(option)}>
                     {t(option === "MONTHLY" ? "monthly" : "yearly")}
                   </button>
                 ))}
               </div>
-              {maxSaving > 0 && <p className={s.saving}>{t("saveUpTo", { amount: withSign(locale, format.number(maxSaving)) })}</p>}
+              {maxSaving > 0 && <p {...headIn(3, s.saving)}>{t("saveUpTo", { amount: withSign(locale, format.number(maxSaving)) })}</p>}
             </>
           )}
-        </div>
+        </RevealOnScroll>
 
         {packages.length === 0 && (
           <p className={s.unavailable}>{t.rich("unavailable", { link: (chunks) => <Link href={contactHref()}>{chunks}</Link> })}</p>

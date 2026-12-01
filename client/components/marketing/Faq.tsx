@@ -3,10 +3,12 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { companyContact, whatsappLink } from "@/lib/marketing/company";
 import { contactHref } from "@/lib/marketing/packages";
+import { headIn } from "@/lib/marketing/reveal";
 import { cn } from "@/lib/utils";
 import s from "./Faq.module.css";
 import { FaqList } from "./FaqList";
 import { HP_PAGE } from "./MarketingHeader";
+import { RevealOnScroll } from "./RevealOnScroll";
 import { WhatsAppGlyph } from "./WhatsAppGlyph";
 
 // the questions, in order (marketing.faq.items.*)
@@ -23,10 +25,12 @@ export async function Faq() {
 
   return (
     <section id="faq" aria-labelledby="faq-title" className={cn("hp-sans", s.section)}>
-      <div className={cn(HP_PAGE, s.head)}>
-        <h2 id="faq-title">{t("title")}</h2>
-        <p>{t("subtitle")}</p>
-      </div>
+      <RevealOnScroll className={cn(HP_PAGE, s.head)}>
+        <h2 id="faq-title" {...headIn(0)}>
+          {t("title")}
+        </h2>
+        <p {...headIn(1)}>{t("subtitle")}</p>
+      </RevealOnScroll>
 
       <div className={cn(HP_PAGE, s.grid)}>
         <div className={s.side}>

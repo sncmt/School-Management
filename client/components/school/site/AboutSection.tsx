@@ -4,7 +4,7 @@ import type { About } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { AboutMore } from "./AboutText";
 import { SiteLabel } from "./SiteLabel";
-import { siteContainer, siteScrollMargin } from "./siteStyles";
+import { reveal, siteContainer, siteScrollMargin } from "./siteStyles";
 
 /*
  * The homepage's about section, as in the mockup: from 1024px one row of up to three even columns,
@@ -30,8 +30,9 @@ export async function AboutSection({ about }: { about: About }) {
     <section id="about" aria-labelledby="about-title" className={cn(siteScrollMargin, "bg-white py-12 lg:py-16")}>
       <div className={siteContainer}>
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+          {/* the picture, the words, then the principal's card, one after another */}
           {about.image && (
-            <div className={span}>
+            <div {...reveal(0)} className={span}>
               <div className="overflow-hidden rounded-[16px] border border-slate-100 shadow-md">
                 {/* eslint-disable-next-line @next/next/no-img-element -- signed links to private storage */}
                 <img src={about.image} alt="" loading="lazy" decoding="async" className="h-64 w-full object-cover transition duration-500 hover:scale-105" />
@@ -39,7 +40,7 @@ export async function AboutSection({ about }: { about: About }) {
             </div>
           )}
 
-          <div className={span}>
+          <div {...reveal(1)} className={span}>
             <SiteLabel>{t("label")}</SiteLabel>
             <h2 id="about-title" className="mt-1.5 text-2xl font-bold text-brand-ink sm:text-[26px]">
               {t("title")}
@@ -57,7 +58,7 @@ export async function AboutSection({ about }: { about: About }) {
           </div>
 
           {message && (
-            <div className={span}>
+            <div {...reveal(2)} className={span}>
               <figure className="rounded-[16px] border border-site-line/70 bg-site-ice p-6 shadow-sm sm:p-7">
                 <figcaption className="mb-3 flex items-center gap-2.5">
                   <Quote aria-hidden className="size-6 shrink-0 fill-site-gold text-site-gold" strokeWidth={0} />

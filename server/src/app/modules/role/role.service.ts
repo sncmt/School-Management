@@ -17,7 +17,50 @@ import type { AddStaffPayload, CreateRolePayload, UpdateRolePayload } from "./ro
 type Db = Prisma.TransactionClient;
 
 const SUPER_ADMIN = "SCHOOL_SUPER_ADMIN";
-const RESERVED = new Set([SUPER_ADMIN, TEACHER_ROLE.name, GUARDIAN_ROLE.name].map((n) => n.toLowerCase()));
+
+/* Bangla plural endings ("শিক্ষকগণ", "শিক্ষকবৃন্দ", "শিক্ষকরা"), longest first; also written as a word of their own. */
+const BN_PLURALS = ["মণ্ডলী", "বৃন্দ", "সমূহ", "গণ", "েরা", "রা"];
+
+/* One English word in the singular: Teachers -> teacher, Secretaries -> secretary, Coaches -> coach. */
+const singularEn = (w: string) => {
+  if (w.length <= 3) return w;
+  if (w.endsWith("ies")) return `${w.slice(0, -3)}y`;
+  if (w.endsWith("men")) return `${w.slice(0, -3)}man`;
+  if (/(sses|ches|shes|xes|zes)$/.test(w)) return w.slice(0, -2);
+  if (/(ss|us|is)$/.test(w)) return w;
+  return w.endsWith("s") ? w.slice(0, -1) : w;
+};
+
+/*
+ * One Bangla word without its plural ending, keeping at least two letters. A bare "রা" counts
+ * only after a longer stem that doesn't end in "া": "শিক্ষকরা", "ছাত্রীরা" are plurals,
+ * "ধারা", "পাহারা" are words of their own.
+ */
+const singularBn = (w: string) => {
+  const end = BN_PLURALS.find((p) => {
+    if (!w.endsWith(p)) return false;
+    const stem = w.slice(0, -p.length);
+    if (p === "রা") return [...stem].length >= 3 && !stem.endsWith("া");
+    return [...stem].length >= 2;
+  });
+  return end ? w.slice(0, -end.length) : w;
+};
+
+/*
+ * What makes two role names the same: case, spaces, "_" and "-" aside, and each word in
+ * the singular. "Accountant", "accountants" and "ACCOUNTANT" are one name; so are
+ * "শিক্ষক" and "শিক্ষকবৃন্দ", and "Teachers" and the built-in TEACHER.
+ */
+export const roleNameKey = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[_\-.]+/g, " ")
+    .split(/\s+/)
+    .filter((w) => w && !BN_PLURALS.includes(w))
+    .map((w) => (/[ঀ-৿]/.test(w) ? singularBn(w) : singularEn(w)))
+    .join(" ");
+
+const RESERVED = new Set([SUPER_ADMIN, TEACHER_ROLE.name, GUARDIAN_ROLE.name].map(roleNameKey));
 
 export type RoleKind = "SUPER_ADMIN" | "TEACHER" | "GUARDIAN" | "CUSTOM";
 const kindOf = (role: { name: string; isSystem: boolean }): RoleKind =>
@@ -45,14 +88,20 @@ const findRole = async (db: Db, schoolId: string, roleId: string) => {
   return role;
 };
 
-/* "Accountant" and "accountant" are one name; the system roles' names are taken. */
+/*
+ * A name is free when no other role of the school is the same name (roleNameKey: case and
+ * plural forms aside), and it isn't a built-in role's.
+ */
 const assertNameFree = async (db: Db, schoolId: string, name: string, excludeId?: string) => {
-  if (RESERVED.has(name.toLowerCase())) throw new AppError("This name belongs to a built-in role", httpStatus.CONFLICT);
-  const clash = await db.role.findFirst({
-    where: { scope: "SCHOOL", schoolId, name: { equals: name, mode: "insensitive" }, ...(excludeId ? { id: { not: excludeId } } : {}) },
-    select: { id: true },
+  const key = roleNameKey(name);
+  if (!key) throw new AppError("Role name is required!", httpStatus.BAD_REQUEST);
+  if (RESERVED.has(key)) throw new AppError("This name belongs to a built-in role", httpStatus.CONFLICT);
+  const roles = await db.role.findMany({
+    where: { scope: "SCHOOL", schoolId, ...(excludeId ? { id: { not: excludeId } } : {}) },
+    select: { name: true },
   });
-  if (clash) throw new AppError("A role with this name already exists", httpStatus.CONFLICT);
+  const clash = roles.find((r) => roleNameKey(r.name) === key);
+  if (clash) throw new AppError(`A role with this name already exists: ${clash.name}`, httpStatus.CONFLICT);
 };
 
 /* The chosen codes as permission ids; a code the school can't give is refused. */

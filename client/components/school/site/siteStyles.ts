@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 /*
  * The school homepage's shared measures, from the agreed mockup (jatrabari_logo_palette.html):
  * a 1280px column with 16 / 24 / 32px gutters, white sections, slate text, the school's deep
@@ -35,3 +36,9 @@ export const splitName = (name: string): [string, string | null] => {
   }
   return [words.slice(0, best).join(" "), words.slice(best).join(" ")];
 };
+
+/**
+ * Marks an element to fade up as it comes into view (SiteReveal), `order` steps after the first
+ * (80ms each): {...reveal(1)}.
+ */
+export const reveal = (order = 0) => ({ "data-appear": "", style: { "--i": order } as CSSProperties });

@@ -4,7 +4,7 @@ import { ChevronRight, Smartphone } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import { contactHref } from "@/lib/marketing/packages";
 import { MARKETING_SECTIONS, sectionHref } from "@/lib/marketing/sections";
@@ -12,7 +12,6 @@ import { jumpToSection, useActiveSection } from "@/lib/useSectionNav";
 import { cn } from "@/lib/utils";
 import s from "./MarketingHeader.module.css";
 import { MarketingLanguage } from "./MarketingLanguage";
-import { SchoolLoginDialog } from "./SchoolLoginDialog";
 
 // the order the bar's parts come in on load (MarketingHeader.module.css, .ent); the name is 0
 const enter = (n: number) => ({ "--e": n }) as CSSProperties;
@@ -23,9 +22,9 @@ type Item = { key: string; href: string; label: string; current: boolean; app?: 
  * The marketing header's menu (styles: MarketingHeader.module.css). From 1100px the homepage's
  * sections in a row beside the logo, then the contact and app pages: a soft pill follows the pointer
  * over them, and a short teal bar sits under the one in view (a section on the homepage, or the
- * page you are on) and springs to the next. Then the language, "Log in" and "Get started".
- * Narrower, a ☰ unrolls the links under the bar over a dimmed page (on a phone the language and
- * "Log in" move into it too); a link, a tap outside or Escape rolls it up.
+ * page you are on) and springs to the next. Then the language and "Get started".
+ * Narrower, a ☰ unrolls the links under the bar over a dimmed page (on a phone the language moves
+ * into it too); a link, a tap outside or Escape rolls it up.
  * On the homepage a section's link scrolls to it; on another page it goes back to it.
  */
 export function MarketingNav() {
@@ -127,16 +126,6 @@ export function MarketingNav() {
     </Link>
   );
 
-  const login = (className: string, style?: CSSProperties): ReactNode => (
-    <SchoolLoginDialog
-      trigger={
-        <button type="button" className={className} style={style}>
-          {t("login")}
-        </button>
-      }
-    />
-  );
-
   return (
     <>
       <nav
@@ -155,7 +144,6 @@ export function MarketingNav() {
       <div className={s.end}>
         <div className={s.wide}>
           <MarketingLanguage className={s.ent} style={enter(6)} />
-          {login(cn(s.login, s.ent), enter(7))}
         </div>
         <Link href={contactHref()} onClick={() => setOpen(false)} className={cn(s.start, s.ent)} style={enter(8)}>
           {t("start")}
@@ -195,7 +183,6 @@ export function MarketingNav() {
         ))}
         <div className={s.drawerFoot} style={{ "--r": items.length } as CSSProperties}>
           <MarketingLanguage />
-          {login(s.drawerLogin)}
         </div>
       </div>
 

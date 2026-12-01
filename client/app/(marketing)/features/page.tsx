@@ -4,11 +4,13 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { FEATURE_AREAS, areaColours } from "@/components/marketing/featureAreas";
 import { HP_PAGE } from "@/components/marketing/MarketingHeader";
+import { RevealOnScroll } from "@/components/marketing/RevealOnScroll";
+import { headIn } from "@/lib/marketing/reveal";
 import { contactHref } from "@/lib/marketing/packages";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("marketing.featuresPage");
-  return { title: t("metaTitle"), description: t("subtitle") };
+  return { title: t("metaTitle"), description: t("subtitle"), alternates: { canonical: "/features" } };
 }
 
 const FOCUS = "focus-visible:ring-2 focus-visible:ring-hp-brand focus-visible:ring-offset-2 focus-visible:outline-none";
@@ -24,16 +26,16 @@ export default async function FeaturesPage() {
   return (
     <div className="hp-sans">
       <section className="hp-hero relative overflow-hidden">
-        <div className={`${HP_PAGE} relative pt-12 pb-12 sm:pt-16 sm:pb-16`}>
+        <RevealOnScroll className={`${HP_PAGE} relative pt-12 pb-12 sm:pt-16 sm:pb-16`}>
           <Link href="/" className={`inline-flex items-center gap-1.5 rounded-md text-[15px] font-semibold text-hp-brand-ink hover:text-hp-brand ${FOCUS}`}>
             <ArrowLeft aria-hidden className="size-4" />
             {t("back")}
           </Link>
-          <h1 className="mt-5 mb-3.5 max-w-[820px] text-[length:clamp(32px,4.4vw,56px)] leading-[1.08] font-extrabold tracking-[-0.035em] text-balance text-hp-deep [:lang(bn)_&]:leading-[1.25] [:lang(bn)_&]:font-bold [:lang(bn)_&]:tracking-normal">
+          <h1 {...headIn(0, "mt-5 mb-3.5 max-w-[820px] text-[length:clamp(32px,4.4vw,56px)] leading-[1.08] font-extrabold tracking-[-0.035em] text-balance text-hp-deep [:lang(bn)_&]:leading-[1.25] [:lang(bn)_&]:font-bold [:lang(bn)_&]:tracking-normal")}>
             {t("title")}
           </h1>
-          <p className="max-w-[680px] text-lg leading-[1.65] text-hp-quiet sm:text-xl">{t("subtitle")}</p>
-          <div className="mt-7 flex flex-wrap gap-3">
+          <p {...headIn(1, "max-w-[680px] text-lg leading-[1.65] text-hp-quiet sm:text-xl")}>{t("subtitle")}</p>
+          <div {...headIn(2, "mt-7 flex flex-wrap gap-3")}>
             <Link
               href={contactHref()}
               className={`inline-flex h-[52px] items-center gap-2 rounded-2xl bg-[var(--hp-t700)] px-6 text-[17px] font-bold text-white shadow-[inset_0_2px_0_rgb(255_255_255/0.2),inset_0_-4px_0_rgb(0_0_0/0.15)] transition-colors hover:bg-[var(--hp-t800)] ${FOCUS}`}
@@ -48,7 +50,7 @@ export default async function FeaturesPage() {
               {t("packages")}
             </Link>
           </div>
-        </div>
+        </RevealOnScroll>
       </section>
 
       <section className="bg-[linear-gradient(180deg,#fff,var(--hp-t50))] py-14 sm:py-20">

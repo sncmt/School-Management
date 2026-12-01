@@ -2,7 +2,7 @@
 
 import { ChevronDown, ChevronRight, Menu, X } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState, type MouseEvent } from "react";
+import { useEffect, useState, type MouseEvent, type CSSProperties } from "react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { jumpToSection, useActiveSection } from "@/lib/useSectionNav";
 import { cn } from "@/lib/utils";
@@ -62,10 +62,11 @@ export function SiteNav({
   return (
     <>
       <nav aria-label={labels.nav} className="hidden items-center gap-1 text-sm font-semibold text-brand-ink lg:flex">
-        {links.map((link) =>
+        {/* the items drop in one after another as the page opens, after the logo (site-drop) */}
+        {links.map((link, i) =>
           link.children ? (
             <DropdownMenu key={link.section} modal={false}>
-              <DropdownMenuTrigger className={item(isCurrent(link))}>
+              <DropdownMenuTrigger className={cn("site-drop", item(isCurrent(link)))} style={{ "--d": 2 + i } as CSSProperties}>
                 {link.label}
                 <ChevronDown aria-hidden className="size-3" />
               </DropdownMenuTrigger>
@@ -85,7 +86,8 @@ export function SiteNav({
               href={link.href}
               onClick={(e) => jump(e, link)}
               aria-current={active === link.section ? "location" : undefined}
-              className={item(active === link.section)}
+              className={cn("site-drop", item(active === link.section))}
+              style={{ "--d": 2 + i } as CSSProperties}
             >
               {link.label}
               {/* every item carries the small arrow, as the ones that open a menu do */}
@@ -101,7 +103,8 @@ export function SiteNav({
         aria-expanded={open}
         aria-controls="site-menu"
         aria-label={open ? labels.close : labels.menu}
-        className={cn("rounded-[6px] p-2 text-brand-ink hover:bg-site-ice lg:hidden", siteFocus)}
+        className={cn("site-drop rounded-[6px] p-2 text-brand-ink hover:bg-site-ice lg:hidden", siteFocus)}
+        style={{ "--d": 2 } as CSSProperties}
       >
         {open ? <X className="size-5" /> : <Menu className="size-5" />}
       </button>

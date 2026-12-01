@@ -2,6 +2,7 @@ import { ArrowRight, ArrowUpRight, LayoutGrid } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import { headIn } from "@/lib/marketing/reveal";
 import { cn } from "@/lib/utils";
 import s from "./Features.module.css";
 import { FEATURE_AREAS, areaColours } from "./featureAreas";
@@ -22,10 +23,12 @@ export async function Features() {
   return (
     <section id="features" aria-labelledby="features-title" className={cn("hp-sans", s.section)}>
       <div className={HP_PAGE}>
-        <div className={s.head}>
-          <h2 id="features-title">{t("title")}</h2>
-          <p>{t("subtitle")}</p>
-        </div>
+        <RevealOnScroll className={s.head}>
+          <h2 id="features-title" {...headIn(0)}>
+            {t("title")}
+          </h2>
+          <p {...headIn(1)}>{t("subtitle")}</p>
+        </RevealOnScroll>
 
         <RevealOnScroll className={s.grid}>
           {FEATURE_AREAS.map((area, i) => (

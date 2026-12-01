@@ -4,14 +4,17 @@ import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { ContactForm } from "@/components/marketing/ContactForm";
 import { HP_PAGE } from "@/components/marketing/MarketingHeader";
+import { RevealOnScroll } from "@/components/marketing/RevealOnScroll";
 import { WhatsAppGlyph } from "@/components/marketing/WhatsAppGlyph";
 import { companyContact, displayPhone, localPhone, whatsappLink } from "@/lib/marketing/company";
 import { chosenPlan } from "@/lib/marketing/packages";
+import { headIn } from "@/lib/marketing/reveal";
 import { getPublicPackages } from "@/lib/marketing/packages.server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("marketing.contact");
-  return { title: t("metaTitle"), description: t("subtitle") };
+  // one address for search engines, whichever package or billing the link carries
+  return { title: t("metaTitle"), description: t("subtitle"), alternates: { canonical: "/contact" } };
 }
 
 /*
@@ -33,15 +36,18 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
   return (
     <section aria-labelledby="contact-title" className="hp-sans hp-hero relative overflow-hidden">
       <div className={`${HP_PAGE} relative pt-12 pb-16 sm:pt-16 sm:pb-24`}>
-        <div className="mb-10 max-w-[760px] sm:mb-12">
+        <RevealOnScroll className="mb-10 max-w-[760px] sm:mb-12">
           <h1
             id="contact-title"
-            className="mb-3.5 text-[length:clamp(32px,4.4vw,56px)] leading-[1.08] font-extrabold tracking-[-0.035em] text-balance text-hp-deep [:lang(bn)_&]:leading-[1.25] [:lang(bn)_&]:font-bold [:lang(bn)_&]:tracking-normal"
+            {...headIn(
+              0,
+              "mb-3.5 text-[length:clamp(32px,4.4vw,56px)] leading-[1.08] font-extrabold tracking-[-0.035em] text-balance text-hp-deep [:lang(bn)_&]:leading-[1.25] [:lang(bn)_&]:font-bold [:lang(bn)_&]:tracking-normal",
+            )}
           >
             {t("title")}
           </h1>
-          <p className="text-lg leading-[1.65] text-hp-quiet sm:text-xl">{t("subtitle")}</p>
-        </div>
+          <p {...headIn(1, "text-lg leading-[1.65] text-hp-quiet sm:text-xl")}>{t("subtitle")}</p>
+        </RevealOnScroll>
 
         <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:gap-14">
           <div className="grid gap-10 max-lg:order-2">

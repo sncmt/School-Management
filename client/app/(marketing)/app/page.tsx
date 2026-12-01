@@ -11,6 +11,7 @@ import { RevealOnScroll } from "@/components/marketing/RevealOnScroll";
 import { ScrollDepth } from "@/components/marketing/ScrollDepth";
 import { APP_DOWNLOAD_PATH } from "@/lib/marketing/appRelease";
 import { marketingSiteUrl } from "@/lib/tenant";
+import { headIn } from "@/lib/marketing/reveal";
 import { cn } from "@/lib/utils";
 
 /*
@@ -24,7 +25,7 @@ import { cn } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("marketing.app");
-  return { title: t("metaTitle"), description: t("subtitle") };
+  return { title: t("metaTitle"), description: t("subtitle"), alternates: { canonical: "/app" } };
 }
 
 const step = (d: number) => ({ "--d": d }) as CSSProperties;
@@ -123,10 +124,12 @@ export default async function AppDownloadPage() {
       {/* ------------------------------------------------ what's in the app */}
       <section className={cn(s.band, s.bandWhite)} aria-labelledby="in-app">
         <div className={HP_PAGE}>
-          <div className={s.head}>
-            <h2 id="in-app">{t("inAppTitle")}</h2>
-            <p>{t("inAppSubtitle")}</p>
-          </div>
+          <RevealOnScroll className={s.head}>
+            <h2 id="in-app" {...headIn(0)}>
+              {t("inAppTitle")}
+            </h2>
+            <p {...headIn(1)}>{t("inAppSubtitle")}</p>
+          </RevealOnScroll>
           <RevealOnScroll className={s.who}>
             <div
               data-reveal
@@ -171,9 +174,11 @@ export default async function AppDownloadPage() {
       {/* ------------------------------------------------ install in three steps */}
       <section className={cn(s.band, s.bandTeal)} aria-labelledby="how">
         <div className={HP_PAGE}>
-          <div className={s.head}>
-            <h2 id="how">{t("howTitle")}</h2>
-          </div>
+          <RevealOnScroll className={s.head}>
+            <h2 id="how" {...headIn(0)}>
+              {t("howTitle")}
+            </h2>
+          </RevealOnScroll>
           <RevealOnScroll>
             <ol data-reveal className={s.steps}>
               {[

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { AboutSection } from "@/components/school/site/AboutSection";
 import { AdmissionSection } from "@/components/school/site/AdmissionSection";
 import { FacilitiesSection } from "@/components/school/site/FacilitiesSection";
@@ -10,14 +10,23 @@ import { NoticesSection } from "@/components/school/site/NoticesSection";
 import { SchoolSiteHeader } from "@/components/school/site/SchoolSiteHeader";
 import { SiteFonts } from "@/components/school/site/SiteFonts";
 import { SiteFooter } from "@/components/school/site/SiteFooter";
+import { SiteReveal } from "@/components/school/site/SiteReveal";
 import { TeachersSection } from "@/components/school/site/TeachersSection";
 import { pickName } from "@/lib/i18n/names";
+import { schoolCanonicalUrl, searchDescription } from "@/lib/marketing/seo";
 import { siteChapters } from "@/lib/site";
 import { getCurrentSchoolSite } from "@/lib/site.server";
 
+// for search engines: the school's name, a description from its own words (its about text, else its
+// tagline, else the homepage's default line) and the one address of its homepage (lib/marketing/seo.ts)
 export async function generateMetadata(): Promise<Metadata> {
-  const [school, locale] = await Promise.all([getCurrentSchoolSite(), getLocale()]);
-  return school ? { title: pickName(school, locale) } : {};
+  const [school, locale, t] = await Promise.all([getCurrentSchoolSite(), getLocale(), getTranslations("schoolHome.hero")]);
+  if (!school) return {};
+  return {
+    title: pickName(school, locale),
+    description: searchDescription(school.about.body || school.about.tagline || t("tagline")),
+    alternates: { canonical: schoolCanonicalUrl(school.subdomain) },
+  };
 }
 
 /**
@@ -40,6 +49,8 @@ export default async function SchoolHomePage() {
   return (
     <div className="site-home flex min-h-screen flex-1 flex-col bg-white text-slate-800">
       <SiteFonts />
+      {/* the sections' headings and cards fade up as they come into view */}
+      <SiteReveal />
       <SchoolSiteHeader school={school} />
 
       <main className="flex-1">

@@ -2,7 +2,7 @@ import { LayoutDashboard, LogIn, Mail, MapPin, Phone, School } from "lucide-reac
 import { getLocale, getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import Link from "next/link";
-import { Fragment } from "react";
+import { Fragment, type CSSProperties } from "react";
 import { authRoutes, publicSchoolRoutes, sessionFlagCookie } from "@/lib/auth/routes";
 import { pickName } from "@/lib/i18n/names";
 import { localPhone } from "@/lib/marketing/company";
@@ -21,6 +21,9 @@ import { siteContainer, siteFocus, splitName } from "./siteStyles";
  *   accent, and the menu (Home, then the homepage's parts; About gathers the teachers under it).
  * The sections' scroll margins allow for the 80px bar.
  */
+// the step a part of the header drops in at as the page opens (70ms each)
+const drop = (d: number) => ({ "--d": d }) as CSSProperties;
+
 export async function SchoolSiteHeader({ school, onHome = true }: { school: SchoolSite; onHome?: boolean }) {
   const [t, locale, jar] = await Promise.all([getTranslations("schoolHome"), getLocale(), cookies()]);
   const name = pickName(school, locale);
@@ -71,7 +74,8 @@ export async function SchoolSiteHeader({ school, onHome = true }: { school: Scho
       {/* the utility bar: scrolls away */}
       <div className="no-print border-b border-slate-100 bg-white text-[13px] text-brand-ink">
         <div className={`${siteContainer} flex h-10 items-center justify-between gap-2`}>
-          <div className="flex min-w-0 items-center gap-4 sm:gap-6">
+          {/* as the page opens: the contacts, the ways in, the logo, then the menu drop in (site-drop) */}
+          <div className="site-drop flex min-w-0 items-center gap-4 sm:gap-6" style={drop(0)}>
             {contacts.map((c, i) => (
               <Fragment key={i}>
                 {i > 0 && bar(`bar-${i}`, i === 1 ? "sm" : "md")}
@@ -80,7 +84,7 @@ export async function SchoolSiteHeader({ school, onHome = true }: { school: Scho
             ))}
           </div>
 
-          <div className="flex shrink-0 items-center gap-4 text-xs font-medium text-brand-ink">
+          <div className="site-drop flex shrink-0 items-center gap-4 text-xs font-medium text-brand-ink" style={drop(1)}>
             {loggedIn ? (
               <Link href={authRoutes.SCHOOL.home} className={`inline-flex items-center gap-1.5 rounded-sm hover:underline ${siteFocus}`}>
                 <LayoutDashboard aria-hidden className="size-3.5" />
@@ -101,7 +105,7 @@ export async function SchoolSiteHeader({ school, onHome = true }: { school: Scho
       {/* the school and its menu: stays at the top */}
       <header className="no-print sticky top-0 z-40 border-b border-slate-100 bg-white/95 shadow-[0_2px_15px_-3px_rgb(10_74_99/0.06)] backdrop-blur-sm">
         <div className={`${siteContainer} flex h-20 items-center justify-between gap-4`}>
-          <Link href={publicSchoolRoutes.home} className={`group flex min-w-0 items-center gap-3.5 rounded-sm ${siteFocus}`}>
+          <Link href={publicSchoolRoutes.home} style={drop(1)} className={`site-drop group flex min-w-0 items-center gap-3.5 rounded-sm ${siteFocus}`}>
             <span className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-brand-ink">
               {school.logo ? (
                 // eslint-disable-next-line @next/next/no-img-element -- school logos can be on any host

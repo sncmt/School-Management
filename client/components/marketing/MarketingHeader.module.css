@@ -9,8 +9,8 @@
  * right edges, so nothing in it shifts sideways. The header keeps its height in the page (61px, 69px
  * from 640px), so nothing under it moves.
  *
- * Over the links a soft pill follows the pointer; a short teal bar sits under the link of the
- * section (or page) in view and springs to the next. On load the bar drops in, then its parts in
+ * From 1100px the links sit in the middle of the bar. Over them a soft pill follows the pointer;
+ * a short teal bar sits under the link of the section (or page) in view and springs to the next. On load the bar drops in, then its parts in
  * turn (--e) and a light sweeps once across "Get started". Under 1100px a ☰ (it turns into ✕) unrolls
  * the links under the bar, over a dimmed page. With less motion nothing moves; things simply change.
  */
@@ -95,6 +95,20 @@
 .header[data-island] .bar {
   padding-inline: 8px;
 }
+/* from 1100px, with the links in the bar: the links in the middle of the bar, the logo and the
+   actions at its ends (each end at least as wide as what it holds, so nothing overlaps) */
+@media (min-width: 68.75rem) {
+  .bar {
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  }
+  .brand {
+    justify-self: start;
+  }
+  .end {
+    justify-self: end;
+  }
+}
 @media (min-width: 40rem) {
   .bar {
     gap: 28px;
@@ -135,6 +149,8 @@
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.02em;
+  /* the mark and the name together a touch above the bar's middle: the book weighs them down */
+  translate: 0 -2px;
   transition: font-size 0.5s var(--ease);
 }
 /* the mark at its own shape (281 × 256) */
@@ -148,9 +164,9 @@
 .brand:hover .logo {
   transform: rotate(-6deg) scale(1.06);
 }
-/* a little lower than centred: the mark carries its weight in the book at its foot */
+/* the name a little below the mark's middle, towards its book (the cap and the arrow rise above it) */
 .name {
-  translate: 0 3px;
+  translate: 0 0.10em;
 }
 .header[data-island] .brand {
   font-size: 20px;
@@ -298,36 +314,6 @@
 }
 .lang button[aria-pressed="true"] {
   color: #fff;
-}
-
-/* "Log in": a line grows from its middle */
-.login {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  height: 42px;
-  padding: 0 8px;
-  border-radius: 8px;
-  color: var(--hp-ink);
-  font-size: 17px;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.login::after {
-  content: "";
-  position: absolute;
-  right: 8px;
-  bottom: 6px;
-  left: 8px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--hp-brand);
-  transform: scaleX(0);
-  transition: transform 0.35s var(--ease);
-}
-.login:hover::after {
-  transform: scaleX(1);
 }
 
 /* "Get started": a light sweeps across it on hover, and once after the header lands */
@@ -493,7 +479,6 @@
 .drawerFoot {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
   margin-top: 6px;
   padding: 12px 6px 4px;
@@ -504,20 +489,6 @@
     display: none;
   }
 }
-.drawerLogin {
-  display: inline-flex;
-  align-items: center;
-  height: 42px;
-  padding: 0 18px;
-  border: 1px solid var(--hp-hair);
-  border-radius: 10px;
-  background: #fff;
-  color: var(--hp-ink);
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
 /* the page behind the open menu, dimmed (over the fixed WhatsApp and back-to-top buttons, under the bar) */
 .scrim {
   position: fixed;
@@ -538,11 +509,9 @@
 
 .link:focus-visible,
 .lang button:focus-visible,
-.login:focus-visible,
 .start:focus-visible,
 .burger:focus-visible,
 .row:focus-visible,
-.drawerLogin:focus-visible,
 .brand:focus-visible {
   outline: 3px solid var(--hp-brand);
   outline-offset: 2px;

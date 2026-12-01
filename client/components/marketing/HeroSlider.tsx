@@ -431,7 +431,8 @@ function Guardians() {
   const t = useTranslations("marketing.hero.slider.guardians");
   return (
     <>
-      <div className={cn(s.phone, s.in)} style={{ ...k(2), left: 202, top: 92 }}>
+      {/* a little smaller than the teacher's phone (its screen is taller), so it clears the title and keeps room under it */}
+      <div className={cn(s.phone, s.in)} style={{ ...k(2), left: 202, top: 102, scale: 0.9, transformOrigin: "50% 0" }}>
         <div className={s.screen}>
           <div className={s.screenTop}>
             <small>{t("app")}</small>

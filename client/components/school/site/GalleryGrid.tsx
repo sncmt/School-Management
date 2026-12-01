@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import type { SchoolSite } from "@/lib/site";
+import { reveal } from "./siteStyles";
 
 // a swipe shorter than this is a tap
 const SWIPE_PX = 40;
@@ -45,7 +46,8 @@ export function GalleryGrid({ photos }: { photos: SchoolSite["gallery"] }) {
     <>
       <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6">
         {shown.map((photo, i) => (
-          <li key={photo.id}>
+          // a row at a time: each picture a step after the one before it in its row
+          <li key={photo.id} {...reveal(1 + (i % 3))}>
             <button
               type="button"
               onClick={() => setOpen(i)}

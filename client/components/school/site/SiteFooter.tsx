@@ -8,7 +8,7 @@ import { localPhone } from "@/lib/marketing/company";
 import { siteChapters, SOCIAL_KEYS, type SchoolSite } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { SOCIAL_GLYPHS } from "./SocialGlyphs";
-import { siteContainer, siteFocus, siteScrollMargin, splitName } from "./siteStyles";
+import { reveal, siteContainer, siteFocus, siteScrollMargin, splitName } from "./siteStyles";
 
 /*
  * The homepage's footer, as in the mockup, and the place the menu's "Contact" goes to: on white,
@@ -52,7 +52,7 @@ export async function SiteFooter({ school }: { school: SchoolSite }) {
             space left over shared out evenly, so the white between any two columns is the same */}
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:flex lg:justify-between lg:gap-12">
           {/* the school */}
-          <div className="space-y-4 lg:max-w-88">
+          <div {...reveal(0)} className="space-y-4 lg:max-w-88">
             <div className="flex items-center gap-3.5">
               <span className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-brand-ink">
                 {school.logo ? (
@@ -71,7 +71,7 @@ export async function SiteFooter({ school }: { school: SchoolSite }) {
           </div>
 
           {/* quick links */}
-          <nav aria-label={t("links")}>
+          <nav {...reveal(1)} aria-label={t("links")}>
             <Heading>{t("links")}</Heading>
             {/* the same 20px rows, 10px apart, as the contacts beside them, so the two lists line up */}
             <ul className="space-y-2.5 text-xs font-medium text-slate-600">
@@ -87,7 +87,7 @@ export async function SiteFooter({ school }: { school: SchoolSite }) {
           </nav>
 
           {/* contact us */}
-          <div>
+          <div {...reveal(2)}>
             <Heading>{t("contact")}</Heading>
             {school.phone || school.publicEmail || school.address || school.website ? (
               <ul className="space-y-2.5 text-xs font-medium text-slate-600">
@@ -127,7 +127,7 @@ export async function SiteFooter({ school }: { school: SchoolSite }) {
 
           {/* follow us */}
           {social.length > 0 && (
-            <div>
+            <div {...reveal(3)}>
               <Heading>{t("follow")}</Heading>
               <ul className="flex items-center gap-2.5">
                 {social.map((key) => {

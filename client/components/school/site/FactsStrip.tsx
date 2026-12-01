@@ -2,7 +2,8 @@ import { GraduationCap, Landmark, Trophy, Users, type LucideIcon } from "lucide-
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { SchoolSite } from "@/lib/site";
 import { cn } from "@/lib/utils";
-import { siteContainer } from "./siteStyles";
+import { CountUp } from "./CountUp";
+import { reveal, siteContainer } from "./siteStyles";
 
 /*
  * The mockup's statistics strip under the about section: one box in a light deep teal, the same for
@@ -31,15 +32,18 @@ export async function FactsStrip({ stats }: { stats: SchoolSite["stats"] }) {
             cards.length === 4 && "lg:grid-cols-4",
           )}
         >
-          {cards.map(({ icon: Icon, value, label }) => (
+          {cards.map(({ icon: Icon, value, label }, i) => (
             // on a phone each card is a centred stack (icon, figure, label), so the two rows line up;
             // from 640px the icon sits beside the figure, as in the mockup, each card the same width
             // centred in its column, so icons and figures line up from row to row
-            <div key={label} className="flex flex-col items-center gap-2 text-center sm:mx-auto sm:w-48 sm:flex-row sm:gap-4 sm:text-left">
+            <div key={label} {...reveal(i)} className="flex flex-col items-center gap-2 text-center sm:mx-auto sm:w-48 sm:flex-row sm:gap-4 sm:text-left">
               <Icon aria-hidden className="size-7 shrink-0 text-brand-ink sm:size-8" strokeWidth={2} />
               <div className="flex min-w-0 flex-col-reverse">
                 <dt className="mt-1 text-xs font-medium text-slate-600">{label}</dt>
-                <dd className="text-2xl leading-none font-extrabold text-brand-ink tabular-nums sm:text-3xl">{value}</dd>
+                {/* the figures count up the first time the strip comes into view */}
+                <dd className="text-2xl leading-none font-extrabold text-brand-ink tabular-nums sm:text-3xl">
+                  <CountUp text={value} />
+                </dd>
               </div>
             </div>
           ))}

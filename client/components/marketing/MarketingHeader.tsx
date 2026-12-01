@@ -12,9 +12,9 @@ import { StickyHeader } from "./StickyHeader";
 export const HP_PAGE = "mx-auto w-full max-w-[1288px] px-4 sm:px-6";
 
 /*
- * The marketing site's header: the logo and SNCMT, then the sections and pages, the language,
- * "Log in" and "Get started" (MarketingNav), in a bar that lifts into a floating island once the
- * page scrolls (StickyHeader). Its look and motion: MarketingHeader.module.css.
+ * The marketing site's header: the logo and SNCMT, then the sections and pages, the language and
+ * "Get started" (MarketingNav), in a bar that lifts into a floating island once the page scrolls
+ * (StickyHeader). An institution already with us logs in from the footer. Its look and motion: MarketingHeader.module.css.
  */
 export async function MarketingHeader() {
   const t = await getTranslations("marketing");

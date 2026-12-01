@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { getPublicNotices } from "@/lib/publicNotices";
 import { cn } from "@/lib/utils";
 import { NoticeBoard } from "./NoticeBoard";
-import { siteContainer, siteScrollMargin } from "./siteStyles";
+import { reveal, siteContainer, siteScrollMargin } from "./siteStyles";
 
 /*
  * The homepage's notices, with a layout of its own: a small orange label and the heading,
@@ -13,7 +13,7 @@ export async function NoticesSection({ subdomain }: { subdomain: string }) {
 
   return (
     <section id="notices" aria-labelledby="notices-title" className={cn(siteScrollMargin, "bg-white py-12")}>
-      <div className={siteContainer}>
+      <div {...reveal()} className={siteContainer}>
         <NoticeBoard subdomain={subdomain} first={first} label={t("label")} heading={t("title")} headingId="notices-title" />
       </div>
     </section>

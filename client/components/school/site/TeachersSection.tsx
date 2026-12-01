@@ -3,7 +3,7 @@ import { pickName } from "@/lib/i18n/names";
 import type { SiteTeacher } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { TeacherSlider } from "./TeacherSlider";
-import { siteContainer, siteScrollMargin } from "./siteStyles";
+import { reveal, siteContainer, siteScrollMargin } from "./siteStyles";
 
 /*
  * The homepage's "Our teachers", right after About: the teachers the
@@ -14,7 +14,8 @@ export async function TeachersSection({ teachers }: { teachers: SiteTeacher[] })
 
   return (
     <section id="teachers" aria-labelledby="teachers-title" className={cn(siteScrollMargin, "bg-white py-12")}>
-      <div className={siteContainer}>
+      {/* the row slides sideways, so it comes in as one */}
+      <div {...reveal()} className={siteContainer}>
         <TeacherSlider
           label={t("label")}
           heading={t("title")}

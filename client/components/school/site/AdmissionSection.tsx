@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { withSign } from "@/lib/i18n/currency";
 import type { Admission } from "@/lib/site";
 import { SiteSection } from "./SiteSection";
+import { reveal } from "./siteStyles";
 
 /*
  * The homepage's admission section, as the school wrote it in its settings: one ruled sheet with
@@ -16,7 +17,7 @@ export async function AdmissionSection({ admission }: { admission: Admission }) 
 
   return (
     <SiteSection id="admission" label={t("label")} title={t("title")}>
-      <div className="divide-y divide-slate-200/80 overflow-hidden rounded-[12px] border border-slate-200/80 bg-white shadow-sm">
+      <div {...reveal(1)} className="divide-y divide-slate-200/80 overflow-hidden rounded-[12px] border border-slate-200/80 bg-white shadow-sm">
         {requirements.length > 0 && (
           <Part icon={ClipboardList} title={t("requirements")}>
             <ol className="space-y-3">

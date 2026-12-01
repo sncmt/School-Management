@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { FACILITY_ICONS, isSiteFacility } from "@/lib/siteFacilities";
 import { SiteSection } from "./SiteSection";
+import { reveal } from "./siteStyles";
 
 /*
  * The homepage's "Our facilities", as in the mockup: the ones the school ticked in its settings,
@@ -16,10 +17,11 @@ export async function FacilitiesSection({ facilities }: { facilities: string[] }
   return (
     <SiteSection id="facilities" label={t("label")} title={t("title")} className="py-10">
       <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-        {keys.map((key) => {
+        {keys.map((key, i) => {
           const Icon = FACILITY_ICONS[key];
           return (
-            <li key={key} className="flex min-h-32 flex-col items-center justify-center rounded-[16px] border border-site-teal-line bg-site-teal px-5 py-7 text-center">
+            // a row at a time: each tile a step after the one before it in its row
+            <li key={key} {...reveal(1 + (i % 6))} className="flex min-h-32 flex-col items-center justify-center rounded-[16px] border border-site-teal-line bg-site-teal px-5 py-7 text-center">
               <Icon aria-hidden className="mb-3 size-6 text-brand-ink" strokeWidth={2} />
               <span className="site-serif block text-xs leading-snug font-bold text-brand-ink sm:text-[13px]">{t(`items.${key}`)}</span>
             </li>
