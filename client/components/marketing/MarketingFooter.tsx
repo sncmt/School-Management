@@ -2,14 +2,18 @@ import { Mail, MapPin, Phone, Smartphone } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import logo from "@/assets/sncmt-logo.png";
 import { companyContact, displayPhone, localPhone, whatsappLink } from "@/lib/marketing/company";
 import { contactHref } from "@/lib/marketing/packages";
 import { MARKETING_SECTIONS, sectionHref } from "@/lib/marketing/sections";
 import { HP_PAGE } from "./MarketingHeader";
+import { RevealOnScroll } from "./RevealOnScroll";
 import { SchoolLoginDialog } from "./SchoolLoginDialog";
 import { WhatsAppGlyph } from "./WhatsAppGlyph";
+
+// the footer fades up as it comes into view: its three columns one after another, then the last line
+const order = (i: number) => ({ "--i": i }) as CSSProperties;
 
 const LINK = "rounded-sm text-hp-quiet transition-colors hover:text-hp-ink focus-visible:ring-2 focus-visible:ring-hp-brand focus-visible:outline-none";
 
@@ -29,9 +33,9 @@ export async function MarketingFooter() {
 
   return (
     <footer className="hp-sans border-t border-hp-hair bg-hp-canvas text-hp-ink">
-      <div className={`${HP_PAGE} grid gap-x-12 gap-y-10 py-14 sm:grid-cols-2 sm:py-16 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,0.8fr)_minmax(0,1.1fr)]`}>
+      <RevealOnScroll className={`${HP_PAGE} grid gap-x-12 gap-y-10 py-14 sm:grid-cols-2 sm:py-16 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,0.8fr)_minmax(0,1.1fr)]`}>
         {/* who we are, and how to reach us */}
-        <div className="sm:col-span-2 lg:col-span-1">
+        <div data-reveal style={order(0)} className="hp-reveal sm:col-span-2 lg:col-span-1">
           <Link
             href="/"
             className="inline-flex items-center gap-3 rounded-md text-[22px] leading-none font-extrabold tracking-[-0.02em] text-hp-deep focus-visible:ring-2 focus-visible:ring-hp-brand focus-visible:outline-none"
@@ -71,7 +75,7 @@ export async function MarketingFooter() {
         </div>
 
         {/* the page's sections, and the app */}
-        <nav aria-labelledby="footer-links">
+        <nav aria-labelledby="footer-links" data-reveal style={order(1)} className="hp-reveal">
           <h2 id="footer-links" className="mb-4 text-base font-bold text-hp-deep">
             {t("links")}
           </h2>
@@ -98,7 +102,7 @@ export async function MarketingFooter() {
         </nav>
 
         {/* institutions already with us */}
-        <div>
+        <div data-reveal style={order(2)} className="hp-reveal">
           <h2 className="mb-4 text-base font-bold text-hp-deep">{t("schools")}</h2>
           <p className="max-w-xs text-base leading-[1.6] text-hp-quiet">{t("login")}</p>
           <SchoolLoginDialog
@@ -112,15 +116,15 @@ export async function MarketingFooter() {
             }
           />
         </div>
-      </div>
+      </RevealOnScroll>
 
       {/* the last line keeps clear of the fixed WhatsApp and back-to-top buttons at the bottom right */}
-      <div className="border-t border-hp-hair">
-        <div className={`${HP_PAGE} flex flex-col gap-1.5 pt-6 pb-24 text-[15px] text-hp-quiet sm:flex-row sm:justify-between sm:pr-20 sm:pb-6`}>
+      <RevealOnScroll className="border-t border-hp-hair">
+        <div data-reveal style={order(3)} className={`hp-reveal ${HP_PAGE} flex flex-col gap-1.5 pt-6 pb-24 text-[15px] text-hp-quiet sm:flex-row sm:justify-between sm:pr-20 sm:pb-6`}>
           <p>{t("rights", { year: new Date().getFullYear(), name: brand })}</p>
           <p>{t("made")}</p>
         </div>
-      </div>
+      </RevealOnScroll>
     </footer>
   );
 }

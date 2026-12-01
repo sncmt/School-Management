@@ -1,0 +1,847 @@
+/*
+ * The hero's slider (HeroSlider.tsx): a card on the right of the words, the size the old picture
+ * was. Each slide is drawn at 600×440 (.canvas) and scaled to the card's width; from 1024px the
+ * card is also no taller than the hero leaves room for (the window under the header, the hero's
+ * padding and the controls), so the hero never runs below the window. Under 1024px it sits under
+ * the words, up to 680px wide. The screens inside are in the product's own type (Times New Roman
+ * with Anek Bangla); the labels, titles and notes in the site's.
+ */
+
+.col {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  translate: 0 calc(var(--p, 0) * -30px);
+}
+.slider {
+  width: min(100%, 680px);
+}
+@media (min-width: 64rem) {
+  .slider {
+    width: min(100%, max(320px, calc((100svh - 69px - 2 * clamp(16px, 5vh, 64px) - 76px) * 600 / 440)));
+    margin-left: auto;
+  }
+}
+/* a window tall enough for the ⌄ under the hero (globals.css, .hp-next): leave it room */
+@media (min-width: 64rem) and (min-height: 47.5rem) {
+  .slider {
+    width: min(100%, max(320px, calc((100svh - 69px - 2 * clamp(16px, 5vh, 64px) - 120px) * 600 / 440)));
+  }
+}
+
+/* ---------------------------------------------------------------- the card */
+.view {
+  position: relative;
+  aspect-ratio: 600 / 440;
+  overflow: hidden;
+  border-radius: 26px;
+  touch-action: pan-y;
+  user-select: none;
+  /* each slide's soft colour blends into the next's, under the crossfade */
+  transition: background-color 1s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow:
+    0 34px 64px -26px oklch(0.3 0.08 200 / 0.35),
+    0 8px 18px -10px oklch(0.3 0.08 200 / 0.16),
+    inset 0 0 0 1px rgb(255 255 255 / 0.7);
+}
+.canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 600px;
+  height: 440px;
+  transform-origin: 0 0;
+}
+/* until it is scaled to the card (a moment, while the page starts) */
+@media (scripting: enabled) {
+  .canvas:not([data-fit]) {
+    visibility: hidden;
+  }
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  /* stays visible while it fades out (HeroSlider.tsx animates it) */
+  transition: visibility 0s 0.5s;
+}
+.slide.on {
+  opacity: 1;
+  visibility: visible;
+  transition: none;
+}
+/* a soft glow of the slide's colour in the corner */
+.slide::before {
+  content: "";
+  position: absolute;
+  top: -110px;
+  right: -90px;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: var(--ink);
+  opacity: 0.14;
+  filter: blur(60px);
+}
+
+.cap {
+  position: absolute;
+  top: 22px;
+  right: 30px;
+  left: 30px;
+}
+.role {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 12px 0 8px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 6px 14px -10px rgb(0 0 0 / 0.3);
+}
+.role svg {
+  width: 16px;
+  height: 16px;
+}
+.title {
+  margin: 10px 0 0;
+  color: var(--hp-deep);
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+:global(:lang(bn)) .title {
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+/* ---------------------------------------------------------------- motion */
+/* the pieces of a slide come in one after another once it shows (--k), softly, no overshoot */
+@keyframes piece {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .slider {
+    animation: rise 0.9s 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .on .in {
+    animation: piece 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(220ms + var(--k, 0) * 110ms);
+  }
+  .on .bars i {
+    animation: grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(560ms + var(--n) * 70ms);
+  }
+  .typing::after {
+    animation: blink 1s steps(1) infinite;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .col {
+    translate: none;
+  }
+  .view {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------- shared pieces */
+.win {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #fff;
+  font-family: "Times New Roman", var(--font-tinos), var(--font-bangla), Times, serif;
+  color: var(--hp-ink);
+  box-shadow:
+    0 24px 44px -22px oklch(0.3 0.08 200 / 0.45),
+    0 0 0 1px rgb(0 0 0 / 0.04);
+}
+.chrome {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--hp-hair);
+  background: var(--hp-canvas);
+}
+.chrome i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: oklch(0.86 0.01 200);
+}
+.chrome span {
+  margin: 0 auto;
+  padding: 3px 26px;
+  border: 1px solid var(--hp-hair);
+  border-radius: 5px;
+  background: #fff;
+  color: var(--hp-quiet);
+  font: 500 10.5px/1.2 var(--font-inter), sans-serif;
+}
+.phone {
+  position: absolute;
+  width: 196px;
+  padding: 7px;
+  border-radius: 30px;
+  background: var(--hp-deep);
+  font-family: "Times New Roman", var(--font-tinos), var(--font-bangla), Times, serif;
+  color: var(--hp-ink);
+  box-shadow: 0 30px 50px -20px oklch(0.25 0.1 200 / 0.55);
+}
+.screen {
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--hp-canvas);
+}
+.screenTop {
+  padding: 22px 14px 12px;
+  background: var(--hp-deep);
+  color: #fff;
+}
+.screenTop small {
+  display: block;
+  font-size: 10px;
+  opacity: 0.7;
+}
+.screenTop b {
+  font-size: 13px;
+}
+.screenBody {
+  display: grid;
+  gap: 7px;
+  padding: 9px;
+}
+.tile {
+  padding: 9px 10px;
+  border: 1px solid var(--hp-hair);
+  border-radius: 11px;
+  background: #fff;
+  font-size: 11.5px;
+}
+.tile small {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--hp-quiet);
+  font-size: 9.5px;
+}
+.tileOk {
+  border-color: transparent;
+  background: var(--hp-ok-wash);
+  color: oklch(0.45 0.13 155);
+}
+.note {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 14px 8px 8px;
+  border-radius: 13px;
+  background: #fff;
+  font-size: 12.5px;
+  white-space: nowrap;
+  box-shadow: 0 18px 34px -16px oklch(0.3 0.06 200 / 0.4);
+}
+.note b {
+  display: block;
+  font-size: 12.5px;
+}
+.note small {
+  display: block;
+  color: var(--hp-quiet);
+  font-size: 11px;
+}
+.noteIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+.noteIcon svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---------------------------------------------------------------- 1: the dashboard */
+.dash {
+  top: 102px;
+  left: 30px;
+  width: 540px;
+  height: 312px;
+}
+.dashApp {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  height: calc(100% - 28px);
+}
+.dashSide {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  padding: 12px 8px;
+  border-right: 1px solid var(--hp-hair);
+}
+.dashSide p {
+  margin: 0 0 6px 6px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.dashSide span {
+  display: flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 6px;
+  color: var(--hp-quiet);
+  font-size: 10.5px;
+}
+.dashSide span.on {
+  background: var(--hp-brand-ink);
+  color: #fff;
+  font-weight: 600;
+}
+.dashMain {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 10px;
+  background: var(--hp-canvas);
+}
+.banner {
+  position: relative;
+  overflow: hidden;
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: var(--hp-brand-ink);
+  color: #fff;
+}
+.banner::after {
+  content: "";
+  position: absolute;
+  top: -50px;
+  right: -30px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: oklch(0.8 0.14 82 / 0.3);
+  filter: blur(30px);
+}
+.banner small {
+  font-size: 9.5px;
+  opacity: 0.7;
+}
+.banner b {
+  display: block;
+  margin-top: 2px;
+  font-size: 15px;
+}
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+.kpi {
+  padding: 9px;
+  border: 1px solid var(--hp-hair);
+  border-radius: 10px;
+  background: #fff;
+}
+.kpi small {
+  color: var(--hp-quiet);
+  font-size: 9.5px;
+}
+.kpi b {
+  display: block;
+  margin-top: 3px;
+  font-size: 17px;
+}
+.kpi i {
+  display: block;
+  height: 4px;
+  margin-top: 7px;
+  border-radius: 9px;
+}
+.chart {
+  padding: 9px 10px;
+  border: 1px solid var(--hp-hair);
+  border-radius: 10px;
+  background: #fff;
+}
+.chart small {
+  font-size: 10px;
+  font-weight: 600;
+}
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 9px;
+  height: 58px;
+  margin-top: 7px;
+}
+.bars i {
+  flex: 1;
+  border-radius: 4px 4px 2px 2px;
+  background: oklch(0.85 0.05 195);
+  transform-origin: bottom;
+}
+.bars i:last-child {
+  background: var(--hp-brand);
+}
+
+/* ---------------------------------------------------------------- 2: teachers */
+.roll {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 7px;
+  border: 1px solid var(--hp-hair);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 11px;
+}
+.roll em,
+.markRow em {
+  font-style: normal;
+}
+.roll em {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: var(--hp-canvas);
+  color: var(--hp-quiet);
+  font-size: 10px;
+  font-weight: 700;
+}
+.roll span {
+  flex: 1;
+}
+.roll b {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--hp-ok);
+  color: #fff;
+  font: 700 10.5px/1 var(--font-inter), sans-serif;
+}
+.roll b.absent {
+  background: oklch(0.6 0.19 25);
+}
+.send {
+  display: block;
+  padding: 7px;
+  border-radius: 9px;
+  background: var(--hp-brand);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+.marks {
+  top: 118px;
+  left: 272px;
+  width: 290px;
+  padding: 14px;
+}
+.marksTitle {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.marks > small {
+  display: block;
+  margin: 2px 0 10px;
+  color: var(--hp-quiet);
+  font-size: 10.5px;
+}
+.markRow {
+  display: grid;
+  grid-template-columns: 26px 1fr 50px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--hp-hair);
+  font-size: 11.5px;
+}
+.markRow em {
+  color: var(--hp-quiet);
+  font-size: 10.5px;
+}
+.markRow b {
+  padding: 4px 0;
+  border: 1px solid var(--hp-hair);
+  border-radius: 7px;
+  font-size: 12px;
+  text-align: center;
+}
+.markRow b.typing {
+  border-color: var(--hp-brand);
+  box-shadow: 0 0 0 3px oklch(0.5 0.09 195 / 0.15);
+}
+.typing::after {
+  content: "";
+  display: inline-block;
+  width: 1px;
+  height: 12px;
+  margin-left: 1px;
+  vertical-align: -2px;
+  background: var(--hp-brand);
+}
+
+/* ---------------------------------------------------------------- 3: guardians */
+.gpa {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.gpa b {
+  color: var(--hp-deep);
+  font-size: 20px;
+}
+.gpa span {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--hp-ok);
+  color: #fff;
+  font: 700 10px/1.4 var(--font-inter), sans-serif;
+}
+.pay {
+  display: block;
+  margin-top: 6px;
+  padding: 6px;
+  border-radius: 8px;
+  background: #e2136e;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ---------------------------------------------------------------- 4: results */
+.sheet {
+  top: 104px;
+  left: 46px;
+  width: 400px;
+  padding: 16px 18px;
+}
+.sheetHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--hp-hair);
+}
+.sheetHead b {
+  display: block;
+  font-size: 14px;
+}
+.sheetHead small {
+  color: var(--hp-quiet);
+  font-size: 10.5px;
+}
+.stamp {
+  padding: 2px 7px;
+  border: 1.5px solid var(--hp-ok);
+  border-radius: 6px;
+  color: var(--hp-ok);
+  font-size: 10.5px;
+  font-weight: 700;
+  rotate: -4deg;
+}
+.sheet table {
+  width: 100%;
+  margin-top: 6px;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+.sheet th {
+  padding: 5px 0;
+  color: var(--hp-quiet);
+  font-size: 10px;
+  font-weight: 600;
+  text-align: left;
+}
+.sheet td {
+  padding: 5px 0;
+  border-top: 1px solid var(--hp-hair);
+}
+.sheet th:not(:first-child),
+.sheet td:not(:first-child) {
+  text-align: center;
+}
+.grade {
+  color: var(--ink);
+  font-weight: 700;
+}
+.gpaCard {
+  top: 136px;
+  right: 34px;
+  width: 128px;
+  padding: 16px 0 14px;
+  text-align: center;
+}
+.gpaCard small {
+  color: var(--hp-quiet);
+  font-size: 11px;
+}
+.gpaCard b {
+  display: block;
+  color: var(--hp-deep);
+  font: 800 38px/1.1 var(--font-inter), sans-serif;
+  letter-spacing: -0.02em;
+}
+.gpaCard span {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------- 5: the website */
+.site {
+  top: 102px;
+  left: 30px;
+  width: 540px;
+  height: 312px;
+}
+.siteNav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--hp-hair);
+  font-size: 10.5px;
+}
+.siteNav b {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-right: auto;
+  font-size: 12px;
+}
+.siteNav b i {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--ink);
+}
+.siteNav span {
+  color: var(--hp-quiet);
+}
+.siteHero {
+  position: relative;
+  overflow: hidden;
+  margin: 10px;
+  padding: 18px;
+  border-radius: 11px;
+  background: linear-gradient(120deg, oklch(0.42 0.1 160), oklch(0.55 0.12 175));
+  color: #fff;
+}
+.siteHero::after {
+  content: "";
+  position: absolute;
+  right: -20px;
+  bottom: -40px;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.12);
+}
+.siteHero small {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--mk-gold);
+  color: var(--hp-deep);
+  font-size: 10px;
+  font-weight: 700;
+}
+.siteHero b {
+  display: block;
+  margin: 8px 0 4px;
+  font-size: 18px;
+}
+.siteHero p {
+  margin: 0;
+  font-size: 10.5px;
+  opacity: 0.85;
+}
+.siteCols {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 10px;
+  padding: 0 10px;
+}
+.siteBox {
+  padding: 9px 10px;
+  border: 1px solid var(--hp-hair);
+  border-radius: 10px;
+  font-size: 10.5px;
+}
+.siteBox p {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 0;
+  border-top: 1px solid var(--hp-hair);
+}
+.siteBox p.siteBoxTitle {
+  margin-bottom: 5px;
+  padding: 0;
+  border: 0;
+  font-size: 11px;
+  font-weight: 700;
+}
+.siteBox em {
+  flex: none;
+  color: var(--hp-quiet);
+  font-style: normal;
+}
+
+/* ---------------------------------------------------------------- the controls under the card */
+.ctrl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.tabs {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+}
+.tab {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 8px 4px 14px;
+  border-radius: 8px;
+  color: var(--hp-quiet);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+.tab:hover,
+.tab[aria-selected="true"] {
+  color: var(--hp-deep);
+}
+.tabText {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* the tab's line, and the fill that runs along it while its slide shows */
+.tab::after,
+.fill {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  left: 4px;
+  height: 3px;
+  border-radius: 9px;
+}
+.tab::after {
+  content: "";
+  background: oklch(0.88 0.015 200);
+}
+.fill {
+  z-index: 1;
+  background: var(--hp-brand);
+  transform-origin: left;
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.tab[aria-selected="true"] .fill {
+  transition: none;
+}
+.round {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--hp-hair);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--hp-deep);
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    color 0.2s;
+}
+.round:hover {
+  border-color: var(--hp-brand);
+  color: var(--hp-brand);
+}
+.round svg {
+  width: 18px;
+  height: 18px;
+}
+.tab:focus-visible,
+.round:focus-visible {
+  outline: 3px solid var(--hp-brand);
+  outline-offset: 2px;
+}
+
+/* on a phone: the tabs become five short lines (the slide's label names it); swipe to move */
+@media (max-width: 40rem) {
+  .view {
+    border-radius: 18px;
+  }
+  .tab {
+    padding: 10px 0;
+  }
+  .tabText {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .step {
+    display: none;
+  }
+}

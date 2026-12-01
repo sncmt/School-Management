@@ -1,0 +1,581 @@
+/*
+ * The packages: clay plan cards like the feature cards, each plan in its own soft colour (--tint,
+ * --ink), the most popular one higher in a teal rim, and Custom in amber. A clay monthly / yearly
+ * switch whose thumb slides to the chosen side; changing it rolls every price in fresh.
+ * Motion: the cards pop in one after another as they come into view, then the chips; on hover a card
+ * lifts, its colour floods out from the icon, the icon swells and tilts, the corner arrow fills and
+ * turns and the card's button fills. Less motion keeps only the colour changes.
+ */
+
+.section {
+  position: relative;
+  padding: clamp(64px, 9vw, 112px) 0;
+  background: var(--hp-t50);
+  border-top: 1px solid #ddf3ee;
+  scroll-margin-top: 68px;
+}
+.head {
+  max-width: 760px;
+  margin: 0 auto clamp(40px, 5vw, 60px);
+  text-align: center;
+}
+.head h2 {
+  margin: 0 0 14px;
+  font-size: clamp(30px, 4vw, 50px);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+  color: var(--hp-t900);
+  text-wrap: balance;
+}
+:lang(bn) .head h2 {
+  line-height: 1.3;
+  letter-spacing: 0;
+  font-weight: 700;
+}
+.head > p {
+  margin: 0 0 26px;
+  font-size: clamp(17px, 1.5vw, 19.5px);
+  line-height: 1.65;
+  color: oklch(0.42 0.03 190);
+}
+.saving {
+  margin: 12px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #047857;
+}
+
+/* only Custom (the packages could not be loaded): one card, card-sized, in the middle */
+.lone {
+  max-width: 420px;
+  margin-inline: auto;
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+/* the billing switch: a clay pill whose thumb slides to the chosen side */
+.switch {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 5px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid #e3f4f1;
+  box-shadow:
+    inset 0 -3px 0 oklch(0.6 0.06 185 / 0.07),
+    0 12px 24px -18px oklch(0.45 0.08 185 / 0.5);
+}
+.switch::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: calc(50% - 5px);
+  border-radius: 999px;
+  background: var(--hp-t700);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.2),
+    inset 0 -3px 0 rgb(0 0 0 / 0.15);
+  transition: translate 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.switch[data-billing="YEARLY"]::before {
+  translate: 100% 0;
+}
+.switch button {
+  position: relative;
+  z-index: 1;
+  min-width: 120px;
+  padding: 10px 26px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--hp-t900);
+  cursor: pointer;
+  transition: color 0.3s;
+}
+.switch button[aria-pressed="true"] {
+  color: #fff;
+}
+.switch button:focus-visible {
+  outline: 3px solid var(--hp-t500);
+  outline-offset: 2px;
+}
+
+.unavailable {
+  max-width: 640px;
+  margin: 0 auto 28px;
+  padding: 18px 22px;
+  border-radius: 20px;
+  background: #fff;
+  border: 2px solid #e3f4f1;
+  font-size: 17px;
+  color: var(--hp-t900);
+  text-align: center;
+}
+.unavailable a {
+  font-weight: 700;
+  color: var(--hp-t700);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+  padding-top: 14px;
+}
+.card {
+  display: flex;
+}
+.face {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 26px 24px 24px;
+  border-radius: 28px;
+  background: #fff;
+  border: 2px solid #e3f4f1;
+  box-shadow:
+    0 22px 40px -24px oklch(0.45 0.08 185 / 0.45),
+    inset 0 2px 0 #fff,
+    inset 0 -5px 0 oklch(0.6 0.06 185 / 0.07);
+  transition:
+    translate 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.35s,
+    border-color 0.35s,
+    scale 0.2s ease-out;
+}
+.face::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(160deg, color-mix(in oklch, var(--tint) 55%, #fff), var(--tint));
+  clip-path: circle(0% at 56px 68px);
+  transition: clip-path 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* the most popular plan: a teal rim, a ribbon, a filled button, and (on a wide screen) a step higher */
+.popular .face {
+  border-color: var(--hp-t500);
+  box-shadow:
+    0 30px 50px -26px oklch(0.45 0.09 185 / 0.6),
+    inset 0 2px 0 #fff,
+    inset 0 -5px 0 oklch(0.6 0.06 185 / 0.07);
+}
+@media (min-width: 68.75rem) {
+  .popular {
+    translate: 0 -14px;
+  }
+}
+.ribbon {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  padding: 5px 14px 6px;
+  border-radius: 0 0 14px 14px;
+  background: var(--hp-t700);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ribbonGold {
+  background: var(--mk-gold);
+  color: oklch(0.25 0.05 200);
+}
+.go {
+  position: absolute;
+  top: 26px;
+  right: 22px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--ink);
+  background: #fff;
+  border: 1.5px solid color-mix(in oklch, var(--ink) 22%, #fff);
+  transition:
+    background 0.3s,
+    color 0.3s,
+    border-color 0.3s,
+    rotate 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.go svg {
+  width: 20px;
+  height: 20px;
+}
+.blob {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-top: 10px;
+  border-radius: 22px;
+  color: var(--ink);
+  background: var(--tint);
+  box-shadow:
+    inset 0 3px 0 rgb(255 255 255 / 0.75),
+    inset 0 -5px 0 rgb(0 0 0 / 0.06),
+    0 12px 20px -12px color-mix(in oklch, var(--ink) 60%, transparent);
+  transition:
+    transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background 0.3s;
+}
+.blob svg {
+  width: 30px;
+  height: 30px;
+}
+.face h3 {
+  margin: 16px 0 2px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--hp-t900);
+}
+:lang(bn) .face h3 {
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.who {
+  min-height: 2.9em;
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.45;
+  color: oklch(0.45 0.03 190);
+}
+.price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin: 16px 0 2px;
+  padding-top: 16px;
+  border-top: 2px dashed color-mix(in oklch, var(--ink) 18%, #fff);
+}
+.amount {
+  display: inline-block;
+  font-size: 40px;
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--hp-t900);
+  font-variant-numeric: tabular-nums;
+}
+:lang(bn) .amount {
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.words .amount {
+  font-size: 29px;
+  line-height: 1.2;
+}
+.per {
+  font-size: 15.5px;
+  color: oklch(0.45 0.03 190);
+}
+.when {
+  min-height: 1.5em;
+  margin: 0 0 16px;
+  font-size: 14.5px;
+  color: oklch(0.45 0.03 190);
+}
+.whenStrong {
+  font-weight: 700;
+  color: #047857;
+}
+.custom .when {
+  font-weight: 600;
+  color: #8a5a12;
+}
+.points {
+  display: grid;
+  gap: 9px;
+  margin: 0 0 22px;
+  padding: 0;
+  list-style: none;
+  font-size: 15.5px;
+  color: var(--hp-t900);
+}
+.points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  line-height: 1.45;
+}
+.points svg,
+.included svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  color: var(--ink, var(--hp-t600));
+}
+/* the card's button: a clay pill in the plan's own colour, filled on hover */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 52px;
+  margin-top: auto;
+  border-radius: 16px;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--ink);
+  background: #fff;
+  border: 2px solid color-mix(in oklch, var(--ink) 35%, #fff);
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.05);
+  transition:
+    background 0.3s,
+    color 0.3s,
+    border-color 0.3s,
+    scale 0.2s ease-out;
+}
+.btn svg {
+  width: 18px;
+  height: 18px;
+  transition: translate 0.25s;
+}
+.popular .btn {
+  background: var(--hp-t700);
+  border-color: var(--hp-t700);
+  color: #fff;
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.2),
+    inset 0 -4px 0 rgb(0 0 0 / 0.15);
+}
+.btn:active {
+  scale: 0.97;
+}
+.btn:focus-visible {
+  outline: 3px solid var(--hp-t500);
+  outline-offset: 3px;
+}
+
+/* hover and keyboard focus, exactly as the feature cards; the button fills too */
+.card:hover .face,
+.card:focus-within .face {
+  translate: 0 -8px;
+  border-color: color-mix(in oklch, var(--ink) 35%, #fff);
+  box-shadow:
+    0 36px 54px -28px color-mix(in oklch, var(--ink) 55%, transparent),
+    inset 0 2px 0 rgb(255 255 255 / 0.6),
+    inset 0 -5px 0 rgb(0 0 0 / 0.05);
+}
+.card:hover .face::before,
+.card:focus-within .face::before {
+  clip-path: circle(150% at 56px 68px);
+}
+.card:hover .blob,
+.card:focus-within .blob {
+  background: #fff;
+  transform: scale(1.1) rotate(-6deg);
+}
+.card:hover .blob svg {
+  animation: wiggle 0.55s ease-in-out;
+}
+.card:hover .go,
+.card:focus-within .go {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+  rotate: 45deg;
+}
+.card:hover .btn,
+.card:focus-within .btn {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.card:hover .btn svg {
+  translate: 3px 0;
+}
+.card:active .face {
+  scale: 0.985;
+}
+@keyframes wiggle {
+  30% {
+    rotate: -9deg;
+  }
+  65% {
+    rotate: 7deg;
+  }
+}
+
+/* switching monthly / yearly: the new prices roll in */
+@keyframes roll {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rolled {
+    animation: roll 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+}
+
+/* every package includes: clay chips */
+.inc {
+  margin-top: clamp(44px, 6vw, 64px);
+  text-align: center;
+}
+.inc h3 {
+  margin: 0 0 18px;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--hp-t900);
+}
+.included {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+.included li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid #e3f4f1;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--hp-t900);
+  box-shadow: inset 0 -3px 0 oklch(0.6 0.06 185 / 0.06);
+}
+.included li svg {
+  margin: 0;
+}
+.note {
+  margin: 22px 0 0;
+  font-size: 14.5px;
+  color: oklch(0.45 0.03 190);
+}
+
+/* the entrance: hidden until revealed only where scripts run (RevealOnScroll) and motion is welcome */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .card .face {
+    transition:
+      opacity 0.45s ease-out,
+      scale 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+      translate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+      box-shadow 0.35s,
+      border-color 0.35s;
+    transition-delay: calc(var(--i) * 80ms), calc(var(--i) * 80ms), calc(var(--i) * 80ms), 0s, 0s;
+  }
+  .card:not([data-in]) .face {
+    opacity: 0;
+    scale: 0.92;
+    translate: 0 18px;
+  }
+  .card[data-settled] .face {
+    transition-delay: 0s;
+    transition-duration: 0.45s, 0.2s, 0.45s, 0.35s, 0.35s;
+  }
+  .card .blob {
+    transition:
+      scale 0.55s cubic-bezier(0.34, 1.56, 0.64, 1),
+      rotate 0.55s cubic-bezier(0.34, 1.56, 0.64, 1),
+      opacity 0.3s,
+      transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+      background 0.3s;
+    transition-delay:
+      calc(var(--i) * 80ms + 220ms), calc(var(--i) * 80ms + 220ms), calc(var(--i) * 80ms + 220ms), 0s, 0s;
+  }
+  .card:not([data-in]) .blob {
+    opacity: 0;
+    scale: 0.5;
+    rotate: -14deg;
+  }
+  .included li {
+    transition:
+      opacity 0.35s,
+      scale 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition-delay: calc(var(--k) * 40ms);
+  }
+  .inc:not([data-in]) .included li {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+
+/* less motion: the colours still change on hover; nothing lifts, swells, turns or wiggles */
+@media (prefers-reduced-motion: reduce) {
+  .face,
+  .btn,
+  .go,
+  .blob,
+  .switch::before {
+    transition:
+      background 0.2s,
+      color 0.2s,
+      border-color 0.2s;
+  }
+  .face::before {
+    transition: none;
+  }
+  .card:hover .face,
+  .card:focus-within .face {
+    translate: none;
+  }
+  .card:hover .blob,
+  .card:focus-within .blob {
+    transform: none;
+  }
+  .card:hover .blob svg {
+    animation: none;
+  }
+  .card:hover .go,
+  .card:focus-within .go {
+    rotate: 0deg;
+  }
+}
+
+@media (max-width: 68.6875rem) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 26px;
+  }
+}
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .face {
+    padding: 24px 20px 20px;
+    border-radius: 24px;
+  }
+  .who {
+    min-height: 0;
+  }
+  .head {
+    text-align: left;
+  }
+  .switch {
+    display: grid;
+  }
+  .inc {
+    text-align: left;
+  }
+  .included {
+    justify-content: flex-start;
+  }
+}

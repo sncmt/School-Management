@@ -73,7 +73,7 @@
     "endAfterStart": "The end date must be after the start date",
     "classNameRequired": "Class name is required",
     "levelRequired": "Enter the class level",
-    "levelRange": "Use a whole number from 0 to 30",
+    "levelRange": "Use a whole number from -10 to 30",
     "chooseClasses": "Choose at least one class",
     "sectionNamesRequired": "Enter at least one section name",
     "sectionNameRequired": "Section name is required",
@@ -846,7 +846,7 @@
         "editTitle": "Edit class",
         "addDescription": "A class starts with one section. Add more sections when the class is split.",
         "level": "Level",
-        "levelHint": "Orders the classes and decides promotion: Nursery 0, Class 1 is 1, Class 10 is 10.",
+        "levelHint": "Orders the classes and decides promotion: Class 1 is 1, Class 10 is 10. Classes before Class 1 can go below zero: Playgroup -2, Nursery -1, KG 0.",
         "save": "Save",
         "saving": "Saving…",
         "created": "{name} created.",
@@ -4821,102 +4821,130 @@
     "hero": {
       "new": "New",
       "for": "For schools, colleges & madrasas in Bangladesh",
-      "titleLine1": "Run your whole school",
-      "titleLine2": "from <em>one place</em>",
-      "lead": "Admissions, attendance, exams and results, fees and SMS, plus your own website and a phone app for teachers and guardians. We set it all up with you, in Bangla and English.",
+      "titleLine1": "Your whole institution,",
+      "titleLine2": "managed in <em>one place</em>.",
+      "lead": "Run admissions, attendance, exams and results, fee collection and SMS, all in one system. Your institution also gets its own website, and a mobile app for teachers and guardians. From the full setup to the training you need, we are with you all the way, in both Bangla and English.",
       "primary": "Book a free demo",
       "secondary": "See packages",
       "fact1": "Your own web address",
       "fact2": "বাংলা ও English",
       "fact3": "We set it up with you",
-      "shot": {
-        "alt": "A school's dashboard in a browser, with the guardian app on a phone beside it",
+      "slider": {
+        "label": "SNCMT at work",
+        "slide": "{n} of {total}",
+        "pause": "Pause the slides",
+        "play": "Play the slides",
+        "prev": "Previous slide",
+        "next": "Next slide",
         "address": "yourschool.sncmt.com",
-        "school": "Your School",
-        "schoolInitial": "Y",
-        "avatar": "P",
-        "menu": {
-          "dashboard": "Dashboard",
-          "students": "Students",
-          "teachers": "Teachers",
-          "attendance": "Attendance",
-          "exams": "Exams",
-          "fees": "Fees",
-          "finance": "Finance",
-          "notices": "Notices"
-        },
-        "date": "Thursday, 12 November 2026",
-        "session": "Session 2026",
-        "greeting": "Good morning, Principal",
-        "sub": "Here is how your school is doing today.",
-        "actions": {
-          "fee": "Collect fee",
-          "attendance": "Take attendance",
-          "student": "Add student",
-          "notice": "New notice"
-        },
-        "kpi": {
+        "dashboard": {
+          "tab": "Dashboard",
+          "role": "Office & principal",
+          "title": "The whole institution at a glance",
+          "school": "Your School",
+          "menu": {
+            "dashboard": "Dashboard",
+            "students": "Students",
+            "attendance": "Attendance",
+            "exams": "Exams",
+            "fees": "Fees",
+            "sms": "SMS"
+          },
+          "date": "Thursday, 12 November",
+          "greeting": "Good morning, Principal",
           "students": "Students",
           "studentsValue": "1,248",
-          "studentsSub": "652 boys · 596 girls",
-          "teachers": "Teachers",
-          "teachersValue": "52",
-          "teachersSub": "2 on leave",
           "present": "Present today",
           "presentValue": "93%",
-          "presentSub": "24 of 26 sections marked",
-          "month": "This month",
-          "monthValue": "৳3,42,500",
-          "monthSub": "৳18,600 today"
+          "collected": "Collected this month",
+          "collectedValue": "৳3,42,500",
+          "week": "Attendance this week",
+          "noteTitle": "Fee paid · ৳1,200",
+          "noteSub": "Rafi Ahmed · bKash · just now"
         },
-        "attendance": {
-          "title": "Today's attendance",
-          "link": "Attendance",
-          "present": "Present",
-          "late": "Late",
-          "absent": "Absent",
-          "leave": "On leave",
-          "presentCount": "1,123",
-          "lateCount": "38",
-          "absentCount": "64",
-          "leaveCount": "23"
-        },
-        "payments": {
-          "title": "Recent payments",
-          "link": "Payments",
-          "p1": {
-            "initial": "A",
-            "name": "Ayesha Siddiqua",
-            "meta": "Receipt 2611-0412 · 2 min ago",
-            "amount": "৳1,200"
+        "teachers": {
+          "tab": "Teachers",
+          "role": "Teachers",
+          "title": "Roll call and marks, from the class",
+          "rollTitle": "Take attendance",
+          "class": "Class 7 (A)",
+          "names": {
+            "s1": "Ayesha Siddika",
+            "s2": "Rafi Ahmed",
+            "s3": "Tanvir Hasan",
+            "s4": "Nusrat Jahan"
           },
-          "p2": {
-            "initial": "T",
-            "name": "Tanvir Ahmed",
-            "meta": "Receipt 2611-0411 · 18 min ago",
-            "amount": "৳2,500"
-          },
-          "p3": {
-            "initial": "N",
-            "name": "Nusrat Jahan",
-            "meta": "Receipt 2611-0410 · 1 hour ago",
-            "amount": "৳1,800"
-          }
+          "submit": "Submit",
+          "marksTitle": "Marks · Mathematics",
+          "marksSub": "Half-yearly exam · Class 7 (A)",
+          "noteTitle": "42 present, 2 absent",
+          "noteSub": "Absent students' guardians got an SMS"
         },
-        "phone": {
-          "tag": "Guardian app",
+        "guardians": {
+          "tab": "Guardians",
+          "role": "Guardians",
+          "title": "Attendance, results and fees, on the phone",
+          "app": "Guardian app",
           "child": "Rafi Ahmed · Class 7",
           "today": "Today",
           "present": "Present · 7:45 am",
+          "result": "Half-yearly result",
+          "gpa": "4.83",
           "fee": "November fee",
           "due": "৳1,200 due",
-          "pay": "Pay with bKash"
+          "pay": "Pay with bKash",
+          "sms": "SMS",
+          "smsText": "Rafi reached school at 7:45",
+          "receipt": "Receipt · ৳1,200 paid",
+          "receiptSub": "In the app at once"
         },
-        "note": {
-          "title": "Roll call done · Class 7 (A)",
-          "sub": "42 of 44 present · guardians informed"
+        "results": {
+          "tab": "Results",
+          "role": "Exams & results",
+          "title": "From marks to mark sheets, on their own",
+          "student": "Nusrat Jahan · Roll 4",
+          "exam": "Annual exam 2026 · Class 10 (Science)",
+          "published": "Published",
+          "subject": "Subject",
+          "marks": "Marks",
+          "grade": "Grade",
+          "subjects": {
+            "bangla": "Bangla",
+            "english": "English",
+            "math": "Mathematics",
+            "physics": "Physics",
+            "higherMath": "Higher Math (4th)"
+          },
+          "rank": "Rank 2nd",
+          "noteTitle": "Result in the guardian app",
+          "noteSub": "As soon as it is published"
+        },
+        "website": {
+          "tab": "Website",
+          "role": "Website",
+          "title": "Your institution's own website",
+          "school": "Adarsha High School",
+          "menu": {
+            "about": "About",
+            "notices": "Notices",
+            "results": "Results",
+            "contact": "Contact"
+          },
+          "badge": "Admissions open",
+          "heroTitle": "Admissions for 2027",
+          "heroSub": "Classes 6 to 9 · apply online",
+          "notices": "Notice board",
+          "n1Date": "28 Nov",
+          "n1": "Annual exam timetable",
+          "n2Date": "25 Nov",
+          "n2": "Winter holidays announced",
+          "check": "Check a result",
+          "checkSub": "By roll and class",
+          "noteTitle": "বাংলা · English",
+          "noteSub": "In both languages"
         }
-      }
+      },
+      "next": "Go to the features"
     },
     "login": {
       "title": "Log in to your institution",
@@ -4926,13 +4954,22 @@
       "invalid": "Use only English letters, numbers and hyphens (-)."
     },
     "features": {
-      "title": "Everything your institution runs on, in one system",
-      "subtitle": "Each part is linked to the others, so a mark entered in class or a fee paid at the counter shows up everywhere it should.",
-      "foot": "Every package includes all of this.",
-      "cta": "See packages",
+      "title": "Your institution’s complete setup, completely free.",
+      "subtitle": "From admissions, attendance, exams, results, fees and accounts to your website and mobile app, everything you need to run your institution comes in one connected system. Every part is linked to the others, which makes running it simpler and more effective.",
+      "details": "See the details",
+      "detailsAbout": "See the details: {area}",
+      "all": "See all features",
+      "foot": "Every feature is in every package.",
       "groups": {
         "attendance": {
           "title": "Attendance",
+          "headline": "A whole class's roll call in a minute",
+          "card": "Taken on a phone or by the machine at the gate; an SMS goes home when a child is absent.",
+          "chips": {
+            "a": "Fingerprint machines",
+            "b": "Teacher attendance",
+            "c": "Monthly reports"
+          },
           "body": "Taken in class on a phone, or by the machine at the gate.",
           "items": {
             "class": "Class attendance in a minute",
@@ -4943,6 +4980,13 @@
         },
         "fees": {
           "title": "Fees & accounts",
+          "headline": "A receipt for every taka",
+          "card": "Fees taken at the counter or online go straight into the income and expense books.",
+          "chips": {
+            "a": "bKash & Nagad",
+            "b": "Dues list",
+            "c": "Funds"
+          },
           "body": "Every taka gets a receipt and lands in the books.",
           "items": {
             "setup": "Fees set by class, with every student's dues",
@@ -4953,6 +4997,13 @@
         },
         "exams": {
           "title": "Exams & results",
+          "headline": "Enter the marks; the results make themselves",
+          "card": "GPA, the 4th subject and merit positions are worked out for you.",
+          "chips": {
+            "a": "Admit cards",
+            "b": "Seat plans",
+            "c": "Tabulation sheets"
+          },
           "body": "Teachers enter the marks; the system works out the rest.",
           "items": {
             "routine": "Exam routines and full marks",
@@ -4963,6 +5014,13 @@
         },
         "students": {
           "title": "Students & classes",
+          "headline": "Admission to promotion, in one record",
+          "card": "Every student's profile, class, section and routine in one place.",
+          "chips": {
+            "a": "Promotion in one step",
+            "b": "ID cards",
+            "c": "Class routines"
+          },
           "body": "Every student's record, from admission to promotion.",
           "items": {
             "admission": "Admission and student profiles",
@@ -4973,6 +5031,13 @@
         },
         "messages": {
           "title": "Notices & messages",
+          "headline": "Write once, and every family hears",
+          "card": "Notices, homework and fee reminders, in the app and by SMS.",
+          "chips": {
+            "a": "App notifications",
+            "b": "Your own SMS account",
+            "c": "Homework"
+          },
           "body": "Reach every guardian, the teachers or one class.",
           "items": {
             "notices": "Notices in the app and on the website",
@@ -4983,6 +5048,13 @@
         },
         "online": {
           "title": "Website & app",
+          "headline": "Your own website, the app in every pocket",
+          "card": "A site for admissions, notices and photos, and an Android app for teachers and guardians.",
+          "chips": {
+            "a": "Your own address",
+            "b": "Android app",
+            "c": "Bangla & English"
+          },
           "body": "Your institution online, on its own address.",
           "items": {
             "website": "Your own website",
@@ -4994,8 +5066,8 @@
       }
     },
     "pricing": {
-      "title": "Simple prices that grow with you",
-      "subtitle": "Every package has every feature; choose by the number of students. Want it on your own domain, with features made for you? Choose Custom.",
+      "title": "Choose the package that fits your needs",
+      "subtitle": "Every package comes with every feature you need; just choose the one that fits your number of students. And if you want your own domain or something special, there is the Custom package.",
       "billing": "Billing period",
       "monthly": "Monthly",
       "yearly": "Yearly",
@@ -5046,7 +5118,7 @@
       "unavailable": "Our packages couldn't be loaded just now. <link>Get in touch</link> and we'll tell you the prices."
     },
     "faq": {
-      "title": "Questions schools ask us",
+      "title": "Find the answers you need",
       "subtitle": "Short answers to what principals and offices ask before they start.",
       "askTitle": "Didn't find your question?",
       "askBody": "Ask us on WhatsApp, or send us a message.",
@@ -5055,37 +5127,34 @@
       "items": {
         "start": {
           "q": "What do we need to get started?",
-          "a": "Your institution's name, its classes and sections, the students and teachers, and your fees. We set it all up with you, then show your office how to use it."
-        },
-        "internet": {
-          "q": "Does it work without the internet?",
-          "a": "It needs the internet, but a phone's mobile data is enough. There is nothing to install: open your institution's address in any browser."
+          "a": "Your institution's name, its classes and sections, the lists of students and teachers, and your fee details. We prepare the whole system for your institution and give the office staff the training they need."
         },
         "sms": {
-          "q": "How are SMS sent, and who pays for them?",
-          "a": "SMS go out through your institution's own SMS account, so you pay your SMS provider directly. It is separate from the package price."
+          "q": "Can we send SMS?",
+          "a": "Yes, SNCMT can send SMS. Using your institution's own SMS account, you can send SMS to guardians and teachers. The SMS cost is taken directly from your account; it is not part of the package price."
         },
         "online": {
           "q": "Can guardians pay fees online?",
-          "a": "Yes. They pay in the app by bKash, Nagad or card. The receipt arrives in the app at once, and the payment lands in the school's accounts."
+          "a": "Yes. Guardians can pay a student's fees in the app by bKash, Nagad or card. Once the payment is done, the receipt appears in the app at once, and the money is added to the institution's accounts too."
         },
         "tracks": {
-          "q": "Can we run a school and a college together?",
-          "a": "Yes. The school year (January to December) and the college year (June to May) run side by side in the same system."
+          "q": "Can a school and a college run in the same system?",
+          "a": "Yes. A school and a college can run side by side in the same system, with the school year (January to December) and the college year (June to May) kept separately."
         },
         "safety": {
-          "q": "How safe is our data?",
-          "a": "Each institution's data is kept apart from every other's. You decide what each member of staff can see and change, and every delete and money change is written in the activity log."
+          "q": "How safe is your institution's data?",
+          "a": "Each institution's data is kept separately, so no other institution can see yours. You control who can see or change which information. Important actions, such as deleting information or changing the accounts, are also kept on record."
         },
         "custom": {
           "q": "Who is the Custom package for?",
-          "a": "For an institution that wants its own build on its own domain (such as yourschool.edu.bd), with features made for it. It is a one-time build, and we agree the price with you once we know what you need."
+          "a": "For institutions that want a custom solution on their own domain (such as yourschool.edu.bd), with a separate website and special features made for their needs. The price is set after discussing the institution's needs. It is a one-time package."
         },
         "app": {
-          "q": "Where do we get the app?",
-          "a": "The Android app for guardians and teachers is free to download from this site's App page (Android 7 or newer)."
+          "q": "Where can we download the app?",
+          "a": "The Android app for guardians and teachers can be downloaded free from this website's App page."
         }
-      }
+      },
+      "chatQuestion": "Can we see it working at our school?"
     },
     "contact": {
       "metaTitle": "Contact",
@@ -5159,12 +5228,57 @@
       "step2Body": "Open the file. If Android asks, allow installing apps from your browser once, then tap Install.",
       "step3Title": "Log in",
       "step3Body": "Enter your institution’s code (abc for abc.sncmt.com) and the mobile number your institution registered.",
-      "playProtect": "Until the app is on Google Play, Android may say it is from an unknown developer: tap “Install anyway”. The app tells you when a new version is out."
+      "playProtect": "Until the app is on Google Play, Android may say it is from an unknown developer: tap “Install anyway”. The app tells you when a new version is out.",
+      "inAppTitle": "What's in the app",
+      "inAppSubtitle": "One app for guardians and teachers: each sees what is theirs once they log in.",
+      "guardianTitle": "For guardians",
+      "guardian": {
+        "attendance": "Your child's attendance every day",
+        "homework": "Homework from the teachers",
+        "results": "Exam results and GPA",
+        "fees": "Pay fees online, with the receipt in the app",
+        "notices": "Notices and messages from the school"
+      },
+      "teacherTitle": "For teachers",
+      "teacher": {
+        "attendance": "Take your class's attendance",
+        "messages": "Messages and notices in one inbox",
+        "alerts": "A notification the moment something happens"
+      },
+      "ctaTitle": "Get the app today",
+      "ctaBody": "Free, for Android 7.0 or newer. New versions announce themselves in the app.",
+      "phone": {
+        "guardianTag": "Guardian app",
+        "teacherTag": "Teacher app",
+        "child": "Rafi Ahmed · Class 7",
+        "today": "Today",
+        "present": "Present · 7:45 am",
+        "homework": "Homework · Maths",
+        "homeworkText": "Exercise 3.2, questions 1–6",
+        "result": "Half-yearly result",
+        "gpa": "GPA 4.75 · Position 5",
+        "fee": "November fee · ৳1,200",
+        "pay": "Pay with bKash",
+        "rollTitle": "Attendance · Class 7 (A)",
+        "s1": "Ayesha Siddiqua",
+        "s2": "Tanvir Ahmed",
+        "s3": "Nusrat Jahan",
+        "s4": "Rafi Ahmed",
+        "save": "Save attendance"
+      }
     },
     "floating": {
       "whatsapp": "Chat with us on WhatsApp",
       "whatsappText": "Hello! I'd like to know more about SNCMT for my school or college.",
       "top": "Back to top"
+    },
+    "featuresPage": {
+      "metaTitle": "Features",
+      "title": "Every feature, by the part of the school it serves",
+      "subtitle": "All of it is in every package, and each part is linked to the others.",
+      "back": "Back to the homepage",
+      "packages": "See packages",
+      "contact": "Book a free demo"
     }
   },
   "announcements": {

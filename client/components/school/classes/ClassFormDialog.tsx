@@ -137,7 +137,8 @@ function ClassForm({
             <FormItem>
               <FormLabel required>{t("level")}</FormLabel>
               <FormControl>
-                <Input inputMode="numeric" className="w-24" {...field} />
+                {/* a full keyboard: a phone number pad has no minus sign */}
+                <Input inputMode="text" className="w-24" {...field} />
               </FormControl>
               <FormDescription>{t("levelHint")}</FormDescription>
               <FormMessage />

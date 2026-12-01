@@ -239,7 +239,7 @@ model SchoolClass {
   name         String // "Class 1", "Six", "Nursery"
   // the name in the other language ("ষষ্ঠ" for "Six"), for ID cards in that language
   nameAlt      String?
-  numericLevel Int // for sorting + promotion logic (Nursery=0, Class 1=1, ...)
+  numericLevel Int // for sorting + promotion logic (Class 1=1, ...; before it may go below 0: Nursery=-1, KG=0)
 
   // school or college: the class is taught only in years of its track, and promotion
   // stays inside the track (its highest class graduates)

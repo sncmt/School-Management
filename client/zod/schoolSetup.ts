@@ -34,8 +34,9 @@ export const classFormSchema = (language: SchoolLanguage) =>
     .string()
     .trim()
     .min(1, "validation.levelRequired")
-    .transform((v) => Number(toAsciiDigits(v)))
-    .pipe(z.number("validation.levelRange").int("validation.levelRange").min(0, "validation.levelRange").max(30, "validation.levelRange")),
+    // the minus sign may come as "−" (U+2212) from some keyboards
+    .transform((v) => Number(toAsciiDigits(v).replace(/[−–]/g, "-")))
+    .pipe(z.number("validation.levelRange").int("validation.levelRange").min(-10, "validation.levelRange").max(30, "validation.levelRange")),
 });
 
 export type AcademicYearFormInput = z.input<typeof academicYearFormSchema>;

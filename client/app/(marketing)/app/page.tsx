@@ -1,15 +1,25 @@
-import { Download, GraduationCap, QrCode, ShieldCheck, Smartphone } from "lucide-react";
+import { Check, Download, GraduationCap, QrCode, ShieldAlert, ShieldCheck, Smartphone, Users } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import Image from "next/image";
 import QRCode from "qrcode";
+import type { CSSProperties, ReactNode } from "react";
+import logo from "@/assets/sncmt-logo.png";
+import s from "@/components/marketing/AppPage.module.css";
+import { HP_PAGE } from "@/components/marketing/MarketingHeader";
+import { RevealOnScroll } from "@/components/marketing/RevealOnScroll";
+import { ScrollDepth } from "@/components/marketing/ScrollDepth";
 import { APP_DOWNLOAD_PATH } from "@/lib/marketing/appRelease";
 import { marketingSiteUrl } from "@/lib/tenant";
+import { cn } from "@/lib/utils";
 
 /*
  * The mobile app's download page (sncmt.com/app): until the app is on Google Play, it is
  * installed from the APK published as a GitHub release (lib/marketing/appRelease.ts). The
  * button and the QR code use our own short link, which always leads to the newest one; the
- * app itself offers later updates.
+ * app itself offers later updates. Laid out like an app-store page, in the homepage's clay teal
+ * (AppPage.module.css): the app with its download beside two phones, what it does for guardians
+ * and for teachers, three install steps and a closing download.
  */
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,77 +27,208 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("metaTitle"), description: t("subtitle") };
 }
 
+const step = (d: number) => ({ "--d": d }) as CSSProperties;
+const order = (i: number) => ({ "--i": i }) as CSSProperties;
+
 export default async function AppDownloadPage() {
   const t = await getTranslations("marketing.app");
   // drawn here, on our own server: no outside QR service sees the link
-  const qr = await QRCode.toString(marketingSiteUrl(APP_DOWNLOAD_PATH), { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#0b1020", light: "#ffffff" } });
+  const qr = await QRCode.toString(marketingSiteUrl(APP_DOWNLOAD_PATH), {
+    type: "svg",
+    margin: 0,
+    errorCorrectionLevel: "M",
+    color: { dark: "#134e4a", light: "#ffffff" },
+  });
 
-  const steps = [
-    { icon: Download, title: t("step1Title"), body: t("step1Body") },
-    { icon: ShieldCheck, title: t("step2Title"), body: t("step2Body") },
-    { icon: Smartphone, title: t("step3Title"), body: t("step3Body") },
-  ];
+  const download = (
+    <a href={APP_DOWNLOAD_PATH} className={s.download}>
+      <span className={s.dlIcon}>
+        <Download aria-hidden strokeWidth={2.2} />
+      </span>
+      {t("download")}
+    </a>
+  );
 
   return (
-    <>
-      <section className="dark relative isolate overflow-hidden bg-mk-ink text-white">
-        <div aria-hidden className="mk-grid absolute inset-0 -z-10" />
-        <div aria-hidden className="absolute -top-40 left-1/2 -z-10 h-[30rem] w-[50rem] -translate-x-1/2 rounded-full bg-mk-blue/25 blur-[120px]" />
-
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:py-24 lg:grid-cols-[1.2fr_1fr]">
-          <div className="text-center lg:text-left">
-            <div className="animate-in fade-in slide-in-from-bottom-2 mx-auto inline-flex size-20 items-center justify-center rounded-3xl bg-[#285cc2] shadow-[0_20px_60px_-20px_#285cc2] duration-700 lg:mx-0">
-              <GraduationCap className="size-11 text-white" strokeWidth={2.2} />
-            </div>
-            <h1 className="animate-in fade-in slide-in-from-bottom-4 mt-8 text-4xl leading-tight font-extrabold tracking-tight duration-700 sm:text-5xl">
+    <div className="hp-sans">
+      {/* ------------------------------------------------ the app, and its download */}
+      <section className={cn("hp-hero", s.top)} aria-labelledby="app-title">
+        <ScrollDepth />
+        <div className={cn(HP_PAGE, s.topGrid)}>
+          <div>
+            <span style={step(0)} className={cn("hp-rise", s.appIcon)}>
+              <Image src={logo} alt="" width={54} height={49} priority />
+            </span>
+            <h1 id="app-title" style={step(1)} className="hp-rise">
               {t("title")}
             </h1>
-            <p className="animate-in fade-in slide-in-from-bottom-4 mx-auto mt-5 max-w-xl text-base leading-relaxed text-white/70 duration-1000 sm:text-lg lg:mx-0">
+            <p style={step(2)} className={cn("hp-rise", s.lead)}>
               {t("subtitle")}
             </p>
-            <div className="animate-in fade-in slide-in-from-bottom-4 mt-9 flex flex-col items-center gap-3 duration-1000 sm:flex-row sm:justify-center lg:justify-start">
-              <a
-                href={APP_DOWNLOAD_PATH}
-                className="group inline-flex h-13 w-full items-center justify-center gap-2.5 rounded-full bg-mk-gold px-8 text-base font-semibold text-mk-ink shadow-[0_10px_40px_-10px_var(--mk-gold)] transition-all hover:bg-white sm:w-auto"
-              >
-                <Download className="size-5 transition-transform group-hover:translate-y-0.5" />
-                {t("download")}
-              </a>
-              <span className="text-sm text-white/55">{t("requirement")}</span>
+            <div style={step(3)} className={cn("hp-rise", s.getRow)}>
+              {download}
+              <span className={s.req}>
+                <ShieldCheck aria-hidden strokeWidth={2} />
+                {t("requirement")}
+              </span>
+            </div>
+            {/* for a visitor on a computer: scan with the phone instead */}
+            <div style={step(4)} className={cn("hp-rise", s.qr)}>
+              <div className={s.qrCode} dangerouslySetInnerHTML={{ __html: qr }} />
+              <p>
+                <QrCode aria-hidden strokeWidth={2} />
+                {t("scan")}
+              </p>
             </div>
           </div>
 
-          {/* for a visitor on a computer: scan with the phone instead */}
-          <div className="animate-in fade-in zoom-in-95 mx-auto w-full max-w-xs duration-1000">
-            <div className="rounded-3xl border border-white/10 bg-white/[0.06] p-6 text-center backdrop-blur">
-              <div className="rounded-2xl bg-white p-4" dangerouslySetInnerHTML={{ __html: qr }} />
-              <p className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-white/80">
-                <QrCode className="size-4" />
-                {t("scan")}
-              </p>
+          {/* two phones: the guardian's app, and the teacher's in front, taking the roll */}
+          <div className={s.stage} aria-hidden>
+            <div className={cn(s.phoneWrap, s.guardian)}>
+              <Phone tag={t("phone.guardianTag")} title={t("phone.child")}>
+                <div className={cn(s.tile, s.tileOk)}>
+                  <small>{t("phone.today")}</small>
+                  {t("phone.present")}
+                </div>
+                <div className={s.tile}>
+                  <small>{t("phone.homework")}</small>
+                  {t("phone.homeworkText")}
+                </div>
+                <div className={s.tile}>
+                  <small>{t("phone.result")}</small>
+                  {t("phone.gpa")}
+                </div>
+                <div className={s.tile}>
+                  {t("phone.fee")}
+                  <span className={s.pay}>{t("phone.pay")}</span>
+                </div>
+              </Phone>
+            </div>
+            <div className={cn(s.phoneWrap, s.teacher)}>
+              <Phone tag={t("phone.teacherTag")} title={t("phone.rollTitle")}>
+                {(["s1", "s2", "s3", "s4"] as const).map((key, i) => (
+                  <div key={key} className={s.roll}>
+                    <span className={s.n}>{i + 1}</span>
+                    <span className={s.nm}>{t(`phone.${key}`)}</span>
+                    <i className={key === "s3" ? s.a : undefined} />
+                  </div>
+                ))}
+                <div className={s.save}>{t("phone.save")}</div>
+              </Phone>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:py-20">
-        <h2 className="text-center text-2xl font-bold tracking-tight sm:text-3xl">{t("howTitle")}</h2>
-        <ol className="mt-10 grid gap-5 sm:grid-cols-3">
-          {steps.map((step, i) => (
-            <li key={step.title} className="rounded-3xl border bg-card p-6">
-              <div className="flex items-center gap-3">
-                <span className="inline-flex size-11 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                  <step.icon className="size-5" />
-                </span>
-                <span className="text-sm font-semibold text-muted-foreground">{t("stepLabel", { n: i + 1 })}</span>
-              </div>
-              <h3 className="mt-4 text-lg font-semibold">{step.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.body}</p>
-            </li>
-          ))}
-        </ol>
-        <p className="mx-auto mt-8 max-w-2xl text-center text-sm leading-relaxed text-muted-foreground">{t("playProtect")}</p>
+      {/* ------------------------------------------------ what's in the app */}
+      <section className={cn(s.band, s.bandWhite)} aria-labelledby="in-app">
+        <div className={HP_PAGE}>
+          <div className={s.head}>
+            <h2 id="in-app">{t("inAppTitle")}</h2>
+            <p>{t("inAppSubtitle")}</p>
+          </div>
+          <RevealOnScroll className={s.who}>
+            <div
+              data-reveal
+              className={cn(s.clay, s.pop)}
+              style={{ ...order(0), "--tint": "#D5F5F1", "--ink": "#0F766E" } as CSSProperties}
+            >
+              <span className={s.blob} aria-hidden>
+                <Users strokeWidth={1.9} />
+              </span>
+              <h3>{t("guardianTitle")}</h3>
+              <ul className={s.list}>
+                {(["attendance", "homework", "results", "fees", "notices"] as const).map((key) => (
+                  <li key={key}>
+                    <Check aria-hidden strokeWidth={2.6} />
+                    {t(`guardian.${key}`)}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div
+              data-reveal
+              className={cn(s.clay, s.pop)}
+              style={{ ...order(1), "--tint": "#DDEEFF", "--ink": "#2563EB" } as CSSProperties}
+            >
+              <span className={s.blob} aria-hidden>
+                <GraduationCap strokeWidth={1.9} />
+              </span>
+              <h3>{t("teacherTitle")}</h3>
+              <ul className={s.list}>
+                {(["attendance", "messages", "alerts"] as const).map((key) => (
+                  <li key={key}>
+                    <Check aria-hidden strokeWidth={2.6} />
+                    {t(`teacher.${key}`)}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </RevealOnScroll>
+        </div>
       </section>
-    </>
+
+      {/* ------------------------------------------------ install in three steps */}
+      <section className={cn(s.band, s.bandTeal)} aria-labelledby="how">
+        <div className={HP_PAGE}>
+          <div className={s.head}>
+            <h2 id="how">{t("howTitle")}</h2>
+          </div>
+          <RevealOnScroll>
+            <ol data-reveal className={s.steps}>
+              {[
+                { Icon: Download, title: t("step1Title"), body: t("step1Body") },
+                { Icon: ShieldCheck, title: t("step2Title"), body: t("step2Body") },
+                { Icon: Smartphone, title: t("step3Title"), body: t("step3Body") },
+              ].map((item, i) => (
+                <li key={item.title} data-reveal style={order(i)} className={cn(s.clay, s.step, s.pop)}>
+                  <div className={s.stepHead}>
+                    <span className={s.num} aria-label={t("stepLabel", { n: i + 1 })}>
+                      {i + 1}
+                    </span>
+                    <item.Icon aria-hidden strokeWidth={1.9} />
+                  </div>
+                  <h3>{item.title}</h3>
+                  <p>{item.body}</p>
+                </li>
+              ))}
+            </ol>
+            <div data-reveal style={order(3)} className={cn(s.clay, s.note, s.pop)}>
+              <ShieldAlert aria-hidden strokeWidth={1.9} />
+              <p>{t("playProtect")}</p>
+            </div>
+          </RevealOnScroll>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------ download again */}
+      <section className={cn(s.band, s.bandWhite)} aria-labelledby="get-app">
+        <RevealOnScroll className={HP_PAGE}>
+          <div data-reveal className={cn(s.clay, s.cta, s.pop)}>
+            <div>
+              <h2 id="get-app">{t("ctaTitle")}</h2>
+              <p>{t("ctaBody")}</p>
+            </div>
+            {download}
+          </div>
+        </RevealOnScroll>
+      </section>
+    </div>
+  );
+}
+
+// a phone, drawn: its label above, a title bar, and its tiles
+function Phone({ tag, title, children }: { tag: string; title: string; children: ReactNode }) {
+  return (
+    <div className={s.phone}>
+      <span className={s.tag}>
+        <Smartphone strokeWidth={2} aria-hidden />
+        {tag}
+      </span>
+      <div className={s.screen}>
+        <div className={s.bar}>{title}</div>
+        <div className={s.tiles}>{children}</div>
+      </div>
+    </div>
   );
 }

@@ -14,11 +14,12 @@ const nameAlt = z.preprocess(
   z.string().trim().max(50, "Class name cannot exceed 50 characters").nullable().optional(),
 );
 
-// orders the classes and drives promotion: Nursery = 0, Class 1 = 1 ... Class 12 = 12
+// orders the classes and drives promotion: Class 1 = 1 ... Class 12 = 12; the classes before
+// Class 1 can go below zero (Playgroup -2, Nursery -1, KG 0)
 const numericLevel = z
   .number({ error: "Level is required" })
   .int("Level must be a whole number")
-  .min(0, "Level cannot be negative")
+  .min(-10, "Level cannot be less than -10")
   .max(30, "Level cannot be more than 30");
 
 // school or college (an institution with both); the others get their one track

@@ -1,0 +1,624 @@
+/*
+ * The marketing site's header (MarketingHeader, StickyHeader, MarketingNav, MarketingLanguage).
+ *
+ * At the top of a page it is the full-width frosted bar, its content lined up with the page's
+ * (HP_PAGE: 1240px, 24px gutters, 16px on a phone). Once the page scrolls it lifts into a floating
+ * island: 10px down (8px on a phone), rounded, a soft shadow, a little shorter, the mark a little
+ * smaller, with a thin line along its foot that fills as the page is read. The island reaches 14px
+ * past the page's content on each side (8px on a phone) and its content keeps the same left and
+ * right edges, so nothing in it shifts sideways. The header keeps its height in the page (61px, 69px
+ * from 640px), so nothing under it moves.
+ *
+ * Over the links a soft pill follows the pointer; a short teal bar sits under the link of the
+ * section (or page) in view and springs to the next. On load the bar drops in, then its parts in
+ * turn (--e) and a light sweeps once across "Get started". Under 1100px a ☰ (it turns into ✕) unrolls
+ * the links under the bar, over a dimmed page. With less motion nothing moves; things simply change.
+ */
+
+.header {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  height: 61px;
+}
+@media (min-width: 40rem) {
+  .header {
+    height: 69px;
+  }
+}
+
+/* the bar's ground: frosted white under a hairline; the island's: a rounded card with a shadow */
+.shell {
+  position: relative;
+  isolation: isolate;
+  top: 0;
+  height: 100%;
+  max-width: 100%;
+  margin-inline: auto;
+  border-radius: 0;
+  transition:
+    max-width 0.6s var(--ease),
+    height 0.5s var(--ease),
+    top 0.5s var(--ease),
+    border-radius 0.5s var(--ease);
+}
+.shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid transparent;
+  border-bottom-color: var(--hp-hair);
+  border-radius: inherit;
+  background: rgb(255 255 255 / 0.85);
+  backdrop-filter: blur(14px) saturate(1.5);
+  transition:
+    border-color 0.4s ease,
+    background-color 0.4s ease,
+    box-shadow 0.5s ease;
+}
+.header[data-island] .shell {
+  top: 8px;
+  height: 52px;
+  max-width: calc(100% - 16px);
+  border-radius: 16px;
+}
+.header[data-island] .shell::before {
+  border-color: oklch(0.9 0.012 200 / 0.9);
+  background: rgb(255 255 255 / 0.92);
+  box-shadow:
+    0 18px 40px -22px oklch(0.3 0.08 200 / 0.35),
+    0 2px 6px -2px oklch(0.3 0.08 200 / 0.08);
+}
+@media (min-width: 40rem) {
+  .header[data-island] .shell {
+    top: 10px;
+    height: 60px;
+    max-width: min(1268px, calc(100% - 20px));
+    border-radius: 18px;
+  }
+}
+
+/* the content: the page's width and gutters at the top; in the island, the gutters that keep it in line */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  max-width: 1288px;
+  margin-inline: auto;
+  padding-inline: 16px;
+  transition: padding 0.5s var(--ease);
+}
+.header[data-island] .bar {
+  padding-inline: 8px;
+}
+@media (min-width: 40rem) {
+  .bar {
+    gap: 28px;
+    padding-inline: 24px;
+  }
+  .header[data-island] .bar {
+    padding-inline: 14px;
+  }
+}
+
+/* the line along the island's foot: how far down the page */
+.progress {
+  position: absolute;
+  right: 18px;
+  bottom: 0;
+  left: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--hp-brand);
+  opacity: 0;
+  transform: scaleX(var(--read, 0));
+  transform-origin: left;
+  transition: opacity 0.3s;
+}
+.header[data-island] .progress {
+  opacity: 0.45;
+}
+
+/* ---------------------------------------------------------------- the logo and the name */
+.brand {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  border-radius: 6px;
+  color: var(--hp-deep);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  transition: font-size 0.5s var(--ease);
+}
+/* the mark at its own shape (281 × 256) */
+.logo {
+  width: auto;
+  height: 44px;
+  transition:
+    height 0.5s var(--ease),
+    transform 0.5s var(--spring);
+}
+.brand:hover .logo {
+  transform: rotate(-6deg) scale(1.06);
+}
+/* a little lower than centred: the mark carries its weight in the book at its foot */
+.name {
+  translate: 0 3px;
+}
+.header[data-island] .brand {
+  font-size: 20px;
+}
+.header[data-island] .logo {
+  height: 36px;
+}
+@media (min-width: 40rem) {
+  .brand {
+    font-size: 24px;
+  }
+  .logo {
+    height: 48px;
+  }
+  .header[data-island] .brand {
+    font-size: 22px;
+  }
+  .header[data-island] .logo {
+    height: 40px;
+  }
+}
+
+/* ---------------------------------------------------------------- the links (from 1100px) */
+.links {
+  position: relative;
+  display: none;
+  align-items: center;
+  gap: 2px;
+}
+@media (min-width: 68.75rem) {
+  .links {
+    display: flex;
+  }
+}
+.link {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  color: var(--hp-quiet);
+  font-size: 18px;
+  font-weight: 500;
+  transition: color 0.25s;
+}
+:global(:lang(bn)) .link {
+  font-size: 19px;
+}
+.link:hover,
+.link[aria-current] {
+  color: var(--hp-deep);
+}
+.link svg {
+  width: 16px;
+  height: 16px;
+}
+/* the pill under the pointer, and the bar under the link of the section in view */
+.hover {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 0;
+  border-radius: 10px;
+  background: var(--hp-wash);
+  opacity: 0;
+  transition:
+    left 0.38s var(--ease),
+    width 0.38s var(--ease),
+    opacity 0.25s ease;
+}
+.hover[data-show] {
+  opacity: 1;
+}
+.mark {
+  position: absolute;
+  bottom: -2px;
+  width: 18px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--hp-brand);
+  opacity: 0;
+  transition:
+    left 0.55s var(--spring),
+    opacity 0.3s ease;
+}
+.mark[data-show] {
+  opacity: 1;
+}
+
+/* ---------------------------------------------------------------- the end of the bar */
+.end {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+.wide {
+  display: none;
+}
+@media (min-width: 40rem) {
+  .wide {
+    display: contents;
+  }
+}
+
+/* the language: a dark thumb slides to the one chosen */
+.lang {
+  position: relative;
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--hp-hair);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 15px;
+  font-weight: 600;
+}
+.lang[data-pending] {
+  opacity: 0.7;
+}
+.thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  border-radius: 999px;
+  background: var(--hp-ink);
+}
+.lang[data-ready] .thumb {
+  transition:
+    left 0.45s var(--spring),
+    width 0.45s var(--spring);
+}
+.lang button {
+  position: relative;
+  z-index: 1;
+  padding: 5px 12px;
+  border-radius: 999px;
+  color: var(--hp-quiet);
+  cursor: pointer;
+  transition: color 0.3s;
+}
+.lang button:hover {
+  color: var(--hp-ink);
+}
+.lang button[aria-pressed="true"] {
+  color: #fff;
+}
+
+/* "Log in": a line grows from its middle */
+.login {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 8px;
+  border-radius: 8px;
+  color: var(--hp-ink);
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.login::after {
+  content: "";
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  left: 8px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--hp-brand);
+  transform: scaleX(0);
+  transition: transform 0.35s var(--ease);
+}
+.login:hover::after {
+  transform: scaleX(1);
+}
+
+/* "Get started": a light sweeps across it on hover, and once after the header lands */
+.start {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 38px;
+  padding: 0 14px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--hp-brand);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 0.25s,
+    transform 0.3s var(--spring),
+    box-shadow 0.3s ease;
+}
+.start::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.38) 50%, transparent 65%);
+  transform: translateX(-120%);
+}
+.start:hover {
+  background: var(--hp-brand-ink);
+  box-shadow: 0 10px 20px -12px oklch(0.4 0.09 195 / 0.8);
+  transform: translateY(-1px);
+}
+.start:hover::after {
+  transform: translateX(120%);
+  transition: transform 0.7s ease;
+}
+@media (min-width: 40rem) {
+  .start {
+    height: 42px;
+    padding: 0 18px;
+    font-size: 16px;
+  }
+}
+
+/* ---------------------------------------------------------------- the phone menu (under 1100px) */
+.burger {
+  position: relative;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--hp-hair);
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+}
+@media (min-width: 68.75rem) {
+  .burger,
+  .drawer,
+  .scrim {
+    display: none;
+  }
+}
+.burger i {
+  position: absolute;
+  right: 11px;
+  left: 11px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--hp-deep);
+  transition:
+    top 0.45s var(--spring),
+    transform 0.45s var(--spring),
+    opacity 0.2s;
+}
+.burger i:nth-child(1) {
+  top: 13px;
+}
+.burger i:nth-child(2) {
+  top: 19px;
+}
+.burger i:nth-child(3) {
+  top: 25px;
+}
+.burger[aria-expanded="true"] i:nth-child(1) {
+  top: 19px;
+  transform: rotate(45deg);
+}
+.burger[aria-expanded="true"] i:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0.2);
+}
+.burger[aria-expanded="true"] i:nth-child(3) {
+  top: 19px;
+  transform: rotate(-45deg);
+}
+
+/* the links, unrolled under the bar */
+.drawer {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 8px;
+  left: 8px;
+  max-height: calc(100svh - 90px);
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px solid var(--hp-hair);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 30px 60px -24px oklch(0.3 0.08 200 / 0.45);
+  clip-path: inset(0 0 100% 0 round 20px);
+  visibility: hidden;
+  transition:
+    clip-path 0.45s var(--ease),
+    visibility 0s 0.45s;
+}
+.header[data-island] .drawer {
+  right: 0;
+  left: 0;
+}
+.drawer[data-open] {
+  clip-path: inset(0 0 0 0 round 20px);
+  visibility: visible;
+  transition: clip-path 0.5s var(--ease);
+}
+.drawer > * {
+  opacity: 0;
+  transform: translateY(-8px);
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+}
+.drawer[data-open] > * {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.45s ease,
+    transform 0.5s var(--ease);
+  transition-delay: calc(100ms + var(--r, 0) * 45ms);
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 14px;
+  border-radius: 12px;
+  color: var(--hp-ink);
+  font-size: 18px;
+  font-weight: 600;
+  transition: background-color 0.2s;
+}
+.row:hover,
+.row[aria-current] {
+  background: var(--hp-wash);
+}
+.row svg {
+  width: 18px;
+  height: 18px;
+  color: var(--hp-quiet);
+}
+.drawerFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+  padding: 12px 6px 4px;
+  border-top: 1px solid var(--hp-hair);
+}
+@media (min-width: 40rem) {
+  .drawerFoot {
+    display: none;
+  }
+}
+.drawerLogin {
+  display: inline-flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 18px;
+  border: 1px solid var(--hp-hair);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--hp-ink);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* the page behind the open menu, dimmed (over the fixed WhatsApp and back-to-top buttons, under the bar) */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  background: oklch(0.25 0.03 200 / 0.25);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.4s ease,
+    visibility 0s 0.4s;
+}
+.scrim[data-open] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.4s ease;
+}
+
+.link:focus-visible,
+.lang button:focus-visible,
+.login:focus-visible,
+.start:focus-visible,
+.burger:focus-visible,
+.row:focus-visible,
+.drawerLogin:focus-visible,
+.brand:focus-visible {
+  outline: 3px solid var(--hp-brand);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------- on load */
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+@keyframes fall {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+@keyframes mark-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6) rotate(-14deg);
+  }
+}
+@keyframes sheen {
+  to {
+    transform: translateX(120%);
+  }
+}
+@keyframes wiggle {
+  30% {
+    transform: rotate(-12deg);
+  }
+  60% {
+    transform: rotate(8deg);
+  }
+}
+/* backwards only: once in, nothing holds them (a held animation would stop the blur behind the bar
+   and the mark's tilt on hover) */
+@media (prefers-reduced-motion: no-preference) {
+  .shell {
+    animation: drop 0.7s var(--ease) backwards;
+  }
+  .ent {
+    animation: fall 0.6s var(--ease) backwards;
+    animation-delay: calc(200ms + var(--e, 0) * 55ms);
+  }
+  .logo {
+    animation: mark-in 0.8s 0.15s var(--spring) backwards;
+  }
+  /* once, then back out of sight to the left */
+  .start::after {
+    animation: sheen 1s 1.3s ease;
+  }
+  .link:hover svg {
+    animation: wiggle 0.5s ease;
+  }
+}
+
+/* less motion: things simply change */
+@media (prefers-reduced-motion: reduce) {
+  .shell,
+  .shell::before,
+  .bar,
+  .brand,
+  .logo,
+  .hover,
+  .mark,
+  .lang[data-ready] .thumb,
+  .start,
+  .start::after,
+  .burger i,
+  .drawer,
+  .drawer > *,
+  .drawer[data-open] > *,
+  .scrim {
+    transition: none !important;
+  }
+}

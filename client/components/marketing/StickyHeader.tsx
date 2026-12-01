@@ -1,27 +1,48 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import s from "./MarketingHeader.module.css";
 
-/** The homepage's bar: frosted white at the top of the window, a hairline under it once the page has scrolled. */
+// how far the page scrolls before the bar lifts into the island
+const ISLAND_AT_PX = 24;
+
+/*
+ * The marketing header's frame (styles: MarketingHeader.module.css): the full-width frosted bar at
+ * the top of a page, the floating island once it scrolls ([data-island]), and the line along the
+ * island's foot that fills as the page is read (--read, 0 -> 1). Checked once a frame at most.
+ */
 export function StickyHeader({ children }: { children: ReactNode }) {
-  const [scrolled, setScrolled] = useState(false);
+  const ref = useRef<HTMLElement>(null);
+  const [island, setIsland] = useState(false);
 
   useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 4);
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      setIsland(window.scrollY > ISLAND_AT_PX);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      ref.current?.style.setProperty("--read", max > 0 ? Math.min(1, window.scrollY / max).toFixed(4) : "0");
+    };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
     update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      cancelAnimationFrame(raf);
+    };
   }, []);
 
   return (
-    <header
-      className={cn(
-        "hp-sans sticky top-0 z-40 border-b bg-white/85 backdrop-blur-md backdrop-saturate-150 transition-colors",
-        scrolled ? "border-hp-hair" : "border-transparent",
-      )}
-    >
-      {children}
+    <header ref={ref} data-island={island || undefined} className={cn("hp-sans", s.header)}>
+      <div className={s.shell}>
+        {children}
+        <span className={s.progress} aria-hidden />
+      </div>
     </header>
   );
 }
