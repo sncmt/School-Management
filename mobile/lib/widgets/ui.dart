@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../core/theme.dart';
 import '../l10n/app_localizations.dart';
@@ -9,7 +10,7 @@ import '../l10n/app_localizations.dart';
 
 /// A section's title, with an optional action at its end ("See all").
 class SectionHeader extends StatelessWidget {
-  const SectionHeader(this.title, {super.key, this.action, this.padding = const EdgeInsets.fromLTRB(4, 20, 4, 10)});
+  const SectionHeader(this.title, {super.key, this.action, this.padding = const EdgeInsets.fromLTRB(2, 18, 2, 8)});
 
   final String title;
   final Widget? action;
@@ -21,12 +22,203 @@ class SectionHeader extends StatelessWidget {
       padding: padding,
       child: Row(
         children: [
-          Expanded(child: Text(title, style: Theme.of(context).textTheme.titleMedium)),
+          Expanded(child: Text(title, style: serif.copyWith(fontSize: 18, color: Theme.of(context).colorScheme.onSurface))),
           ?action,
         ],
       ),
     );
   }
+}
+
+/// "See all": a section's link, in the school's colour.
+class SectionLink extends StatelessWidget {
+  const SectionLink(this.label, {super.key, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => TextButton(
+        onPressed: onTap,
+        style: TextButton.styleFrom(minimumSize: const Size(44, 40), padding: const EdgeInsets.symmetric(horizontal: 8)),
+        child: Text(label),
+      );
+}
+
+/// An app bar's title with a quiet line under it: "Attendance" / "Rahim Uddin · Six A".
+class PageTitle extends StatelessWidget {
+  const PageTitle(this.title, {super.key, this.subtitle});
+
+  final String title;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final sub = subtitle;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        if (sub != null && sub.isNotEmpty)
+          Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: context.palette.muted, fontWeight: FontWeight.w400)),
+      ],
+    );
+  }
+}
+
+/// The first screen of a bottom-bar tab: a panel in the school's colour with the gold mark,
+/// the title in white serif, an optional line under it and an action at its end.
+class InkHeader extends StatelessWidget {
+  const InkHeader({super.key, required this.title, this.subtitle, this.action, this.bottom});
+
+  final String title;
+  final String? subtitle;
+  final Widget? action;
+
+  /// Under the title, still on the panel (a profile's details).
+  final Widget? bottom;
+
+  @override
+  Widget build(BuildContext context) {
+    final sub = subtitle;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Container(
+        width: double.infinity,
+        color: context.school.ink,
+        padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 16, 16, 18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const GoldMark(),
+                      const SizedBox(height: 8),
+                      Text(title, style: serif.copyWith(color: Colors.white, fontSize: 26, height: 1.2)),
+                      if (sub != null && sub.isNotEmpty)
+                        Text(sub, style: TextStyle(color: Colors.white.withValues(alpha: 0.78), fontSize: 14)),
+                    ],
+                  ),
+                ),
+                ?action,
+              ],
+            ),
+            ?bottom,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A button on the school's colour: white on a faint white fill.
+class InkHeaderButton extends StatelessWidget {
+  const InkHeaderButton({super.key, required this.icon, required this.label, required this.onPressed});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => TextButton.icon(
+        onPressed: onPressed,
+        icon: Icon(icon, size: 19),
+        label: Text(label),
+        style: TextButton.styleFrom(
+          foregroundColor: Colors.white,
+          backgroundColor: Colors.white.withValues(alpha: 0.12),
+          minimumSize: const Size(44, 40),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+        ),
+      );
+}
+
+/// The bar at the foot of a form or a sheet: white, a hairline above, its buttons inside.
+class ActionBar extends StatelessWidget {
+  const ActionBar({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          border: Border(top: BorderSide(color: context.palette.hairline)),
+        ),
+        child: SafeArea(top: false, child: Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 12), child: child)),
+      );
+}
+
+/// Figures side by side, parted by hairlines: a big number over a small label.
+class StatRow extends StatelessWidget {
+  const StatRow({super.key, required this.stats, this.center = false});
+
+  final List<({String value, String label, Color? color})> stats;
+  final bool center;
+
+  @override
+  Widget build(BuildContext context) {
+    return IntrinsicHeight(
+      child: Row(
+        children: [
+          for (final (i, s) in stats.indexed) ...[
+            if (i > 0) const VerticalDivider(width: 24),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: center ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+                children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(s.value, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, height: 1.25, color: s.color)),
+                  ),
+                  Text(s.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: context.palette.muted)),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// A round icon button on white with a hairline: month arrows and the like.
+class SoftIconButton extends StatelessWidget {
+  const SoftIconButton({super.key, required this.icon, required this.tooltip, required this.onPressed});
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+        icon: Icon(icon),
+        tooltip: tooltip,
+        onPressed: onPressed,
+        style: IconButton.styleFrom(
+          backgroundColor: Theme.of(context).colorScheme.surface,
+          side: BorderSide(color: context.palette.hairline),
+          minimumSize: const Size(44, 44),
+        ),
+      );
+}
+
+/// The short gold bar that marks a page's title: "you are here".
+class GoldMark extends StatelessWidget {
+  const GoldMark({super.key});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 28,
+        height: 3,
+        decoration: BoxDecoration(color: SchoolColors.gold, borderRadius: BorderRadius.circular(2)),
+      );
 }
 
 /// A small tinted label: a status, a category. The colour carries the meaning.
@@ -67,7 +259,7 @@ class IconBadge extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(color: c.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(size * 0.32)),
+      decoration: BoxDecoration(color: c.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(size * 0.25)),
       child: Icon(icon, color: c, size: size * 0.5),
     );
   }
@@ -133,19 +325,21 @@ class BrandMark extends StatelessWidget {
 
   final double size;
 
-  /// On a coloured background: a translucent white square instead of the brand colour.
+  /// On the school's colour: a white square with the cap in the colour, ringed faintly.
   final bool onDark;
 
   @override
   Widget build(BuildContext context) {
+    final ink = context.school.ink;
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: onDark ? Colors.white.withValues(alpha: 0.16) : Theme.of(context).colorScheme.primary,
+        color: onDark ? Colors.white : ink,
         borderRadius: BorderRadius.circular(size * 0.3),
+        boxShadow: onDark ? [BoxShadow(color: Colors.white.withValues(alpha: 0.12), spreadRadius: 6)] : null,
       ),
-      child: Icon(Icons.school_rounded, color: Colors.white, size: size * 0.56),
+      child: Icon(Icons.school_rounded, color: onDark ? ink : Colors.white, size: size * 0.56),
     );
   }
 }

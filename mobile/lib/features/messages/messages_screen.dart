@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api_client.dart';
+import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/paged_list_view.dart';
@@ -33,20 +34,26 @@ class MessagesScreen extends ConsumerWidget {
     return DefaultTabController(
       length: 2,
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(t.messages),
-          actions: [
-            if (unread > 0)
-              TextButton.icon(
-                onPressed: () => _markAll(context, ref),
-                icon: const Icon(Icons.done_all_rounded, size: 20),
-                label: Text(t.markAllRead),
+        body: Column(
+          children: [
+            InkHeader(
+              title: t.messages,
+              action: unread > 0
+                  ? InkHeaderButton(icon: Icons.done_all_rounded, label: t.markAllRead, onPressed: () => _markAll(context, ref))
+                  : null,
+            ),
+            Material(
+              color: Theme.of(context).colorScheme.surface,
+              child: TabBar(
+                tabs: [
+                  Tab(text: t.allMessages),
+                  Tab(text: unread > 0 ? '${t.unreadMessages} · ${context.number(unread)}' : t.unreadMessages),
+                ],
               ),
-            const SizedBox(width: 8),
+            ),
+            const Expanded(child: TabBarView(children: [_Inbox(unreadOnly: false), _Inbox(unreadOnly: true)])),
           ],
-          bottom: TabBar(tabs: [Tab(text: t.allMessages), Tab(text: t.unreadMessages)]),
         ),
-        body: const TabBarView(children: [_Inbox(unreadOnly: false), _Inbox(unreadOnly: true)]),
       ),
     );
   }
@@ -100,7 +107,7 @@ class _MessageTile extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       // an unread message stands out a little, as on the website
-      color: unread ? theme.colorScheme.primary.withValues(alpha: 0.04) : null,
+      color: unread ? context.school.wash.withValues(alpha: 0.6) : null,
       child: InkWell(
         onTap: onTap,
         child: Padding(
@@ -129,7 +136,7 @@ class _MessageTile extends StatelessWidget {
                           Container(
                             width: 9,
                             height: 9,
-                            decoration: BoxDecoration(color: theme.colorScheme.primary, shape: BoxShape.circle),
+                            decoration: BoxDecoration(color: context.school.brand, shape: BoxShape.circle),
                           ),
                         ],
                       ],

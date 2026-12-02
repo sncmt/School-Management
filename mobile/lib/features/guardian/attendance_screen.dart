@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/format.dart';
+import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/async_body.dart';
 import '../../widgets/attendance_status.dart';
-import 'child_screen.dart';
+import '../../widgets/ui.dart';
 import 'family.dart';
 
 /// A child's attendance as a month calendar: each day in its status's colour, holidays and
@@ -38,78 +39,71 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
     final child = ref.watch(familyHomeProvider).value?.child(widget.childId);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(t.attendance),
-        bottom: child == null
-            ? null
-            : PreferredSize(
-                preferredSize: const Size.fromHeight(24),
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(context.pick(child.nameEn, child.nameBn)),
-                ),
-              ),
-      ),
+      appBar: AppBar(title: PageTitle(t.attendance, subtitle: child == null ? null : context.pick(child.nameEn, child.nameBn))),
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(attendanceMonthProvider(key).future),
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
           children: [
             Row(
               children: [
-                IconButton(icon: const Icon(Icons.chevron_left), onPressed: () => _moveMonth(-1)),
+                SoftIconButton(icon: Icons.chevron_left_rounded, tooltip: MaterialLocalizations.of(context).previousMonthTooltip, onPressed: () => _moveMonth(-1)),
                 Expanded(
                   child: Text(
                     context.monthYear(_month),
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.titleMedium,
+                    style: serif.copyWith(fontSize: 19, color: Theme.of(context).colorScheme.onSurface),
                   ),
                 ),
                 // nothing to see after this month
-                IconButton(
-                  icon: const Icon(Icons.chevron_right),
+                SoftIconButton(
+                  icon: Icons.chevron_right_rounded,
+                  tooltip: MaterialLocalizations.of(context).nextMonthTooltip,
                   onPressed: _month.isBefore(_thisMonth) ? () => _moveMonth(1) : null,
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
             AsyncBody(
               value: ref.watch(attendanceMonthProvider(key)),
               onRetry: () => ref.invalidate(attendanceMonthProvider(key)),
               builder: (month) => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _MonthGrid(
-                    month: _month,
-                    days: month.days,
-                    selected: _selected,
-                    onTap: (date) => setState(() => _selected = date),
-                  ),
-                  const SizedBox(height: 12),
-                  const _Legend(),
-                  _MonthHolidays(days: month.days),
-                  if (_selected != null) ...[
-                    const SizedBox(height: 12),
-                    _DayDetail(day: month.days.firstWhere((d) => d.date == _selected)),
-                  ],
-                  const SizedBox(height: 16),
+                  // the month in figures, then the calendar
                   Card(
                     child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        children: [
-                          StatusCounts(counts: month.counts),
-                          if (month.percentage != null) ...[
-                            const SizedBox(height: 12),
-                            Text(
-                              t.attendanceRate(context.number(month.percentage!)),
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                          ],
+                      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+                      child: StatRow(
+                        center: true,
+                        stats: [
+                          for (final s in [AttendanceStatus.present, AttendanceStatus.absent, AttendanceStatus.late])
+                            (value: context.number(month.counts[s] ?? 0), label: s.label(t), color: s.color),
+                          if (month.percentage != null)
+                            (value: '${context.number(month.percentage!)}%', label: t.attendance, color: Theme.of(context).colorScheme.primary),
                         ],
                       ),
                     ),
                   ),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(10, 14, 10, 12),
+                      child: Column(
+                        children: [
+                          _MonthGrid(
+                            month: _month,
+                            days: month.days,
+                            selected: _selected,
+                            onTap: (date) => setState(() => _selected = date),
+                          ),
+                          const Divider(height: 24),
+                          const _Legend(),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (_selected != null) _DayDetail(day: month.days.firstWhere((d) => d.date == _selected)),
+                  _MonthHolidays(days: month.days),
                 ],
               ),
             ),
@@ -156,6 +150,7 @@ class _MonthGrid extends StatelessWidget {
         const SizedBox(height: 4),
         GridView.count(
           crossAxisCount: 7,
+          childAspectRatio: 1.05,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           children: [
@@ -174,6 +169,8 @@ class _MonthGrid extends StatelessWidget {
   }
 }
 
+/// A day: present in soft green, absent in solid red, late in soft amber with its edge, leave
+/// in soft blue; days off in grey. Today is ringed in the school's colour.
 class _DayCell extends StatelessWidget {
   const _DayCell({required this.day, required this.isToday, required this.isSelected, required this.onTap});
 
@@ -186,28 +183,30 @@ class _DayCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final status = day.status;
-    final background = status?.color ?? (day.isOff ? scheme.surfaceContainerHighest : null);
-    final foreground = status != null ? Colors.white : (day.isOff ? scheme.onSurfaceVariant : scheme.onSurface);
+    final (Color? fill, Color text, Color? edge) = switch (status) {
+      AttendanceStatus.absent => (status!.color, Colors.white, null),
+      AttendanceStatus.late => (status!.color.withValues(alpha: 0.14), status.color, status.color.withValues(alpha: 0.7)),
+      final s? => (s.color.withValues(alpha: 0.13), s.color, null),
+      null => (null, day.isOff ? context.palette.muted.withValues(alpha: 0.7) : scheme.onSurface, null),
+    };
+    final ring = isSelected ? scheme.onSurface : (isToday ? scheme.primary : edge);
 
     return Padding(
       padding: const EdgeInsets.all(3),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: Container(
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: background,
-            border: isSelected
-                ? Border.all(color: scheme.onSurface, width: 2)
-                : isToday
-                    ? Border.all(color: scheme.primary, width: 2)
-                    : null,
-          ),
-          child: Text(
-            context.number(DateTime.parse(day.date).day),
-            style: TextStyle(color: foreground, fontWeight: status != null ? FontWeight.w600 : null),
+      child: Material(
+        color: fill ?? Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+          side: ring == null ? BorderSide.none : BorderSide(color: ring, width: isSelected || isToday ? 2 : 1.5),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(8),
+          onTap: onTap,
+          child: Center(
+            child: Text(
+              context.number(DateTime.parse(day.date).day),
+              style: TextStyle(color: text, fontWeight: status != null ? FontWeight.w700 : FontWeight.w500, fontSize: 14),
+            ),
           ),
         ),
       ),
@@ -221,21 +220,28 @@ class _Legend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    Widget dot(Color color, String label) => Row(
+    Widget key(Color fill, String label, {Color? edge}) => Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(width: 12, height: 12, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-            const SizedBox(width: 4),
+            Container(
+              width: 12,
+              height: 12,
+              decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(3), border: edge == null ? null : Border.all(color: edge, width: 1.5)),
+            ),
+            const SizedBox(width: 6),
             Text(label, style: Theme.of(context).textTheme.bodySmall),
           ],
         );
     return Wrap(
-      spacing: 12,
-      runSpacing: 6,
+      spacing: 14,
+      runSpacing: 8,
       alignment: WrapAlignment.center,
       children: [
-        for (final s in AttendanceStatus.values) dot(s.color, s.label(t)),
-        dot(Theme.of(context).colorScheme.surfaceContainerHighest, t.holiday),
+        key(AttendanceStatus.present.color.withValues(alpha: 0.13), t.present, edge: AttendanceStatus.present.color),
+        key(AttendanceStatus.absent.color, t.absent),
+        key(AttendanceStatus.late.color.withValues(alpha: 0.14), t.late, edge: AttendanceStatus.late.color),
+        key(AttendanceStatus.leave.color.withValues(alpha: 0.13), t.leave, edge: AttendanceStatus.leave.color),
+        key(context.palette.field, t.holiday),
       ],
     );
   }

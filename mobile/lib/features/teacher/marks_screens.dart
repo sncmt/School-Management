@@ -5,9 +5,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/api_client.dart';
 import '../../core/format.dart';
+import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/async_body.dart';
 import '../../widgets/attendance_status.dart';
+import '../../widgets/ui.dart';
 import '../auth/auth_controller.dart';
 import 'marks.dart';
 
@@ -23,7 +25,7 @@ class MySheetsScreen extends ConsumerWidget {
     final t = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(t.examMarks)),
+      appBar: AppBar(title: PageTitle(t.examMarks, subtitle: t.sheetsYouEnter)),
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(mySheetsProvider.future),
         child: AsyncBody(
@@ -31,33 +33,37 @@ class MySheetsScreen extends ConsumerWidget {
           onRetry: () => ref.invalidate(mySheetsProvider),
           builder: (sheets) {
             if (sheets.isEmpty) {
-              return ListView(padding: const EdgeInsets.all(32), children: [Text(t.noMarkSheets, textAlign: TextAlign.center)]);
+              return ListView(children: [EmptyState(icon: Icons.edit_note_rounded, message: t.noMarkSheets)]);
             }
             final exams = <String, List<MarkSheetRef>>{};
             for (final s in sheets) {
               (exams[s.examId] ??= []).add(s);
             }
+            final muted = context.palette.muted;
             return ListView(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
               children: [
                 for (final list in exams.values) ...[
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(4, 12, 4, 8),
-                    child: Text(context.pick(list.first.examEn, list.first.examBn), style: Theme.of(context).textTheme.titleMedium),
-                  ),
-                  for (final s in list)
-                    Card(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      child: ListTile(
-                        title: Text(context.pick(s.subjectEn, s.subjectBn)),
-                        subtitle: Text('${s.section.label} · ${context.day(s.date)}'),
-                        trailing: s.open ? const Icon(Icons.chevron_right) : Text(t.opensOn(context.day(s.date))),
-                        onTap: () => context.push(
-                          '/teacher/marks/${s.examSubjectId}/${s.section.id}',
-                          extra: '${context.pick(s.subjectEn, s.subjectBn)} · ${s.section.label}',
-                        ),
-                      ),
+                  SectionHeader(context.pick(list.first.examEn, list.first.examBn)),
+                  Card(
+                    child: Column(
+                      children: [
+                        for (final (i, s) in list.indexed) ...[
+                          if (i > 0) const Divider(height: 1, indent: 68),
+                          ListTile(
+                            leading: IconBadge(s.open ? Icons.edit_note_rounded : Icons.lock_clock_outlined, size: 40, color: s.open ? null : muted),
+                            title: Text(context.pick(s.subjectEn, s.subjectBn)),
+                            subtitle: Text('${s.section.label} · ${context.day(s.date)}'),
+                            trailing: s.open ? const Icon(Icons.chevron_right_rounded) : Pill(t.opensOn(context.day(s.date)), color: muted),
+                            onTap: () => context.push(
+                              '/teacher/marks/${s.examSubjectId}/${s.section.id}',
+                              extra: '${context.pick(s.subjectEn, s.subjectBn)} · ${s.section.label}',
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
+                  ),
                 ],
               ],
             );
@@ -184,47 +190,78 @@ class _MarksEntryScreenState extends ConsumerState<MarksEntryScreen> {
     if (sheet != null && !identical(sheet, _loaded)) _reset(sheet);
 
     return Scaffold(
-      appBar: AppBar(title: Text(widget.title ?? t.examMarks)),
-      floatingActionButton: sheet != null && sheet.canEdit && sheet.students.isNotEmpty
-          ? FloatingActionButton.extended(
-              icon: _saving
-                  ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.check),
-              label: Text(t.save),
-              onPressed: _saving ? null : () => _save(sheet),
+      appBar: AppBar(
+        title: PageTitle(
+          widget.title ?? t.examMarks,
+          subtitle: sheet == null ? null : t.fullAndPass(context.number(sheet.fullMarks), context.number(sheet.passMarks)),
+        ),
+      ),
+      bottomNavigationBar: sheet != null && sheet.canEdit && sheet.students.isNotEmpty
+          ? ActionBar(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(t.enteredLabel, style: TextStyle(color: context.palette.muted, fontSize: 12)),
+                        Text(t.countOf(context.number(sheet.entered), context.number(sheet.students.length)), style: const TextStyle(fontWeight: FontWeight.w700)),
+                      ],
+                    ),
+                  ),
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(minimumSize: const Size(0, 48), padding: const EdgeInsets.symmetric(horizontal: 24)),
+                    icon: _saving
+                        ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Icon(Icons.check_rounded),
+                    label: Text(t.saveMarks),
+                    onPressed: _saving ? null : () => _save(sheet),
+                  ),
+                ],
+              ),
             )
           : null,
       body: AsyncBody(
         value: value,
         onRetry: () => ref.invalidate(marksSheetProvider(_key)),
         builder: (sheet) => ListView(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
           children: [
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(t.fullAndPass(context.number(sheet.fullMarks), context.number(sheet.passMarks)),
-                        style: Theme.of(context).textTheme.titleSmall),
-                    if (sheet.parts.isNotEmpty)
-                      Text(
-                        sheet.parts.map((p) => '${p.name} ${context.number(p.fullMarks)}').join(' · '),
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    const SizedBox(height: 4),
-                    Text(t.enteredCount(context.number(sheet.entered), context.number(sheet.students.length))),
-                    if (!sheet.canEdit && sheet.cannotEditReason != null) ...[
-                      const SizedBox(height: 6),
-                      Text(sheet.cannotEditReason!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            if (sheet.parts.isNotEmpty || (!sheet.canEdit && sheet.cannotEditReason != null))
+              Card(
+                color: context.school.wash,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.card), side: BorderSide(color: context.school.wash)),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (sheet.parts.isNotEmpty)
+                        Text(
+                          sheet.parts.map((p) => '${p.name} ${context.number(p.fullMarks)}').join(' · '),
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      if (!sheet.canEdit && sheet.cannotEditReason != null)
+                        Text(sheet.cannotEditReason!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
                     ],
-                  ],
+                  ),
                 ),
               ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(2, 2, 2, 8),
+              child: Text(t.marksHint, style: TextStyle(color: context.palette.muted, fontSize: 12.5)),
             ),
-            const SizedBox(height: 8),
-            for (final s in sheet.students) _studentRow(context, sheet, s),
+            Card(
+              child: Column(
+                children: [
+                  for (final (i, s) in sheet.students.indexed) ...[
+                    if (i > 0) const Divider(height: 1),
+                    _studentRow(context, sheet, s),
+                  ],
+                ],
+              ),
+            ),
           ],
         ),
       ),
@@ -252,17 +289,18 @@ class _MarksEntryScreenState extends ConsumerState<MarksEntryScreen> {
           ),
         );
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 6),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+    return Padding(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                SizedBox(width: 32, child: Text(s.rollNumber ?? '-', style: const TextStyle(fontWeight: FontWeight.w600))),
-                Expanded(child: Text(context.pick(s.nameEn, s.nameBn), maxLines: 2, overflow: TextOverflow.ellipsis)),
+                SizedBox(width: 30, child: Text(s.rollNumber ?? '-', style: TextStyle(fontWeight: FontWeight.w700, color: context.palette.muted))),
+                Expanded(
+                  child: Text(context.pick(s.nameEn, s.nameBn),
+                      maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, height: 1.25)),
+                ),
                 if (total != null && sheet.parts.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
@@ -278,18 +316,20 @@ class _MarksEntryScreenState extends ConsumerState<MarksEntryScreen> {
               ],
             ),
             if (!absent) ...[
-              const SizedBox(height: 6),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: sheet.parts.isEmpty
-                    ? [box('', sheet.fullMarks, null)]
-                    : [for (final p in sheet.parts) box(p.name, p.fullMarks, p.name)],
+              const SizedBox(height: 8),
+              Padding(
+                padding: const EdgeInsets.only(left: 30),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: sheet.parts.isEmpty
+                      ? [box('', sheet.fullMarks, null)]
+                      : [for (final p in sheet.parts) box(p.name, p.fullMarks, p.name)],
+                ),
               ),
             ],
           ],
         ),
-      ),
     );
   }
 }

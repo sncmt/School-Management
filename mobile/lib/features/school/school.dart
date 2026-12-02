@@ -62,7 +62,27 @@ class SchoolController extends Notifier<School?> {
   @override
   School? build() {
     final saved = ref.read(prefsProvider).getString(PrefKeys.school);
-    return saved == null ? null : School.fromJson(jsonDecode(saved) as Map<String, dynamic>);
+    final school = saved == null ? null : School.fromJson(jsonDecode(saved) as Map<String, dynamic>);
+    // the school may have changed its name, logo or colour since it was saved: ask once per launch
+    if (school != null) Future.microtask(() => _refresh(school.code));
+    return school;
+  }
+
+  /// The school's public details again; the saved ones stay when offline or when the school is
+  /// no longer found (the login says what is wrong then).
+  Future<void> _refresh(String code) async {
+    try {
+      final fresh = await lookupSchool(code);
+      // forgotten or changed meanwhile: not ours to update
+      if (fresh == null || !ref.mounted || state?.code != code) return;
+      if (jsonEncode(fresh.toJson()) != jsonEncode(state!.toJson())) {
+        await ref.read(prefsProvider).setString(PrefKeys.school, jsonEncode(fresh.toJson()));
+      }
+      // the logo is a fresh link each time, so the state takes it even when nothing else changed
+      state = fresh;
+    } catch (_) {
+      // no network: the saved name and colour stay until the next launch
+    }
   }
 
   Future<void> choose(School school) async {

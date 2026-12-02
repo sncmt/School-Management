@@ -83,6 +83,14 @@ router.get(
   catchAsync(async (req, res) => ok(res, "Receipt retrieved successfully!", await FamilyPaymentsService.getReceipt(req.auth!, req.params.paymentId as string))),
 );
 
+// a child's fees, paid and unpaid, with the receipts that paid them
+router.get(
+  "/fees",
+  authenticate("SCHOOL"),
+  validateRequest({ query: z.object({ studentId: z.string().trim().min(1, "Student is required!") }) }),
+  catchAsync(async (req, res) => ok(res, "Fees retrieved successfully!", await FamilyService.getFees(req.auth!, req.query.studentId as string))),
+);
+
 // ----------------------------------------------- a child's attendance, a month at a time
 
 const attendanceQuery = z.object({

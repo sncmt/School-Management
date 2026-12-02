@@ -2,111 +2,194 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/format.dart';
+import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/async_body.dart';
 import '../../widgets/school_logo.dart';
+import '../../widgets/ui.dart';
 import 'family.dart';
 import 'routine.dart';
 
-/// A child's week, a tab per school day, opening on today.
-class RoutineScreen extends ConsumerWidget {
+/// A child's week: a button per school day (with its number of classes), opening on today,
+/// and the day's periods in one card, the one on now marked.
+class RoutineScreen extends ConsumerStatefulWidget {
   const RoutineScreen({super.key, required this.childId});
 
   final String childId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<RoutineScreen> createState() => _RoutineScreenState();
+}
+
+class _RoutineScreenState extends ConsumerState<RoutineScreen> {
+  /// The day picked; null = today (or the first school day).
+  int? _day;
+
+  @override
+  Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final child = ref.watch(familyHomeProvider).value?.child(childId);
-    final value = ref.watch(routineProvider(childId));
+    final child = ref.watch(familyHomeProvider).value?.child(widget.childId);
+    final value = ref.watch(routineProvider(widget.childId));
     final routine = value.value;
     final days = routine?.schoolDays ?? const <int>[];
-
-    final title = child == null
-        ? Text(t.classRoutine)
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(t.classRoutine),
-              Text(context.pick(child.nameEn, child.nameBn), style: Theme.of(context).textTheme.bodySmall),
-            ],
-          );
+    final title = PageTitle(t.classRoutine, subtitle: child == null ? null : context.pick(child.nameEn, child.nameBn));
 
     // loading, failed, or nothing to show
     if (routine == null || days.isEmpty || routine.periods.isEmpty) {
       return Scaffold(
         appBar: AppBar(title: title),
         body: value.hasValue
-            ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(t.noRoutine)))
-            : AsyncBody(value: value, onRetry: () => ref.invalidate(routineProvider(childId)), builder: (_) => const SizedBox()),
+            ? EmptyState(icon: Icons.calendar_view_week_rounded, message: t.noRoutine)
+            : AsyncBody(value: value, onRetry: () => ref.invalidate(routineProvider(widget.childId)), builder: (_) => const SizedBox()),
       );
     }
 
     final today = DateTime.now().weekday % 7; // Dart: Monday 1 .. Sunday 7
-    return DefaultTabController(
-      length: days.length,
-      initialIndex: days.contains(today) ? days.indexOf(today) : 0,
-      child: Scaffold(
-        appBar: AppBar(
-          title: title,
-          bottom: TabBar(
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            tabs: [for (final d in days) Tab(text: context.weekdayName(d))],
+    final day = _day ?? (days.contains(today) ? today : days.first);
+    int classesOn(int d) => routine.periods.where((p) => !p.isBreak && routine.at(d, p.number) != null).length;
+
+    return Scaffold(
+      appBar: AppBar(title: title),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        children: [
+          Row(
+            children: [
+              for (final d in days)
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    child: _DayButton(
+                      label: d == today ? t.today : context.weekdayName(d).characters.take(3).toString(),
+                      count: context.number(classesOn(d)),
+                      selected: d == day,
+                      onTap: () => setState(() => _day = d),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _Day(routine: routine, weekday: day, isToday: day == today),
+        ],
+      ),
+    );
+  }
+}
+
+class _DayButton extends StatelessWidget {
+  const _DayButton({required this.label, required this.count, required this.selected, required this.onTap});
+
+  final String label;
+  final String count;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = Theme.of(context).colorScheme.primary;
+    final muted = context.palette.muted;
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: Material(
+        color: selected ? ink : Theme.of(context).colorScheme.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Radii.control),
+          side: BorderSide(color: selected ? ink : context.palette.hairline),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(Radii.control),
+          onTap: onTap,
+          child: SizedBox(
+            height: 54,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(label, maxLines: 1, overflow: TextOverflow.fade, softWrap: false,
+                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: selected ? Colors.white.withValues(alpha: 0.85) : muted)),
+                Text(count, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, height: 1.2, color: selected ? Colors.white : null)),
+              ],
+            ),
           ),
         ),
-        body: TabBarView(children: [for (final d in days) _Day(routine: routine, weekday: d)]),
       ),
     );
   }
 }
 
 class _Day extends StatelessWidget {
-  const _Day({required this.routine, required this.weekday});
+  const _Day({required this.routine, required this.weekday, required this.isToday});
 
   final Routine routine;
   final int weekday;
+  final bool isToday;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final muted = context.palette.muted;
+    final now = TimeOfDay.now();
+    final clock = '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
 
-    return ListView(
-      padding: const EdgeInsets.all(12),
-      children: [
-        for (final p in routine.periods)
-          Builder(builder: (context) {
-            final entry = p.isBreak ? null : routine.at(weekday, p.number);
-            final time = '${context.clock(p.startTime)} – ${context.clock(p.endTime)}';
-            final periodName = context.pick(p.nameEn, p.nameBn);
-
-            if (p.isBreak) {
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
+    return Card(
+      child: Column(
+        children: [
+          for (final (i, p) in routine.periods.indexed) ...[
+            if (i > 0 && !p.isBreak && !routine.periods[i - 1].isBreak) const Divider(height: 1),
+            Builder(builder: (context) {
+              final periodName = context.pick(p.nameEn, p.nameBn);
+              if (p.isBreak) {
+                return Container(
+                  color: context.palette.field,
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  child: Row(
+                    children: [
+                      Icon(Icons.free_breakfast_outlined, size: 18, color: muted),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text(periodName.isEmpty ? t.breakTime : periodName, style: TextStyle(color: muted, fontWeight: FontWeight.w600, fontSize: 13))),
+                      Text('${context.clock(p.startTime)} – ${context.clock(p.endTime)}', style: TextStyle(color: muted, fontSize: 13)),
+                    ],
+                  ),
+                );
+              }
+              final entry = routine.at(weekday, p.number);
+              final on = isToday && p.startTime.compareTo(clock) <= 0 && p.endTime.compareTo(clock) > 0;
+              return Container(
+                color: on ? context.school.wash : null,
+                padding: const EdgeInsets.fromLTRB(16, 12, 14, 12),
                 child: Row(
                   children: [
-                    Icon(Icons.free_breakfast_outlined, size: 18, color: muted),
-                    const SizedBox(width: 8),
-                    Text(periodName.isEmpty ? t.breakTime : periodName, style: TextStyle(color: muted)),
-                    const Spacer(),
-                    Text(time, style: TextStyle(color: muted)),
+                    SizedBox(
+                      width: 58,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(context.clock(p.startTime), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                          Text(context.clock(p.endTime), style: TextStyle(color: muted, fontSize: 12.5)),
+                        ],
+                      ),
+                    ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            entry == null ? t.noClass : context.pick(entry.subjectEn, entry.subjectBn),
+                            style: Theme.of(context).textTheme.titleSmall?.copyWith(color: entry == null ? muted : null),
+                          ),
+                          if (entry?.teacherEn != null) Text(context.pick(entry!.teacherEn, entry.teacherBn), style: TextStyle(color: muted, fontSize: 13)),
+                        ],
+                      ),
+                    ),
+                    if (on) Pill(t.classNow, color: Theme.of(context).colorScheme.primary) else Text('P${context.number(p.number)}', style: TextStyle(color: muted, fontSize: 12)),
                   ],
                 ),
               );
-            }
-            return Card(
-              margin: const EdgeInsets.only(bottom: 8),
-              child: ListTile(
-                leading: CircleAvatar(child: Text(context.number(p.number))),
-                title: Text(entry == null ? t.noClass : context.pick(entry.subjectEn, entry.subjectBn),
-                    style: entry == null ? TextStyle(color: muted) : null),
-                subtitle: Text([time, if (entry?.teacherEn != null) context.pick(entry!.teacherEn, entry.teacherBn)].join('\n')),
-                isThreeLine: entry?.teacherEn != null,
-              ),
-            );
-          }),
-      ],
+            }),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -124,7 +207,7 @@ class AdmitCardScreen extends ConsumerWidget {
     final key = (childId, examId);
 
     return Scaffold(
-      appBar: AppBar(title: Text(t.admitCard)),
+      appBar: AppBar(title: PageTitle(t.admitCard)),
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(admitCardProvider(key).future),
         child: AsyncBody(
@@ -136,40 +219,77 @@ class AdmitCardScreen extends ConsumerWidget {
             final photo = card.photo;
             final first = card.firstDay;
             final last = card.lastDay;
+            final muted = context.palette.muted;
 
             Widget row(String label, String value) => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  padding: const EdgeInsets.symmetric(vertical: 3),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SizedBox(width: 110, child: Text(label, style: Theme.of(context).textTheme.bodySmall)),
+                      SizedBox(width: 96, child: Text(label, style: TextStyle(color: muted, fontSize: 13.5))),
                       Expanded(child: Text(value, style: const TextStyle(fontWeight: FontWeight.w600))),
                     ],
                   ),
                 );
 
             return ListView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
               children: [
                 Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      children: [
-                        SchoolLogo(url: card.schoolLogo, size: 56),
-                        const SizedBox(height: 6),
-                        Text(context.pick(card.schoolEn, card.schoolBn),
-                            textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
-                        const SizedBox(height: 4),
-                        Text(
-                          [context.pick(card.examEn, card.examBn), ?card.year].join(' · '),
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.titleLarge,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // the school's band with the card's name in gold
+                      Container(
+                        color: context.school.ink,
+                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 42,
+                              height: 42,
+                              padding: const EdgeInsets.all(4),
+                              decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                              child: ClipOval(child: SchoolLogo(url: card.schoolLogo, size: 34)),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(context.pick(card.schoolEn, card.schoolBn), style: serif.copyWith(color: Colors.white, fontSize: 16, height: 1.2)),
+                                  Text(t.admitCard.toUpperCase(),
+                                      style: const TextStyle(color: SchoolColors.gold, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.6)),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                        const Divider(height: 28),
-                        Row(
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+                        child: Text([context.pick(card.examEn, card.examBn), ?card.year].join(' · '),
+                            style: serif.copyWith(fontSize: 19, color: Theme.of(context).colorScheme.onSurface)),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
+                        child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            Container(
+                              width: 78,
+                              height: 96,
+                              decoration: BoxDecoration(
+                                color: context.palette.field,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: context.palette.hairline),
+                              ),
+                              clipBehavior: Clip.antiAlias,
+                              child: photo == null
+                                  ? Icon(Icons.person_rounded, size: 34, color: muted)
+                                  : Image.network(photo, fit: BoxFit.cover, errorBuilder: (_, _, _) => Icon(Icons.person_rounded, size: 34, color: muted)),
+                            ),
+                            const SizedBox(width: 14),
                             Expanded(
                               child: Column(
                                 children: [
@@ -180,34 +300,44 @@ class AdmitCardScreen extends ConsumerWidget {
                                 ],
                               ),
                             ),
-                            if (photo != null)
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(8),
-                                child: Image.network(photo, width: 72, height: 90, fit: BoxFit.cover,
-                                    errorBuilder: (_, _, _) => const SizedBox.shrink()),
-                              ),
                           ],
                         ),
-                        if (first != null)
-                          row(t.examDates, first == last || last == null ? context.day(first) : '${context.day(first)} – ${context.day(last)}'),
-                        if (card.seatNo != null)
-                          row(t.seat, t.roomSeat([card.room, card.building].whereType<String>().join(', '), card.seatNo!)),
-                      ],
-                    ),
+                      ),
+                      if (first != null || card.seatNo != null)
+                        Container(
+                          decoration: BoxDecoration(border: Border(top: BorderSide(color: context.palette.hairline))),
+                          padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                          child: Column(
+                            children: [
+                              if (first != null)
+                                row(t.examDates, first == last || last == null ? context.day(first) : '${context.day(first)} – ${context.day(last)}'),
+                              if (card.seatNo != null)
+                                row(t.seat, t.roomSeat([card.room, card.building].whereType<String>().join(', '), card.seatNo!)),
+                            ],
+                          ),
+                        ),
+                    ],
                   ),
                 ),
                 if (card.rules.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  Text(t.examRules, style: Theme.of(context).textTheme.titleMedium),
-                  const SizedBox(height: 8),
-                  for (final (i, rule) in card.rules.indexed)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [Text('${context.number(i + 1)}. '), Expanded(child: Text(rule))],
+                  SectionHeader(t.examRules),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        children: [
+                          for (final (i, rule) in card.rules.indexed)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 6),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [Text('${context.number(i + 1)}. ', style: TextStyle(color: muted)), Expanded(child: Text(rule))],
+                              ),
+                            ),
+                        ],
                       ),
                     ),
+                  ),
                 ],
               ],
             );

@@ -193,7 +193,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feesDue => 'Fees due';
 
   @override
-  String get noDues => 'No fees due';
+  String get noDues => 'None';
 
   @override
   String get homeworkDueSoon => 'Homework due soon';
@@ -837,4 +837,219 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noRollCallSections => 'No sections to take attendance for';
+
+  @override
+  String get latestMessages => 'Latest messages';
+
+  @override
+  String get homeworkDue => 'Homework due';
+
+  @override
+  String get classNow => 'Now';
+
+  @override
+  String get classNext => 'Next';
+
+  @override
+  String get classDone => 'Done';
+
+  @override
+  String get fees => 'Fees';
+
+  @override
+  String rollNo(String roll) {
+    return 'Roll $roll';
+  }
+
+  @override
+  String attendanceOfMonth(String month) {
+    return 'Attendance · $month';
+  }
+
+  @override
+  String feesDueCount(String count) {
+    return 'Fees due · $count';
+  }
+
+  @override
+  String get seeAllFees => 'See paid and unpaid fees';
+
+  @override
+  String get thisYear => 'This year';
+
+  @override
+  String get feePaid => 'Paid';
+
+  @override
+  String get feeUnpaid => 'Unpaid';
+
+  @override
+  String get all => 'All';
+
+  @override
+  String get noFees => 'No fees yet';
+
+  @override
+  String get feeWaived => 'Waived';
+
+  @override
+  String get feeUpcoming => 'Not due yet';
+
+  @override
+  String get feePartlyPaid => 'Partly paid';
+
+  @override
+  String feePaidOn(String date, String receipt) {
+    return 'Paid $date · receipt $receipt';
+  }
+
+  @override
+  String feePartNote(String paid, String left) {
+    return '$paid paid · $left left';
+  }
+
+  @override
+  String feeDueOn(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String get dueToday => 'Due today';
+
+  @override
+  String get dueTomorrow => 'Due tomorrow';
+
+  @override
+  String dueInDays(String days) {
+    return 'Due in $days days';
+  }
+
+  @override
+  String get instructions => 'Instructions';
+
+  @override
+  String get labelDue => 'Due';
+
+  @override
+  String get labelGiven => 'Given';
+
+  @override
+  String get labelFullMarks => 'Full marks';
+
+  @override
+  String get gpaLabel => 'GPA';
+
+  @override
+  String gradeValue(String grade) {
+    return 'Grade $grade';
+  }
+
+  @override
+  String marksOf(String got, String full) {
+    return '$got of $full marks';
+  }
+
+  @override
+  String get subjectHeading => 'Subject';
+
+  @override
+  String get marksHeading => 'Marks';
+
+  @override
+  String get gradeHeading => 'Grade';
+
+  @override
+  String get paidThisYear => 'Paid this year';
+
+  @override
+  String get stillDue => 'Still due';
+
+  @override
+  String get saveReceipt => 'Save receipt';
+
+  @override
+  String get receiptSaved => 'Receipt saved to your photos';
+
+  @override
+  String get receiptSaveDenied =>
+      'Allow the app to save photos to keep the receipt';
+
+  @override
+  String get receiptSaveFailed => 'The receipt could not be saved. Try again.';
+
+  @override
+  String get receiptCancelledBySchool =>
+      'This receipt was cancelled by the school.';
+
+  @override
+  String get receiptComputerMade =>
+      'A computer-made receipt; it needs no signature.';
+
+  @override
+  String classesAWeek(String count) {
+    return '$count classes a week';
+  }
+
+  @override
+  String get yourClass => 'Your class';
+
+  @override
+  String get yourClasses => 'Your classes';
+
+  @override
+  String get otherClasses => 'Other classes you teach';
+
+  @override
+  String rollCallOn(String date) {
+    return 'Roll call · $date';
+  }
+
+  @override
+  String get chooseDay => 'Choose a day';
+
+  @override
+  String get everyoneStartsPresent =>
+      'Everyone starts present. Tap A for absent, L for late.';
+
+  @override
+  String get saveAttendance => 'Save attendance';
+
+  @override
+  String get givenByYou => 'Given by you';
+
+  @override
+  String notCheckedCount(String count) {
+    return '$count not checked';
+  }
+
+  @override
+  String get sheetsYouEnter => 'Sheets you enter marks in';
+
+  @override
+  String get enteredLabel => 'Entered';
+
+  @override
+  String countOf(String count, String total) {
+    return '$count of $total';
+  }
+
+  @override
+  String get saveMarks => 'Save marks';
+
+  @override
+  String get marksHint => 'A total under the pass mark shows in red.';
+
+  @override
+  String get school => 'School';
+
+  @override
+  String get appName => 'SNCMT app';
+
+  @override
+  String get passwordLogsOutOthers =>
+      'Changing it logs you out on your other phones and computers.';
+
+  @override
+  String get forgotPasswordAskSchool =>
+      'Forgot your password? The school office can reset it.';
 }

@@ -48,6 +48,7 @@ dependencies:
   firebase_messaging: ^17.0.1
   webview_flutter: ^4.14.1
   package_info_plus: ^10.2.2
+  gal: ^3.0.1
 
 dev_dependencies:
   flutter_test:
@@ -83,6 +84,17 @@ flutter:
         - asset: assets/fonts/HindSiliguri-SemiBold.ttf
           weight: 600
         - asset: assets/fonts/HindSiliguri-Bold.ttf
+          weight: 700
+    # The headings' serif, as on the website (Times New Roman there): Tinos for Latin letters
+    # (OFL: assets/fonts/OFL-Tinos.txt), Noto Serif Bengali for Bangla ones (OFL:
+    # assets/fonts/OFL-NotoSerifBengali.txt). Only bold: headings are never lighter.
+    - family: Tinos
+      fonts:
+        - asset: assets/fonts/Tinos-Bold.ttf
+          weight: 700
+    - family: NotoSerifBengali
+      fonts:
+        - asset: assets/fonts/NotoSerifBengali-Bold.ttf
           weight: 700
 
   # To add assets to your application, add an assets section, like this:

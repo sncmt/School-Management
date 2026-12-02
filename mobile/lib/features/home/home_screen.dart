@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/app_update.dart';
@@ -13,63 +14,160 @@ import '../school/school.dart';
 import 'guardian_home.dart';
 import 'teacher_home.dart';
 
-/// The guardian or teacher home, by the active role. Someone with both switches in the app bar.
-/// Messages, notices and the profile are on the bottom bar (AppShell).
+/// The guardian or teacher home, by the active role, under a panel in the school's colour: the
+/// school, a greeting, and for someone with both roles the switch between them. Messages,
+/// notices and the profile are on the bottom bar (AppShell).
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = AppLocalizations.of(context);
     final auth = ref.watch(authProvider).value;
     final me = auth?.me;
     if (me == null) return const SizedBox.shrink();
     final role = auth!.activeRole;
+    final school = ref.watch(schoolProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        toolbarHeight: 64,
-        titleSpacing: 20,
-        title: Row(
+    // white status-bar icons over the panel
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        body: Column(
           children: [
-            SchoolLogo(url: me.schoolLogo, size: 34),
-            const SizedBox(width: 10),
+            _Header(
+              me: me,
+              role: role,
+              logo: me.schoolLogo ?? school?.logo,
+              onRole: (r) => ref.read(authProvider.notifier).switchRole(r),
+            ),
+            const _UpdateBanner(),
             Expanded(
-              child: Text(
-                me.schoolName(Localizations.localeOf(context)),
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
+              child: switch (role) {
+                Roles.guardian => GuardianHome(me: me),
+                Roles.teacher => TeacherHome(me: me),
+                _ => _NoAppRole(schoolCode: school?.code ?? ''),
+              },
             ),
           ],
         ),
-        bottom: me.appRoles.length > 1
-            ? PreferredSize(
-                preferredSize: const Size.fromHeight(56),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: SegmentedButton<String>(
-                    segments: [
-                      ButtonSegment(value: Roles.guardian, label: Text(t.guardian), icon: const Icon(Icons.family_restroom)),
-                      ButtonSegment(value: Roles.teacher, label: Text(t.teacher), icon: const Icon(Icons.co_present_outlined)),
-                    ],
-                    selected: {role!},
-                    onSelectionChanged: (s) => ref.read(authProvider.notifier).switchRole(s.first),
+      ),
+    );
+  }
+}
+
+/// The school's panel: its logo and whole name, the gold mark, "Good morning" and the user's
+/// name; the role switch at its foot.
+class _Header extends StatelessWidget {
+  const _Header({required this.me, required this.role, required this.logo, required this.onRole});
+
+  final Me me;
+  final String? role;
+  final String? logo;
+  final ValueChanged<String> onRole;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final top = MediaQuery.paddingOf(context).top;
+
+    return Container(
+      width: double.infinity,
+      color: context.school.ink,
+      padding: EdgeInsets.fromLTRB(20, top + 14, 20, 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                padding: const EdgeInsets.all(5),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.18), width: 3, strokeAlign: BorderSide.strokeAlignOutside),
+                ),
+                child: ClipOval(child: SchoolLogo(url: logo, size: 34)),
+              ),
+              const SizedBox(width: 12),
+              // the whole name: it wraps, never "…"
+              Expanded(
+                child: Text(
+                  me.schoolName(Localizations.localeOf(context)),
+                  style: serif.copyWith(color: Colors.white, fontSize: 17, height: 1.25),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          const GoldMark(),
+          const SizedBox(height: 8),
+          Text(greeting(t), style: TextStyle(color: Colors.white.withValues(alpha: 0.78), fontSize: 14)),
+          Text(
+            me.fullname,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: serif.copyWith(color: Colors.white, fontSize: 26, height: 1.2, letterSpacing: -0.2),
+          ),
+          if (me.appRoles.length > 1) ...[
+            const SizedBox(height: 14),
+            _RoleSwitch(
+              selected: role,
+              options: [(Roles.guardian, t.guardian), (Roles.teacher, t.teacher)],
+              onChanged: onRole,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Guardian | Teacher, on the school's colour: the chosen one white.
+class _RoleSwitch extends StatelessWidget {
+  const _RoleSwitch({required this.selected, required this.options, required this.onChanged});
+
+  final String? selected;
+  final List<(String, String)> options;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = context.school.ink;
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(Radii.control)),
+      child: Row(
+        children: [
+          for (final (value, label) in options)
+            Expanded(
+              child: Semantics(
+                selected: value == selected,
+                button: true,
+                child: Material(
+                  color: value == selected ? Colors.white : Colors.transparent,
+                  borderRadius: BorderRadius.circular(Radii.control - 2),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(Radii.control - 2),
+                    onTap: value == selected ? null : () => onChanged(value),
+                    child: SizedBox(
+                      height: 40,
+                      child: Center(
+                        child: Text(
+                          label,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14.5,
+                            color: value == selected ? ink : Colors.white.withValues(alpha: 0.85),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              )
-            : null,
-      ),
-      body: Column(
-        children: [
-          const _UpdateBanner(),
-          Expanded(
-            child: switch (role) {
-              Roles.guardian => GuardianHome(me: me),
-              Roles.teacher => TeacherHome(me: me),
-              _ => _NoAppRole(schoolCode: ref.watch(schoolProvider)?.code ?? ''),
-            },
-          ),
+              ),
+            ),
         ],
       ),
     );

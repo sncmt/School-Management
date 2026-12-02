@@ -4,11 +4,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/api_client.dart';
 import '../../core/format.dart';
+import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/attachment_list.dart';
 import '../../widgets/notice_text.dart';
 import '../../widgets/paged_list_view.dart';
 import '../../widgets/ui.dart';
+import '../auth/auth_controller.dart';
 import 'notices.dart';
 
 /// The notice board: for guardians and teachers alike, the server picks what each may read.
@@ -19,18 +21,27 @@ class NoticeBoardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
 
+    final me = ref.watch(authProvider).value?.me;
+
     return Scaffold(
-      appBar: AppBar(title: Text(t.notices)),
-      body: PagedListView<Notice>(
-        value: ref.watch(noticeBoardProvider),
-        empty: t.noNotices,
-        onRefresh: () {
-          ref.invalidate(unreadNoticesProvider);
-          return ref.refresh(noticeBoardProvider.future);
-        },
-        onLoadMore: () => ref.read(noticeBoardProvider.notifier).loadMore(),
-        onRetry: () => ref.invalidate(noticeBoardProvider),
-        itemBuilder: (context, notice) => _NoticeTile(notice: notice),
+      body: Column(
+        children: [
+          InkHeader(title: t.notices, subtitle: me?.schoolName(Localizations.localeOf(context))),
+          const SizedBox(height: 12),
+          Expanded(
+            child: PagedListView<Notice>(
+              value: ref.watch(noticeBoardProvider),
+              empty: t.noNotices,
+              onRefresh: () {
+                ref.invalidate(unreadNoticesProvider);
+                return ref.refresh(noticeBoardProvider.future);
+              },
+              onLoadMore: () => ref.read(noticeBoardProvider.notifier).loadMore(),
+              onRetry: () => ref.invalidate(noticeBoardProvider),
+              itemBuilder: (context, notice) => _NoticeTile(notice: notice),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -56,7 +67,7 @@ class _NoticeTile extends StatelessWidget {
               Row(
                 children: [
                   CategoryBadge(category: notice.category),
-                  if (notice.pinned) ...[const SizedBox(width: 6), const Icon(Icons.push_pin, size: 16)],
+                  if (notice.pinned) ...[const SizedBox(width: 6), const Icon(Icons.push_pin_rounded, size: 17, color: SchoolColors.goldDeep)],
                   const Spacer(),
                   Text(context.date(notice.publishAt), style: Theme.of(context).textTheme.bodySmall),
                   if (unread) ...[
@@ -64,16 +75,13 @@ class _NoticeTile extends StatelessWidget {
                     Container(
                       width: 9,
                       height: 9,
-                      decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary, shape: BoxShape.circle),
+                      decoration: BoxDecoration(color: context.school.brand, shape: BoxShape.circle),
                     ),
                   ],
                 ],
               ),
               const SizedBox(height: 8),
-              Text(
-                notice.title,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: unread ? FontWeight.bold : null),
-              ),
+              Text(notice.title, style: serif.copyWith(fontSize: 18, height: 1.3, color: Theme.of(context).colorScheme.onSurface)),
               const SizedBox(height: 4),
               // a snippet without the marks
               Text(
@@ -147,21 +155,29 @@ class _NoticeDetailScreenState extends ConsumerState<NoticeDetailScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Row(
-            children: [
-              CategoryBadge(category: notice.category),
-              const SizedBox(width: 8),
-              Text(context.date(notice.publishAt), style: Theme.of(context).textTheme.bodySmall),
-            ],
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    CategoryBadge(category: notice.category),
+                    const SizedBox(width: 8),
+                    Text(context.date(notice.publishAt), style: Theme.of(context).textTheme.bodySmall),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Text(notice.title, style: Theme.of(context).textTheme.headlineSmall),
+                const SizedBox(height: 10),
+                const GoldMark(),
+              ],
+            ),
           ),
-          const SizedBox(height: 12),
-          Text(notice.title, style: Theme.of(context).textTheme.headlineSmall),
-          const Divider(height: 32),
-          NoticeText(notice.body),
+          Card(child: Padding(padding: const EdgeInsets.all(16), child: NoticeText(notice.body))),
           if (notice.attachments.isNotEmpty) ...[
-            Text(t.attachments, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 8),
-            AttachmentList(attachments: notice.attachments),
+            SectionHeader(t.attachments),
+            Card(child: Padding(padding: const EdgeInsets.all(12), child: AttachmentList(attachments: notice.attachments))),
           ],
         ],
       ),

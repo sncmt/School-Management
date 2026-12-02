@@ -6,11 +6,14 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../core/api_client.dart';
 import '../../core/format.dart';
+import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/async_body.dart';
 import '../../widgets/attachment_list.dart';
+import '../../widgets/attendance_status.dart';
 import '../../widgets/notice_text.dart';
 import '../../widgets/paged_list_view.dart';
+import '../../widgets/ui.dart';
 import '../auth/auth_controller.dart';
 import '../guardian/homework.dart';
 import 'homework_manage.dart';
@@ -54,7 +57,7 @@ class TeacherHomeworkListScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(t.homework)),
+      appBar: AppBar(title: PageTitle(t.homework, subtitle: t.givenByYou)),
       floatingActionButton: FloatingActionButton.extended(
         icon: const Icon(Icons.add),
         label: Text(t.giveHomework),
@@ -66,25 +69,64 @@ class TeacherHomeworkListScreen extends ConsumerWidget {
         onRefresh: () => ref.refresh(myHomeworkProvider.future),
         onLoadMore: () => ref.read(myHomeworkProvider.notifier).loadMore(),
         onRetry: () => ref.invalidate(myHomeworkProvider),
-        itemBuilder: (context, hw) => Card(
-          margin: const EdgeInsets.only(bottom: 8),
-          child: ListTile(
-            title: Text(hw.title),
-            subtitle: Text(
-              '${context.pick(hw.subjectEn, hw.subjectBn)} · ${hw.sectionLabel}\n'
-              '${t.dueOn(context.day(hw.dueDate))}',
-            ),
-            isThreeLine: true,
-            trailing: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                for (final s in [CheckStatus.done, CheckStatus.notDone])
-                  if (hw.checked[s]! > 0)
-                    Text('${s.label(t)} ${context.number(hw.checked[s]!)}', style: TextStyle(color: s.color, fontSize: 12)),
-              ],
-            ),
-            onTap: () => context.push('/teacher/homework/${hw.id}'),
+        itemBuilder: (context, hw) => _GivenCard(homework: hw),
+      ),
+    );
+  }
+}
+
+/// A homework given: section and subject, when it is due, its title, and how the checking
+/// stands.
+class _GivenCard extends StatelessWidget {
+  const _GivenCard({required this.homework});
+
+  final GivenHomework homework;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final hw = homework;
+    final days = DateTime.parse(hw.dueDate).difference(DateUtils.dateOnly(DateTime.now())).inDays;
+    final muted = context.palette.muted;
+    final soon = AttendanceStatus.late.color;
+    final checked = [CheckStatus.done, CheckStatus.late, CheckStatus.notDone].where((s) => (hw.checked[s] ?? 0) > 0).toList();
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 10),
+      child: InkWell(
+        onTap: () => context.push('/teacher/homework/${hw.id}'),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${hw.sectionLabel} · ${context.pick(hw.subjectEn, hw.subjectBn)}',
+                      style: TextStyle(color: context.school.brand, fontWeight: FontWeight.w700, fontSize: 13),
+                    ),
+                  ),
+                  switch (days) {
+                    0 => Pill(t.dueToday, color: soon),
+                    1 => Pill(t.dueTomorrow, color: soon),
+                    _ => Pill(t.dueOn(context.day(hw.dueDate)), color: muted),
+                  },
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(hw.title, style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: 8),
+              if (checked.isEmpty)
+                Text(t.notCheckedYet, style: TextStyle(color: muted, fontSize: 13))
+              else
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: [for (final s in checked) Pill('${s.label(t)} · ${context.number(hw.checked[s]!)}', color: s.color)],
+                ),
+            ],
           ),
         ),
       ),
@@ -163,14 +205,30 @@ class _GiveHomeworkScreenState extends ConsumerState<GiveHomeworkScreen> {
     final t = AppLocalizations.of(context);
     final options = ref.watch(homeworkOptionsProvider);
 
+    final ready = options.value?.isNotEmpty ?? false;
+
     return Scaffold(
-      appBar: AppBar(title: Text(t.giveHomework)),
+      appBar: AppBar(
+        leading: IconButton(icon: const Icon(Icons.close_rounded), tooltip: t.cancel, onPressed: () => context.pop()),
+        title: PageTitle(t.giveHomework),
+      ),
+      bottomNavigationBar: ready
+          ? ActionBar(
+              child: FilledButton.icon(
+                onPressed: _saving ? null : _submit,
+                icon: _saving
+                    ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2.5))
+                    : const Icon(Icons.send_rounded),
+                label: Text(t.giveHomework),
+              ),
+            )
+          : null,
       body: AsyncBody(
         value: options,
         onRetry: () => ref.invalidate(homeworkOptionsProvider),
         builder: (subjects) {
           if (subjects.isEmpty) {
-            return Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(t.noSubjectsToTeach, textAlign: TextAlign.center)));
+            return EmptyState(icon: Icons.menu_book_rounded, message: t.noSubjectsToTeach);
           }
           final subject = _subject;
           return Form(
@@ -282,13 +340,6 @@ class _GiveHomeworkScreenState extends ConsumerState<GiveHomeworkScreen> {
                         },
                       ),
                   ],
-                ),
-                const SizedBox(height: 24),
-                FilledButton(
-                  onPressed: _saving ? null : _submit,
-                  child: _saving
-                      ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2.5))
-                      : Text(t.giveHomework),
                 ),
               ],
             ),
@@ -414,19 +465,24 @@ class _TeacherHomeworkScreenState extends ConsumerState<TeacherHomeworkScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(sheet == null ? t.homework : context.pick(sheet.subjectEn, sheet.subjectBn)),
+        title: sheet == null
+            ? PageTitle(t.homework)
+            : PageTitle(sheet.sectionLabel, subtitle: '${context.pick(sheet.subjectEn, sheet.subjectBn)} · ${t.dueOn(context.day(sheet.dueDate))}'),
         actions: [
           if (canManage)
-            IconButton(icon: const Icon(Icons.delete_outline), tooltip: t.deleteHomework, onPressed: _busy ? null : _delete),
+            IconButton(icon: const Icon(Icons.delete_outline_rounded), tooltip: t.deleteHomework, onPressed: _busy ? null : _delete),
+          const SizedBox(width: 4),
         ],
       ),
-      floatingActionButton: canManage && sheet!.students.isNotEmpty
-          ? FloatingActionButton.extended(
-              icon: _busy
-                  ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.check),
-              label: Text(t.save),
-              onPressed: _busy ? null : () => _save(sheet),
+      bottomNavigationBar: canManage && sheet!.students.isNotEmpty
+          ? ActionBar(
+              child: FilledButton.icon(
+                icon: _busy
+                    ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.check_rounded),
+                label: Text(t.save),
+                onPressed: _busy ? null : () => _save(sheet),
+              ),
             )
           : null,
       body: RefreshIndicator(
@@ -437,29 +493,43 @@ class _TeacherHomeworkScreenState extends ConsumerState<TeacherHomeworkScreen> {
           builder: (sheet) {
             final instructions = sheet.instructions;
             final full = sheet.fullMarks;
+            final counts = {for (final s in CheckStatus.values) s: _status.values.where((v) => v == s).length};
+            final unchecked = _status.values.where((v) => v == null).length;
             return ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
               children: [
-                Text(sheet.title, style: Theme.of(context).textTheme.headlineSmall),
-                const SizedBox(height: 4),
-                Text('${sheet.sectionLabel} · ${t.dueOn(context.day(sheet.dueDate))}'
-                    '${full == null ? '' : ' · ${t.fullMarks(context.number(full))}'}'),
-                const Divider(height: 28),
-                if (instructions != null && instructions.trim().isNotEmpty) NoticeText(instructions),
-                if (sheet.attachments.isNotEmpty) AttachmentList(attachments: sheet.attachments),
-                if (canManage && sheet.attachments.length < _maxFiles)
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: TextButton.icon(
-                      icon: const Icon(Icons.add_a_photo_outlined),
-                      label: Text(t.addPhoto),
-                      onPressed: _busy ? null : _addPhoto,
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(sheet.title, style: Theme.of(context).textTheme.titleMedium),
+                        if (full != null) Text(t.fullMarks(context.number(full)), style: TextStyle(color: context.palette.muted, fontSize: 13)),
+                        const SizedBox(height: 4),
+                        Text(
+                          [
+                            for (final s in [CheckStatus.done, CheckStatus.late, CheckStatus.notDone])
+                              if (counts[s]! > 0) '${s.label(t)} ${context.number(counts[s]!)}',
+                            if (unchecked > 0) t.notCheckedCount(context.number(unchecked)),
+                          ].join(' · '),
+                          style: TextStyle(color: context.palette.muted, fontSize: 13),
+                        ),
+                        if (instructions != null && instructions.trim().isNotEmpty) ...[const Divider(height: 24), NoticeText(instructions)],
+                        if (sheet.attachments.isNotEmpty) ...[const SizedBox(height: 8), AttachmentList(attachments: sheet.attachments)],
+                        if (canManage && sheet.attachments.length < _maxFiles)
+                          TextButton.icon(
+                            icon: const Icon(Icons.add_a_photo_outlined),
+                            label: Text(t.addPhoto),
+                            onPressed: _busy ? null : _addPhoto,
+                          ),
+                      ],
                     ),
                   ),
-                const SizedBox(height: 12),
+                ),
                 Row(
                   children: [
-                    Expanded(child: Text(t.studentsCount(context.number(sheet.students.length)), style: Theme.of(context).textTheme.titleMedium)),
+                    Expanded(child: SectionHeader(t.studentsCount(context.number(sheet.students.length)))),
                     if (canManage)
                       TextButton(
                         // everyone not ticked yet did it
@@ -472,15 +542,23 @@ class _TeacherHomeworkScreenState extends ConsumerState<TeacherHomeworkScreen> {
                       ),
                   ],
                 ),
-                for (final s in sheet.students)
-                  _TickRow(
-                    student: s,
-                    status: _status[s.enrollmentId],
-                    marks: full == null ? null : _marks[s.enrollmentId],
-                    enabled: canManage && !_busy,
-                    // tapping the chosen tick again clears it
-                    onChanged: (status) => setState(() => _status[s.enrollmentId] = _status[s.enrollmentId] == status ? null : status),
+                Card(
+                  child: Column(
+                    children: [
+                      for (final (i, s) in sheet.students.indexed) ...[
+                        if (i > 0) const Divider(height: 1),
+                        _TickRow(
+                          student: s,
+                          status: _status[s.enrollmentId],
+                          marks: full == null ? null : _marks[s.enrollmentId],
+                          enabled: canManage && !_busy,
+                          // tapping the chosen tick again clears it
+                          onChanged: (status) => setState(() => _status[s.enrollmentId] = _status[s.enrollmentId] == status ? null : status),
+                        ),
+                      ],
+                    ],
                   ),
+                ),
               ],
             );
           },
@@ -514,11 +592,14 @@ class _TickRow extends StatelessWidget {
     final graded = status == CheckStatus.done || status == CheckStatus.late;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.fromLTRB(12, 7, 10, 7),
       child: Row(
         children: [
-          SizedBox(width: 32, child: Text(student.rollNumber ?? '-', style: const TextStyle(fontWeight: FontWeight.w600))),
-          Expanded(child: Text(context.pick(student.nameEn, student.nameBn), maxLines: 2, overflow: TextOverflow.ellipsis)),
+          SizedBox(width: 30, child: Text(student.rollNumber ?? '-', style: TextStyle(fontWeight: FontWeight.w700, color: context.palette.muted))),
+          Expanded(
+            child: Text(context.pick(student.nameEn, student.nameBn),
+                maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, height: 1.25)),
+          ),
           if (marks != null)
             SizedBox(
               width: 52,
@@ -536,18 +617,20 @@ class _TickRow extends StatelessWidget {
               padding: const EdgeInsets.only(left: 4),
               child: Tooltip(
                 message: s.label(t),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(18),
-                  onTap: enabled ? () => onChanged(s) : null,
-                  child: Container(
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: s == status ? s.color : null,
-                      border: Border.all(color: s.color.withValues(alpha: s == status ? 1 : 0.4)),
+                child: Material(
+                  color: s == status ? s.color : Theme.of(context).colorScheme.surface,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    side: BorderSide(color: s == status ? s.color : context.palette.hairline),
+                  ),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: enabled ? () => onChanged(s) : null,
+                    child: SizedBox(
+                      width: 38,
+                      height: 38,
+                      child: Icon(_icons[s], size: 19, color: s == status ? Colors.white : context.palette.muted),
                     ),
-                    child: Icon(_icons[s], size: 18, color: s == status ? Colors.white : s.color),
                   ),
                 ),
               ),

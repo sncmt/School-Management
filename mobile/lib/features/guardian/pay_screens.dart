@@ -15,6 +15,7 @@ import '../../widgets/attendance_status.dart';
 import '../../widgets/ui.dart';
 import '../auth/auth_controller.dart';
 import 'family.dart';
+import 'fees.dart';
 import 'pay.dart';
 import 'payments.dart';
 
@@ -79,17 +80,13 @@ class _PayFeesScreenState extends ConsumerState<PayFeesScreen> {
     final total = subtotal + charge;
     final tooSmall = subtotal > 0 && total < _minimumPaisa;
 
+    final child = ref.watch(familyHomeProvider).value?.child(widget.childId);
+
     return Scaffold(
-      appBar: AppBar(title: Text(t.payFees)),
+      appBar: AppBar(title: PageTitle(t.payFees, subtitle: child == null ? null : context.pick(child.nameEn, child.nameBn))),
       bottomNavigationBar: options == null || options.fees.isEmpty || !options.enabled
           ? null
-          : SafeArea(
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surface,
-                  border: Border(top: BorderSide(color: context.palette.hairline)),
-                ),
+          : ActionBar(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -110,11 +107,8 @@ class _PayFeesScreenState extends ConsumerState<PayFeesScreen> {
                       label: Text(t.payAmount(context.money(amountOf(total)))),
                       onPressed: _starting || subtotal == 0 || tooSmall ? null : () => _pay(options),
                     ),
-                    const SizedBox(height: 6),
-                    Text(t.securedBySslcommerz, style: Theme.of(context).textTheme.bodySmall),
                   ],
                 ),
-              ),
             ),
       body: AsyncBody(
         value: value,
@@ -124,10 +118,9 @@ class _PayFeesScreenState extends ConsumerState<PayFeesScreen> {
             return EmptyState(icon: Icons.payments_outlined, message: t.nothingToPayOnline);
           }
           return ListView(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
             children: [
-              Text(t.chooseFees, style: TextStyle(color: context.palette.muted)),
-              const SizedBox(height: 12),
+              Padding(padding: const EdgeInsets.fromLTRB(2, 0, 2, 10), child: Text(t.chooseFees, style: TextStyle(color: context.palette.muted))),
               Card(
                 child: Column(
                   children: [
@@ -142,6 +135,22 @@ class _PayFeesScreenState extends ConsumerState<PayFeesScreen> {
                       ),
                     ],
                   ],
+                ),
+              ),
+              // where the money goes: SSLCommerz's own secure page
+              Card(
+                color: context.school.wash,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.card), side: BorderSide(color: context.school.wash)),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.verified_user_rounded, color: Theme.of(context).colorScheme.primary),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text(t.securedBySslcommerz, style: const TextStyle(fontSize: 13.5))),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -269,13 +278,7 @@ class _PaymentGatewayScreenState extends ConsumerState<PaymentGatewayScreen> {
       child: Scaffold(
         appBar: AppBar(
           leading: IconButton(icon: const Icon(Icons.close_rounded), onPressed: _confirmLeave),
-          title: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(t.payFees),
-              Text(context.money(widget.payment.total), style: Theme.of(context).textTheme.bodySmall),
-            ],
-          ),
+          title: PageTitle(t.payFees, subtitle: context.money(widget.payment.total)),
           actions: [Padding(padding: const EdgeInsets.only(right: 16), child: Icon(Icons.lock_rounded, color: AttendanceStatus.present.color, size: 20))],
           bottom: _progress < 100
               ? PreferredSize(preferredSize: const Size.fromHeight(2), child: LinearProgressIndicator(value: _progress / 100, minHeight: 2))
@@ -339,6 +342,7 @@ class _PaymentResultScreenState extends ConsumerState<PaymentResultScreen> {
     ref.invalidate(familyHomeProvider);
     ref.invalidate(payOptionsProvider(widget.childId));
     ref.invalidate(paymentListProvider(widget.childId));
+    ref.invalidate(feeLedgerProvider(widget.childId));
   }
 
   /// Back past the fee list to the child's page; then, if given, on to `next` from there.
@@ -389,6 +393,8 @@ class _PaymentResultScreenState extends ConsumerState<PaymentResultScreen> {
                       : IconBadge(icon, key: ValueKey(icon), color: color, size: 88),
                 ),
                 const SizedBox(height: 24),
+                const GoldMark(),
+                const SizedBox(height: 10),
                 Text(title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall),
                 if (result != null && result.status == PayStatus.paid) ...[
                   const SizedBox(height: 8),

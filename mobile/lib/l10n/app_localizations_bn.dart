@@ -193,7 +193,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get feesDue => 'বকেয়া ফি';
 
   @override
-  String get noDues => 'কোনো বকেয়া নেই';
+  String get noDues => 'নেই';
 
   @override
   String get homeworkDueSoon => 'শীঘ্রই জমা দেওয়ার বাড়ির কাজ';
@@ -837,4 +837,217 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get noRollCallSections => 'হাজিরা নেওয়ার মতো কোনো সেকশন নেই';
+
+  @override
+  String get latestMessages => 'সাম্প্রতিক বার্তা';
+
+  @override
+  String get homeworkDue => 'বাকি হোমওয়ার্ক';
+
+  @override
+  String get classNow => 'এখন';
+
+  @override
+  String get classNext => 'পরের ক্লাস';
+
+  @override
+  String get classDone => 'শেষ';
+
+  @override
+  String get fees => 'ফি';
+
+  @override
+  String rollNo(String roll) {
+    return 'রোল $roll';
+  }
+
+  @override
+  String attendanceOfMonth(String month) {
+    return 'হাজিরা · $month';
+  }
+
+  @override
+  String feesDueCount(String count) {
+    return 'বকেয়া ফি · $countটি';
+  }
+
+  @override
+  String get seeAllFees => 'পরিশোধিত ও বকেয়া ফি দেখুন';
+
+  @override
+  String get thisYear => 'এই বছর';
+
+  @override
+  String get feePaid => 'পরিশোধিত';
+
+  @override
+  String get feeUnpaid => 'বকেয়া';
+
+  @override
+  String get all => 'সব';
+
+  @override
+  String get noFees => 'এখনো কোনো ফি নেই';
+
+  @override
+  String get feeWaived => 'মওকুফ';
+
+  @override
+  String get feeUpcoming => 'এখনো দেয় নয়';
+
+  @override
+  String get feePartlyPaid => 'আংশিক পরিশোধিত';
+
+  @override
+  String feePaidOn(String date, String receipt) {
+    return 'পরিশোধ $date · রসিদ $receipt';
+  }
+
+  @override
+  String feePartNote(String paid, String left) {
+    return '$paid পরিশোধিত · $left বাকি';
+  }
+
+  @override
+  String feeDueOn(String date) {
+    return 'শেষ তারিখ $date';
+  }
+
+  @override
+  String get dueToday => 'আজ জমা';
+
+  @override
+  String get dueTomorrow => 'কাল জমা';
+
+  @override
+  String dueInDays(String days) {
+    return '$days দিন পর জমা';
+  }
+
+  @override
+  String get instructions => 'নির্দেশনা';
+
+  @override
+  String get labelDue => 'জমার তারিখ';
+
+  @override
+  String get labelGiven => 'দেওয়া হয়েছে';
+
+  @override
+  String get labelFullMarks => 'পূর্ণমান';
+
+  @override
+  String get gpaLabel => 'জিপিএ';
+
+  @override
+  String gradeValue(String grade) {
+    return 'গ্রেড $grade';
+  }
+
+  @override
+  String marksOf(String got, String full) {
+    return '$full-এর মধ্যে $got নম্বর';
+  }
+
+  @override
+  String get subjectHeading => 'বিষয়';
+
+  @override
+  String get marksHeading => 'নম্বর';
+
+  @override
+  String get gradeHeading => 'গ্রেড';
+
+  @override
+  String get paidThisYear => 'এ বছর পরিশোধিত';
+
+  @override
+  String get stillDue => 'এখনো বকেয়া';
+
+  @override
+  String get saveReceipt => 'রসিদ সেভ করুন';
+
+  @override
+  String get receiptSaved => 'রসিদ ছবি হিসেবে সেভ হয়েছে';
+
+  @override
+  String get receiptSaveDenied => 'রসিদ রাখতে অ্যাপকে ছবি সেভ করার অনুমতি দিন';
+
+  @override
+  String get receiptSaveFailed => 'রসিদ সেভ করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get receiptCancelledBySchool => 'এই রসিদটি স্কুল বাতিল করেছে।';
+
+  @override
+  String get receiptComputerMade =>
+      'কম্পিউটারে তৈরি রসিদ; স্বাক্ষরের প্রয়োজন নেই।';
+
+  @override
+  String classesAWeek(String count) {
+    return 'সপ্তাহে $countটি ক্লাস';
+  }
+
+  @override
+  String get yourClass => 'আপনার শ্রেণি';
+
+  @override
+  String get yourClasses => 'আপনার ক্লাসগুলো';
+
+  @override
+  String get otherClasses => 'আপনার অন্য ক্লাসগুলো';
+
+  @override
+  String rollCallOn(String date) {
+    return 'হাজিরা · $date';
+  }
+
+  @override
+  String get chooseDay => 'দিন বেছে নিন';
+
+  @override
+  String get everyoneStartsPresent =>
+      'শুরুতে সবাই উপস্থিত। অনুপস্থিত হলে A, দেরিতে এলে L চাপুন।';
+
+  @override
+  String get saveAttendance => 'হাজিরা সেভ করুন';
+
+  @override
+  String get givenByYou => 'আপনার দেওয়া';
+
+  @override
+  String notCheckedCount(String count) {
+    return '$count জন দেখা বাকি';
+  }
+
+  @override
+  String get sheetsYouEnter => 'যেসব শিটে আপনি নম্বর দেন';
+
+  @override
+  String get enteredLabel => 'দেওয়া হয়েছে';
+
+  @override
+  String countOf(String count, String total) {
+    return '$total-এর মধ্যে $count';
+  }
+
+  @override
+  String get saveMarks => 'নম্বর সেভ করুন';
+
+  @override
+  String get marksHint => 'পাস নম্বরের কম হলে মোট লাল দেখাবে।';
+
+  @override
+  String get school => 'স্কুল';
+
+  @override
+  String get appName => 'SNCMT অ্যাপ';
+
+  @override
+  String get passwordLogsOutOthers =>
+      'পাসওয়ার্ড বদলালে অন্য ফোন ও কম্পিউটার থেকে লগআউট হয়ে যাবে।';
+
+  @override
+  String get forgotPasswordAskSchool =>
+      'পাসওয়ার্ড ভুলে গেছেন? স্কুল অফিস নতুন করে দিতে পারবে।';
 }

@@ -347,4 +347,79 @@ const getRoutine = async (auth: Auth, studentId: string) => {
   };
 };
 
-export const FamilyService = { getHome, getAttendanceMonth, getResults, getResult, getRoutine };
+/*
+ * A child's fees, paid and unpaid (the app's Fees screen): every fee of the current year(s),
+ * and anything still owed from earlier years. Each fee says what is payable (after any
+ * discount), what is paid and what is left, and the receipts that paid it (a deleted payment
+ * is gone with its receipt, so its fee simply shows unpaid again). A monthly fee of a month
+ * that hasn't started is "upcoming": listed, but not owed yet. Money is "1234.50".
+ */
+const getFees = async (auth: Auth, studentId: string) => {
+  await ownChild(auth, studentId);
+  const schoolId = auth.schoolId!;
+  const now = currentMonth();
+  const years = await currentYears(prisma, schoolId);
+
+  const rows = await prisma.studentFee.findMany({
+    where: {
+      schoolId,
+      studentId,
+      OR: [{ academicYearId: { in: years.map((y) => y.id) } }, { status: { in: ["UNPAID", "PARTIAL", "DUE"] } }],
+    },
+    orderBy: [{ year: "asc" }, { month: "asc" }, { createdAt: "asc" }],
+    select: {
+      id: true,
+      month: true,
+      year: true,
+      description: true,
+      amount: true,
+      discountAmount: true,
+      paidAmount: true,
+      status: true,
+      dueDate: true,
+      feeType: { select: { nameEn: true, nameBn: true } },
+      academicYear: { select: { id: true, name: true } },
+      allocations: {
+        where: { payment: { status: "SUCCESS" } },
+        orderBy: { payment: { paidAt: "asc" } },
+        select: { amount: true, payment: { select: { id: true, receiptNo: true, paidAt: true } } },
+      },
+    },
+  });
+
+  let payable = ZERO;
+  let paid = ZERO;
+  let due = ZERO;
+  const fees = rows.map(({ amount, discountAmount, paidAmount, allocations, status, dueDate, ...fee }) => {
+    const owed = amount.minus(discountAmount);
+    const left = Prisma.Decimal.max(owed.minus(paidAmount), ZERO);
+    const upcoming = fee.month != null && fee.year != null && (fee.year > now.year || (fee.year === now.year && fee.month > now.month));
+    payable = payable.plus(owed);
+    paid = paid.plus(paidAmount);
+    if (!upcoming && status !== "WAIVED") due = due.plus(left);
+    return {
+      ...fee,
+      // PAID | PARTIAL | UNPAID | WAIVED (the old DUE counts as unpaid)
+      status: status === "DUE" ? "UNPAID" : status,
+      upcoming,
+      dueDate: dueDate ? dayKey(dueDate) : null,
+      payable: owed.toFixed(2),
+      discount: discountAmount.toFixed(2),
+      paid: paidAmount.toFixed(2),
+      due: left.toFixed(2),
+      payments: allocations.map((a) => ({
+        id: a.payment.id,
+        receiptNo: a.payment.receiptNo,
+        paidAt: a.payment.paidAt.toISOString(),
+        amount: a.amount.toFixed(2),
+      })),
+    };
+  });
+
+  return {
+    totals: { payable: payable.toFixed(2), paid: paid.toFixed(2), due: due.toFixed(2) },
+    fees,
+  };
+};
+
+export const FamilyService = { getHome, getAttendanceMonth, getResults, getResult, getRoutine, getFees };

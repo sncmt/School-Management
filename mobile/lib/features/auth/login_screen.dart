@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api_client.dart';
@@ -71,46 +72,59 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     String? required(String? v) => (v == null || v.trim().isEmpty) ? t.required : null;
 
     final error = _error;
-    return Scaffold(
-      body: SafeArea(
-        child: Form(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+      body: Form(
           key: _form,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
+            padding: EdgeInsets.zero,
             children: [
-              FadeSlideIn(
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.surface,
-                        borderRadius: BorderRadius.circular(Radii.tile),
-                        border: Border.all(color: context.palette.hairline),
+              // the school's panel: its logo and whole name
+              Container(
+                color: context.school.ink,
+                padding: EdgeInsets.fromLTRB(24, MediaQuery.paddingOf(context).top + 40, 24, 26),
+                child: FadeSlideIn(
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 76,
+                        height: 76,
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          boxShadow: [BoxShadow(color: Colors.white.withValues(alpha: 0.15), spreadRadius: 4)],
+                        ),
+                        child: ClipOval(
+                          child: FutureBuilder(
+                            future: _site,
+                            builder: (context, snapshot) => SchoolLogo(url: snapshot.data?.logo, size: 60),
+                          ),
+                        ),
                       ),
-                      child: FutureBuilder(
-                        future: _site,
-                        builder: (context, snapshot) => SchoolLogo(url: snapshot.data?.logo, size: 44),
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Text(
+                      const SizedBox(height: 14),
+                      Text(
                         school.name(Localizations.localeOf(context)),
-                        style: Theme.of(context).textTheme.titleMedium,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: serif.copyWith(color: Colors.white, fontSize: 20, height: 1.25),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 12),
+                      const GoldMark(),
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(height: 36),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
               FadeSlideIn(
                 index: 1,
-                child: Text(t.loginTitle, style: Theme.of(context).textTheme.headlineMedium),
+                child: Text(t.loginTitle, style: Theme.of(context).textTheme.headlineSmall),
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: 20),
               FadeSlideIn(
                 index: 2,
                 child: Column(
@@ -169,7 +183,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                       ),
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: 24),
               FilledButton(
                 onPressed: _loading ? null : _submit,
                 child: _loading
@@ -177,6 +191,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     : Text(t.loginButton),
               ),
               const SizedBox(height: 12),
+              Text(t.forgotPasswordAskSchool, textAlign: TextAlign.center, style: TextStyle(color: context.palette.muted, fontSize: 13)),
+              const SizedBox(height: 8),
               Center(
                 child: TextButton.icon(
                   icon: const Icon(Icons.swap_horiz_rounded, size: 18),
@@ -184,10 +200,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   onPressed: _loading ? null : () => ref.read(schoolProvider.notifier).forget(),
                 ),
               ),
+                  ],
+                ),
+              ),
             ],
           ),
-        ),
       ),
+    ),
     );
   }
 }

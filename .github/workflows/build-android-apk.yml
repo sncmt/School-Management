@@ -14,11 +14,22 @@ name: Build Android APK
 #
 # Versions: the name (1.0.0) comes from mobile/pubspec.yaml; the build number is this
 # workflow's run number, so it always goes up and phones accept every new APK as an update.
+#
+# Test build: tick "Test build" (or run it on any branch but main). The same signed APK, only
+# as a download on the run's page (Artifacts); no release, so no phone is offered it. It
+# installs over the app already on a phone.
 on:
   workflow_dispatch:
+    inputs:
+      test_build:
+        description: 'Test build: only a download on this page, no release (always so on a branch other than main)'
+        type: boolean
+        default: false
 
 env:
   RELEASE_REPO: sncmt/sncmt-app
+  # a release only from main, and only when not asked for a test build
+  PUBLISH: ${{ github.ref == 'refs/heads/main' && !inputs.test_build }}
 
 permissions:
   contents: read # the release goes to the other repo, with RELEASES_TOKEN
@@ -32,6 +43,7 @@ jobs:
     steps:
       # before ten minutes of building: can the release be published at all?
       - name: Check the release token
+        if: env.PUBLISH == 'true'
         working-directory: .
         env:
           TOKEN: ${{ secrets.RELEASES_TOKEN }}
@@ -117,11 +129,17 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: sncmt-apk
+          # "sncmt-test-b42" for a test build, so it's never mistaken for a release
+          name: ${{ env.PUBLISH == 'true' && 'sncmt-apk' || format('sncmt-test-b{0}', steps.version.outputs.build) }}
           path: mobile/build/sncmt.apk
+
+      - name: Test build, not published
+        if: env.PUBLISH != 'true'
+        run: echo "::notice::Test build ${{ steps.version.outputs.build }}: download it under Artifacts on this run's page. No release was made."
 
       # the app reads the build number back from this tag ("app-v1.0.0-b42") to offer updates
       - name: Publish the release
+        if: env.PUBLISH == 'true'
         uses: softprops/action-gh-release@v2
         with:
           repository: ${{ env.RELEASE_REPO }}
