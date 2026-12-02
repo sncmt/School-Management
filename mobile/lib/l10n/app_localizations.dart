@@ -431,7 +431,7 @@ abstract class AppLocalizations {
   /// No description provided for @noDues.
   ///
   /// In en, this message translates to:
-  /// **'No fees due'**
+  /// **'None'**
   String get noDues;
 
   /// No description provided for @homeworkDueSoon.
@@ -1555,6 +1555,372 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No sections to take attendance for'**
   String get noRollCallSections;
+
+  /// No description provided for @latestMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest messages'**
+  String get latestMessages;
+
+  /// No description provided for @homeworkDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Homework due'**
+  String get homeworkDue;
+
+  /// No description provided for @classNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get classNow;
+
+  /// No description provided for @classNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get classNext;
+
+  /// No description provided for @classDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get classDone;
+
+  /// No description provided for @fees.
+  ///
+  /// In en, this message translates to:
+  /// **'Fees'**
+  String get fees;
+
+  /// No description provided for @rollNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll {roll}'**
+  String rollNo(String roll);
+
+  /// No description provided for @attendanceOfMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance · {month}'**
+  String attendanceOfMonth(String month);
+
+  /// No description provided for @feesDueCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Fees due · {count}'**
+  String feesDueCount(String count);
+
+  /// No description provided for @seeAllFees.
+  ///
+  /// In en, this message translates to:
+  /// **'See paid and unpaid fees'**
+  String get seeAllFees;
+
+  /// No description provided for @thisYear.
+  ///
+  /// In en, this message translates to:
+  /// **'This year'**
+  String get thisYear;
+
+  /// No description provided for @feePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get feePaid;
+
+  /// No description provided for @feeUnpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid'**
+  String get feeUnpaid;
+
+  /// No description provided for @all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get all;
+
+  /// No description provided for @noFees.
+  ///
+  /// In en, this message translates to:
+  /// **'No fees yet'**
+  String get noFees;
+
+  /// No description provided for @feeWaived.
+  ///
+  /// In en, this message translates to:
+  /// **'Waived'**
+  String get feeWaived;
+
+  /// No description provided for @feeUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Not due yet'**
+  String get feeUpcoming;
+
+  /// No description provided for @feePartlyPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly paid'**
+  String get feePartlyPaid;
+
+  /// No description provided for @feePaidOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {date} · receipt {receipt}'**
+  String feePaidOn(String date, String receipt);
+
+  /// No description provided for @feePartNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{paid} paid · {left} left'**
+  String feePartNote(String paid, String left);
+
+  /// No description provided for @feeDueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String feeDueOn(String date);
+
+  /// No description provided for @dueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today'**
+  String get dueToday;
+
+  /// No description provided for @dueTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Due tomorrow'**
+  String get dueTomorrow;
+
+  /// No description provided for @dueInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Due in {days} days'**
+  String dueInDays(String days);
+
+  /// No description provided for @instructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructions'**
+  String get instructions;
+
+  /// No description provided for @labelDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get labelDue;
+
+  /// No description provided for @labelGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'Given'**
+  String get labelGiven;
+
+  /// No description provided for @labelFullMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Full marks'**
+  String get labelFullMarks;
+
+  /// No description provided for @gpaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'GPA'**
+  String get gpaLabel;
+
+  /// No description provided for @gradeValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Grade {grade}'**
+  String gradeValue(String grade);
+
+  /// No description provided for @marksOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{got} of {full} marks'**
+  String marksOf(String got, String full);
+
+  /// No description provided for @subjectHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get subjectHeading;
+
+  /// No description provided for @marksHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks'**
+  String get marksHeading;
+
+  /// No description provided for @gradeHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Grade'**
+  String get gradeHeading;
+
+  /// No description provided for @paidThisYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid this year'**
+  String get paidThisYear;
+
+  /// No description provided for @stillDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Still due'**
+  String get stillDue;
+
+  /// No description provided for @saveReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Save receipt'**
+  String get saveReceipt;
+
+  /// No description provided for @receiptSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt saved to your photos'**
+  String get receiptSaved;
+
+  /// No description provided for @receiptSaveDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow the app to save photos to keep the receipt'**
+  String get receiptSaveDenied;
+
+  /// No description provided for @receiptSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The receipt could not be saved. Try again.'**
+  String get receiptSaveFailed;
+
+  /// No description provided for @receiptCancelledBySchool.
+  ///
+  /// In en, this message translates to:
+  /// **'This receipt was cancelled by the school.'**
+  String get receiptCancelledBySchool;
+
+  /// No description provided for @receiptComputerMade.
+  ///
+  /// In en, this message translates to:
+  /// **'A computer-made receipt; it needs no signature.'**
+  String get receiptComputerMade;
+
+  /// No description provided for @classesAWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} classes a week'**
+  String classesAWeek(String count);
+
+  /// No description provided for @yourClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Your class'**
+  String get yourClass;
+
+  /// No description provided for @yourClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'Your classes'**
+  String get yourClasses;
+
+  /// No description provided for @otherClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'Other classes you teach'**
+  String get otherClasses;
+
+  /// No description provided for @rollCallOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll call · {date}'**
+  String rollCallOn(String date);
+
+  /// No description provided for @chooseDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a day'**
+  String get chooseDay;
+
+  /// No description provided for @everyoneStartsPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone starts present. Tap A for absent, L for late.'**
+  String get everyoneStartsPresent;
+
+  /// No description provided for @saveAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Save attendance'**
+  String get saveAttendance;
+
+  /// No description provided for @givenByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Given by you'**
+  String get givenByYou;
+
+  /// No description provided for @notCheckedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} not checked'**
+  String notCheckedCount(String count);
+
+  /// No description provided for @sheetsYouEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Sheets you enter marks in'**
+  String get sheetsYouEnter;
+
+  /// No description provided for @enteredLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Entered'**
+  String get enteredLabel;
+
+  /// No description provided for @countOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total}'**
+  String countOf(String count, String total);
+
+  /// No description provided for @saveMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Save marks'**
+  String get saveMarks;
+
+  /// No description provided for @marksHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A total under the pass mark shows in red.'**
+  String get marksHint;
+
+  /// No description provided for @school.
+  ///
+  /// In en, this message translates to:
+  /// **'School'**
+  String get school;
+
+  /// No description provided for @appName.
+  ///
+  /// In en, this message translates to:
+  /// **'SNCMT app'**
+  String get appName;
+
+  /// No description provided for @passwordLogsOutOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Changing it logs you out on your other phones and computers.'**
+  String get passwordLogsOutOthers;
+
+  /// No description provided for @forgotPasswordAskSchool.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot your password? The school office can reset it.'**
+  String get forgotPasswordAskSchool;
 }
 
 class _AppLocalizationsDelegate

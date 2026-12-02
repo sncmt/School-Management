@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api_client.dart';
+import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
+import '../../widgets/ui.dart';
 import '../auth/auth_controller.dart';
 
 /// Guardians only. The server ends every other session of the account; this phone stays in.
@@ -54,11 +56,17 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
     final t = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(t.changePassword)),
+      appBar: AppBar(title: PageTitle(t.changePassword)),
+      bottomNavigationBar: ActionBar(
+        child: FilledButton(
+          onPressed: _loading ? null : _submit,
+          child: _loading ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2.5)) : Text(t.changePassword),
+        ),
+      ),
       body: Form(
         key: _form,
         child: ListView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
             TextFormField(
               controller: _current,
@@ -86,12 +94,21 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
               const SizedBox(height: 16),
               Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             ],
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _loading ? null : _submit,
-              child: _loading
-                  ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2.5))
-                  : Text(t.save),
+            const SizedBox(height: 20),
+            Card(
+              color: context.school.wash,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.card), side: BorderSide(color: context.school.wash)),
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.devices_rounded, color: Theme.of(context).colorScheme.primary),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text(t.passwordLogsOutOthers, style: const TextStyle(fontSize: 13.5))),
+                  ],
+                ),
+              ),
             ),
           ],
         ),

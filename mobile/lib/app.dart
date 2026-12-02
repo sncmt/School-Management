@@ -14,8 +14,8 @@ class SncmtApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // the school's own colour once one is chosen
-    final seed = accentColor(ref.watch(schoolProvider.select((s) => s?.accentColor)));
+    // the school's own colour once one is chosen (refreshed on each launch: school.dart)
+    final accent = accentOf(ref.watch(schoolProvider.select((s) => s?.accentColor)));
     // push notifications live as long as the app
     ref.watch(pushProvider);
 
@@ -24,8 +24,8 @@ class SncmtApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       scaffoldMessengerKey: scaffoldMessengerKey,
       routerConfig: ref.watch(routerProvider),
-      theme: buildTheme(seed, Brightness.light),
-      darkTheme: buildTheme(seed, Brightness.dark),
+      theme: buildTheme(accent, Brightness.light),
+      darkTheme: buildTheme(accent, Brightness.dark),
       // before the first choice: the phone's language if it's one of ours, else Bangla
       locale: ref.watch(localeProvider),
       supportedLocales: supportedLocales,

@@ -78,6 +78,8 @@ class _SchoolCodeScreenState extends ConsumerState<SchoolCodeScreen> {
       children: [
         const BrandMark(size: 56),
         const SizedBox(height: 28),
+        const GoldMark(),
+        const SizedBox(height: 10),
         Text(t.schoolCodeTitle, style: Theme.of(context).textTheme.headlineMedium),
         const SizedBox(height: 8),
         Text(t.schoolCodeHelp, style: TextStyle(color: context.palette.muted, fontSize: 16)),
@@ -116,6 +118,8 @@ class _SchoolCodeScreenState extends ConsumerState<SchoolCodeScreen> {
       key: const ValueKey('confirm'),
       padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
       children: [
+        const GoldMark(),
+        const SizedBox(height: 10),
         Text(t.isThisYourSchool, style: Theme.of(context).textTheme.headlineSmall),
         const SizedBox(height: 24),
         Card(

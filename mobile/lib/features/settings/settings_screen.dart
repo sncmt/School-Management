@@ -9,6 +9,8 @@ import '../../widgets/ui.dart';
 import '../auth/auth_controller.dart';
 import '../language/locale_controller.dart';
 
+/// The Profile tab: who is logged in, the language, the password, the school, the app's
+/// version, and logging out.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -32,107 +34,111 @@ class SettingsScreen extends ConsumerWidget {
     final t = AppLocalizations.of(context);
     final me = ref.watch(authProvider).value?.me;
     final locale = ref.watch(localeProvider) ?? const Locale('bn');
-
-    final primary = Theme.of(context).colorScheme.primary;
     final error = Theme.of(context).colorScheme.error;
+    final muted = context.palette.muted;
+    final info = ref.watch(appInfoProvider).value;
+    final roles = [
+      if (me?.appRoles.contains(Roles.guardian) ?? false) t.guardian,
+      if (me?.appRoles.contains(Roles.teacher) ?? false) t.teacher,
+    ];
 
     return Scaffold(
-      appBar: AppBar(title: Text(t.navProfile)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+      body: Column(
         children: [
-          if (me != null)
-            FadeSlideIn(
-              child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(18),
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 28,
-                        backgroundColor: primary.withValues(alpha: 0.12),
-                        child: Text(
-                          me.fullname.isEmpty ? '?' : me.fullname.characters.first,
-                          style: TextStyle(color: primary, fontWeight: FontWeight.w700, fontSize: 22),
-                        ),
+          InkHeader(
+            title: me?.fullname ?? t.navProfile,
+            subtitle: [?me?.phone, ...roles].join(' · '),
+            bottom: me == null
+                ? null
+                : Padding(
+                    padding: const EdgeInsets.only(top: 14),
+                    child: CircleAvatar(
+                      radius: 28,
+                      backgroundColor: Colors.white,
+                      child: Text(
+                        me.fullname.isEmpty ? '?' : me.fullname.characters.first,
+                        style: serif.copyWith(color: context.school.ink, fontSize: 22),
                       ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(me.fullname, style: Theme.of(context).textTheme.titleMedium),
-                            if (me.phone != null) Text(me.phone!, style: TextStyle(color: context.palette.muted)),
-                          ],
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
-            ),
-          const SizedBox(height: 8),
-          FadeSlideIn(
-            index: 1,
-            child: Card(
-              child: Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-                    child: Row(
+          ),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+              children: [
+                FadeSlideIn(
+                  child: Card(
+                    child: Column(
                       children: [
-                        const IconBadge(Icons.translate_rounded, size: 38),
-                        const SizedBox(width: 14),
-                        Expanded(child: Text(t.language, style: Theme.of(context).textTheme.titleSmall)),
-                        SegmentedButton<String>(
-                          showSelectedIcon: false,
-                          style: const ButtonStyle(visualDensity: VisualDensity.compact),
-                          segments: const [
-                            ButtonSegment(value: 'bn', label: Text('বাংলা')),
-                            ButtonSegment(value: 'en', label: Text('English')),
-                          ],
-                          selected: {locale.languageCode},
-                          onSelectionChanged: (s) => ref.read(localeProvider.notifier).set(Locale(s.first)),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+                          child: Row(
+                            children: [
+                              const IconBadge(Icons.translate_rounded, size: 40),
+                              const SizedBox(width: 14),
+                              Expanded(child: Text(t.language, style: Theme.of(context).textTheme.titleSmall)),
+                              SegmentedButton<String>(
+                                showSelectedIcon: false,
+                                style: const ButtonStyle(visualDensity: VisualDensity.compact),
+                                segments: const [
+                                  ButtonSegment(value: 'bn', label: Text('বাংলা')),
+                                  ButtonSegment(value: 'en', label: Text('English')),
+                                ],
+                                selected: {locale.languageCode},
+                                onSelectionChanged: (s) => ref.read(localeProvider.notifier).set(Locale(s.first)),
+                              ),
+                            ],
+                          ),
                         ),
+                        if (me?.canChangeOwnPassword ?? false) ...[
+                          const Divider(height: 1, indent: 70),
+                          ListTile(
+                            contentPadding: const EdgeInsets.fromLTRB(16, 6, 12, 6),
+                            leading: const IconBadge(Icons.lock_outline_rounded, size: 40),
+                            title: Text(t.changePassword),
+                            trailing: Icon(Icons.chevron_right_rounded, color: muted),
+                            onTap: () => context.push('/settings/password'),
+                          ),
+                        ],
+                        if (me != null) ...[
+                          const Divider(height: 1, indent: 70),
+                          ListTile(
+                            contentPadding: const EdgeInsets.fromLTRB(16, 6, 12, 6),
+                            leading: const IconBadge(Icons.domain_rounded, size: 40),
+                            title: Text(t.school),
+                            subtitle: Text(me.schoolName(Localizations.localeOf(context))),
+                          ),
+                        ],
                       ],
                     ),
                   ),
-                  if (me?.canChangeOwnPassword ?? false) ...[
-                    const Divider(height: 1, indent: 68),
-                    ListTile(
-                      contentPadding: const EdgeInsets.fromLTRB(16, 6, 12, 6),
-                      leading: const IconBadge(Icons.lock_outline_rounded, size: 38),
-                      title: Text(t.changePassword),
-                      trailing: Icon(Icons.chevron_right_rounded, color: context.palette.muted),
-                      onTap: () => context.push('/settings/password'),
+                ),
+                // which build this phone runs: the first question when something goes wrong
+                if (info != null)
+                  FadeSlideIn(
+                    index: 1,
+                    child: Card(
+                      child: ListTile(
+                        contentPadding: const EdgeInsets.fromLTRB(16, 6, 12, 6),
+                        leading: const IconBadge(Icons.info_outline_rounded, size: 40),
+                        title: Text(t.appName),
+                        subtitle: Text(t.appVersion(info.version, info.buildNumber)),
+                      ),
                     ),
-                  ],
-                ],
-              ),
+                  ),
+                const SizedBox(height: 6),
+                FadeSlideIn(
+                  index: 2,
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(foregroundColor: error),
+                    icon: const Icon(Icons.logout_rounded),
+                    label: Text(t.logout),
+                    onPressed: () => _confirmLogout(context, ref),
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 8),
-          FadeSlideIn(
-            index: 2,
-            child: Card(
-              child: ListTile(
-                contentPadding: const EdgeInsets.fromLTRB(16, 6, 12, 6),
-                leading: IconBadge(Icons.logout_rounded, size: 38, color: error),
-                title: Text(t.logout, style: TextStyle(color: error)),
-                onTap: () => _confirmLogout(context, ref),
-              ),
-            ),
-          ),
-          // which build this phone runs: the first question when something goes wrong
-          if (ref.watch(appInfoProvider).value case final info?)
-            Padding(
-              padding: const EdgeInsets.only(top: 20),
-              child: Text(
-                t.appVersion(info.version, info.buildNumber),
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ),
         ],
       ),
     );

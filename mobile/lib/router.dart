@@ -7,6 +7,7 @@ import 'features/auth/login_screen.dart';
 import 'features/auth/splash_screen.dart';
 import 'features/guardian/attendance_screen.dart';
 import 'features/guardian/child_screen.dart';
+import 'features/guardian/fees_screen.dart';
 import 'features/guardian/homework.dart';
 import 'features/guardian/homework_screens.dart';
 import 'features/guardian/pay.dart';
@@ -122,6 +123,8 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
+          // every fee, paid and unpaid
+          GoRoute(path: 'fees', builder: (_, state) => FeesScreen(childId: state.pathParameters['id']!)),
           GoRoute(
             path: 'payments',
             builder: (_, state) => PaymentHistoryScreen(childId: state.pathParameters['id']!),

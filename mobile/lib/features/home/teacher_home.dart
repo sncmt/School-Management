@@ -9,10 +9,10 @@ import '../../l10n/app_localizations.dart';
 import '../../widgets/ui.dart';
 import '../auth/auth_controller.dart';
 import '../teacher/teacher.dart';
-import '../teacher/teacher_screens.dart';
 
-/// The teacher's day: a greeting, today at a glance, the tools (routine, attendance for a class
-/// teacher or with the school's permission, homework, marks), then today's classes in time order.
+/// The teacher's day: the tools (routine, attendance for a class teacher or with the school's
+/// permission, homework, marks), then today's classes in time order, the one on now marked. The
+/// greeting is in the panel above (HomeScreen).
 class TeacherHome extends ConsumerWidget {
   const TeacherHome({super.key, required this.me});
 
@@ -32,24 +32,10 @@ class TeacherHome extends ConsumerWidget {
         return ref.refresh(myDayProvider.future);
       },
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: [
-          FadeSlideIn(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(4, 8, 4, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(greeting(t), style: TextStyle(color: context.palette.muted, fontSize: 15)),
-                  const SizedBox(height: 2),
-                  Text(me.fullname, style: Theme.of(context).textTheme.headlineSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
-                ],
-              ),
-            ),
-          ),
           // The tools always show, even while today's classes load or fail to load.
           FadeSlideIn(
-            index: 2,
             child: ShortcutGrid(
               children: [
                 ShortcutTile(icon: Icons.calendar_view_week_rounded, label: t.weeklyRoutine, onTap: () => context.push('/teacher/week')),
@@ -60,7 +46,6 @@ class TeacherHome extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: 16),
           _TodaySection(day: dayValue, onRetry: () => ref.invalidate(myDayProvider)),
         ],
       ),
@@ -68,7 +53,7 @@ class TeacherHome extends ConsumerWidget {
   }
 }
 
-/// Today's card and classes, with its own spinner or error so the rest of the home stays usable.
+/// Today's classes, with their own spinner or error so the rest of the home stays usable.
 class _TodaySection extends StatelessWidget {
   const _TodaySection({required this.day, required this.onRetry});
 
@@ -97,64 +82,156 @@ class _TodaySection extends StatelessWidget {
         ],
       );
     }
+
+    final week = SectionLink(t.weeklyRoutine, onTap: () => context.push('/teacher/week'));
+    if (!data.isSchoolDay) {
+      final holiday = context.pick(data.offEn, data.offBn);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SectionHeader(context.weekdayDay(data.date), action: week),
+          FadeSlideIn(
+            index: 1,
+            child: Card(
+              color: context.school.wash,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    const IconBadge(Icons.beach_access_rounded, size: 44),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text(holiday.isEmpty ? t.holiday : holiday, style: Theme.of(context).textTheme.titleMedium)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
+    final taking = data.classes.where((c) => c.held && !c.coveredByOther).length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FadeSlideIn(index: 1, child: _TodayCard(day: data)),
-        if (data.isSchoolDay) ...[
-          SectionHeader(t.todaysClasses),
-          if (data.classes.isEmpty) EmptyState(icon: Icons.free_breakfast_outlined, message: t.noClassesToday),
-          for (final (i, c) in data.classes.indexed) FadeSlideIn(index: i + 3, child: ClassTile(item: c)),
-        ],
+        SectionHeader(t.classesToday(context.number(taking)), action: week),
+        if (data.classes.isEmpty)
+          EmptyState(icon: Icons.free_breakfast_outlined, message: t.noClassesToday)
+        else
+          FadeSlideIn(index: 1, child: _TodayList(classes: data.classes)),
       ],
     );
   }
 }
 
-/// Today in the school's colour: the date, and how many classes (or the holiday).
-class _TodayCard extends StatelessWidget {
-  const _TodayCard({required this.day});
+/// Where a class stands against the clock.
+enum _When { done, now, next, later }
 
-  final TeacherDay day;
+/// Today's classes in one card: time, subject, section, and where each stands now.
+class _TodayList extends StatelessWidget {
+  const _TodayList({required this.classes});
+
+  final List<TeacherClass> classes;
+
+  @override
+  Widget build(BuildContext context) {
+    // "HH:mm" sorts like the time it is
+    final now = TimeOfDay.now();
+    final clock = '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+    final when = <_When>[];
+    var nextFound = false;
+    for (final c in classes) {
+      final (start, end) = (c.startTime, c.endTime);
+      if (start == null || end == null) {
+        when.add(_When.later);
+      } else if (end.compareTo(clock) <= 0) {
+        when.add(_When.done);
+      } else if (start.compareTo(clock) <= 0) {
+        when.add(_When.now);
+      } else if (!nextFound && c.held && !c.coveredByOther) {
+        // the first class still to come that this teacher takes
+        nextFound = true;
+        when.add(_When.next);
+      } else {
+        when.add(_When.later);
+      }
+    }
+
+    return Card(
+      child: Column(
+        children: [
+          for (final (i, c) in classes.indexed) ...[
+            if (i > 0) const Divider(height: 1),
+            _ClassRow(item: c, when: when[i]),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ClassRow extends StatelessWidget {
+  const _ClassRow({required this.item, required this.when});
+
+  final TeacherClass item;
+  final _When when;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final primary = Theme.of(context).colorScheme.primary;
-    final taking = day.classes.where((c) => c.held && !c.coveredByOther).length;
-    final holiday = context.pick(day.offEn, day.offBn);
+    final muted = context.palette.muted;
+    final off = !item.held || item.coveredByOther;
+    final on = !off && when == _When.now;
+    final start = item.startTime;
+
+    final note = [
+      item.sectionLabel,
+      if (item.coveredByOther) t.coveredBy(context.pick(item.coveredByEn, item.coveredByBn)),
+    ].join(' · ');
+
+    final Widget? pill = switch ((off, when)) {
+      (true, _) when !item.held => Pill(t.notHeld, color: muted),
+      (true, _) => null,
+      (_, _When.now) => Pill(t.classNow, color: Theme.of(context).colorScheme.primary),
+      _ when item.isSubstitute => Pill(t.substituteClass, color: SchoolColors.goldDeep, icon: Icons.swap_horiz_rounded),
+      (_, _When.next) => Pill(t.classNext, color: context.school.brand),
+      (_, _When.done) => Pill(t.classDone, color: muted),
+      _ => null,
+    };
 
     return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Radii.card),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [primary, Color.lerp(primary, Colors.black, 0.3)!],
-        ),
-      ),
+      color: on ? context.school.wash : null,
+      padding: const EdgeInsets.fromLTRB(16, 12, 14, 12),
+      constraints: const BoxConstraints(minHeight: 60),
       child: Row(
         children: [
+          SizedBox(
+            width: 54,
+            child: Text(
+              start == null ? context.number(item.periodNumber) : context.clock(start),
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 13.5,
+                color: on ? Theme.of(context).colorScheme.primary : (when == _When.done || off ? muted : null),
+              ),
+            ),
+          ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(context.weekdayDay(day.date), style: TextStyle(color: Colors.white.withValues(alpha: 0.8))),
-                const SizedBox(height: 6),
                 Text(
-                  day.isSchoolDay ? t.classesToday(context.number(taking)) : (holiday.isEmpty ? t.holiday : holiday),
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(color: Colors.white),
+                  context.pick(item.subjectEn, item.subjectBn),
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        color: off ? muted : null,
+                        decoration: off ? TextDecoration.lineThrough : null,
+                      ),
                 ),
+                Text(note, style: TextStyle(color: muted, fontSize: 13)),
               ],
             ),
           ),
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(16)),
-            child: Icon(day.isSchoolDay ? Icons.school_rounded : Icons.beach_access_rounded, color: Colors.white, size: 28),
-          ),
+          if (pill != null) ...[const SizedBox(width: 8), pill],
         ],
       ),
     );

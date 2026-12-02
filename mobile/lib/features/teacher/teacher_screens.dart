@@ -12,8 +12,8 @@ import '../../widgets/ui.dart';
 import '../auth/auth_controller.dart';
 import 'teacher.dart';
 
-/// One class: its time, subject and section; today also whether it's a substitution, or
-/// taken by someone else, or not held.
+/// One class as a row of a card: its time, subject and section; today also whether it's a
+/// substitution, or taken by someone else, or not held.
 class ClassTile extends StatelessWidget {
   const ClassTile({super.key, required this.item});
 
@@ -22,77 +22,72 @@ class ClassTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final muted = context.palette.muted;
     final off = !item.held || item.coveredByOther;
     final start = item.startTime;
     final end = item.endTime;
 
     final notes = [
       item.sectionLabel,
-      if (item.isSubstitute) t.substituteClass,
       if (item.coveredByOther) t.coveredBy(context.pick(item.coveredByEn, item.coveredByBn)),
-      if (!item.held) t.notHeld,
     ];
 
-    // the accent bar: the school's colour, amber for a substitution, grey when not taken
-    final bar = off
-        ? context.palette.hairline
-        : item.isSubstitute
-            ? AttendanceStatus.late.color
-            : Theme.of(context).colorScheme.primary;
-
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-        child: IntrinsicHeight(
-          child: Row(
-            children: [
-              SizedBox(
-                width: 62,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(start == null ? context.number(item.periodNumber) : context.clock(start),
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
-                    if (end != null) Text(context.clock(end), style: Theme.of(context).textTheme.bodySmall),
-                  ],
-                ),
-              ),
-              Container(width: 3, margin: const EdgeInsets.symmetric(horizontal: 10), decoration: BoxDecoration(color: bar, borderRadius: BorderRadius.circular(2))),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      context.pick(item.subjectEn, item.subjectBn),
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            color: off ? muted : null,
-                            decoration: off ? TextDecoration.lineThrough : null,
-                          ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(notes.join(' · '), style: TextStyle(color: muted, fontSize: 13)),
-                  ],
-                ),
-              ),
-              if (item.isSubstitute) Icon(Icons.swap_horiz_rounded, color: bar),
-            ],
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 14, 12),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 58,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(start == null ? context.number(item.periodNumber) : context.clock(start),
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: off ? muted : null)),
+                if (end != null) Text(context.clock(end), style: TextStyle(color: muted, fontSize: 12.5)),
+              ],
+            ),
           ),
-        ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.pick(item.subjectEn, item.subjectBn),
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        color: off ? muted : null,
+                        decoration: off ? TextDecoration.lineThrough : null,
+                      ),
+                ),
+                Text(notes.join(' · '), style: TextStyle(color: muted, fontSize: 13)),
+              ],
+            ),
+          ),
+          if (!item.held)
+            Pill(t.notHeld, color: muted)
+          else if (item.isSubstitute)
+            Pill(t.substituteClass, color: SchoolColors.goldDeep, icon: Icons.swap_horiz_rounded)
+          else
+            Text('P${context.number(item.periodNumber)}', style: TextStyle(color: muted, fontSize: 12)),
+        ],
       ),
     );
   }
 }
 
-/// The teacher's whole week, a tab per day that has classes, opening on today.
-class WeekScreen extends ConsumerWidget {
+/// The teacher's whole week: a button per day that has classes (with how many), opening on
+/// today, and that day's classes in one card.
+class WeekScreen extends ConsumerStatefulWidget {
   const WeekScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<WeekScreen> createState() => _WeekScreenState();
+}
+
+class _WeekScreenState extends ConsumerState<WeekScreen> {
+  int? _day;
+
+  @override
+  Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final value = ref.watch(myWeekProvider);
     final week = value.value;
@@ -100,37 +95,77 @@ class WeekScreen extends ConsumerWidget {
 
     if (week == null || days.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: Text(t.weeklyRoutine)),
+        appBar: AppBar(title: PageTitle(t.weeklyRoutine)),
         body: value.hasValue
-            ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(t.noRoutine)))
+            ? EmptyState(icon: Icons.calendar_view_week_rounded, message: t.noRoutine)
             : AsyncBody(value: value, onRetry: () => ref.invalidate(myWeekProvider), builder: (_) => const SizedBox()),
       );
     }
 
     final today = DateTime.now().weekday % 7;
-    return DefaultTabController(
-      length: days.length,
-      initialIndex: days.contains(today) ? days.indexOf(today) : 0,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(t.weeklyRoutine),
-          bottom: TabBar(
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            tabs: [for (final d in days) Tab(text: context.weekdayName(d))],
-          ),
-        ),
-        body: TabBarView(
+    final day = _day ?? (days.contains(today) ? today : days.first);
+    final classes = week.where((c) => c.weekday == day).toList()..sort((a, b) => (a.startTime ?? '').compareTo(b.startTime ?? ''));
+    final ink = Theme.of(context).colorScheme.primary;
+    final muted = context.palette.muted;
+
+    return Scaffold(
+      appBar: AppBar(title: PageTitle(t.weeklyRoutine, subtitle: t.classesAWeek(context.number(week.length)))),
+      body: RefreshIndicator(
+        onRefresh: () => ref.refresh(myWeekProvider.future),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
           children: [
-            for (final d in days)
-              ListView(
-                padding: const EdgeInsets.all(12),
+            Row(
+              children: [
+                for (final d in days)
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                      child: Material(
+                        color: d == day ? ink : Theme.of(context).colorScheme.surface,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(Radii.control),
+                          side: BorderSide(color: d == day ? ink : context.palette.hairline),
+                        ),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(Radii.control),
+                          onTap: () => setState(() => _day = d),
+                          child: SizedBox(
+                            height: 54,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  d == today ? t.today : context.weekdayName(d).characters.take(3).toString(),
+                                  maxLines: 1,
+                                  softWrap: false,
+                                  overflow: TextOverflow.fade,
+                                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: d == day ? Colors.white.withValues(alpha: 0.85) : muted),
+                                ),
+                                Text(
+                                  context.number(week.where((c) => c.weekday == d).length),
+                                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, height: 1.2, color: d == day ? Colors.white : null),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Card(
+              child: Column(
                 children: [
-                  for (final c in week.where((c) => c.weekday == d).toList()
-                    ..sort((a, b) => (a.startTime ?? '').compareTo(b.startTime ?? '')))
+                  for (final (i, c) in classes.indexed) ...[
+                    if (i > 0) const Divider(height: 1),
                     ClassTile(item: c),
+                  ],
                 ],
               ),
+            ),
           ],
         ),
       ),
@@ -138,7 +173,8 @@ class WeekScreen extends ConsumerWidget {
   }
 }
 
-/// The sections the teacher teaches; each opens today's roll call.
+/// The sections whose roll call this teacher takes: their own class first, then (with the
+/// permission) the others they teach. Each opens today's roll call.
 class AttendanceSectionsScreen extends ConsumerWidget {
   const AttendanceSectionsScreen({super.key});
 
@@ -146,7 +182,7 @@ class AttendanceSectionsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(t.takeAttendance)),
+      appBar: AppBar(title: PageTitle(t.takeAttendance, subtitle: '${t.today} · ${context.weekdayDay(_dayKey(DateTime.now()))}')),
       body: RefreshIndicator(
         onRefresh: () {
           ref.invalidate(rollCallAccessProvider);
@@ -163,21 +199,70 @@ class AttendanceSectionsScreen extends ConsumerWidget {
             if (sections.isEmpty) {
               return ListView(children: [EmptyState(icon: Icons.fact_check_outlined, message: t.noRollCallSections)]);
             }
-            final primary = Theme.of(context).colorScheme.primary;
+            final own = [for (final (s, classTeacher) in sections) if (classTeacher) s];
+            final others = [for (final (s, classTeacher) in sections) if (!classTeacher) s];
+            final ink = Theme.of(context).colorScheme.primary;
+            void open(SectionRef s) => context.push('/teacher/attendance/${s.id}', extra: s.label);
+
             return ListView(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
               children: [
-                for (final (s, classTeacher) in sections)
+                if (own.isNotEmpty) ...[
+                  SectionHeader(t.yourClass, padding: const EdgeInsets.fromLTRB(2, 4, 2, 8)),
+                  for (final s in own)
+                    Card(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(Radii.card),
+                        side: BorderSide(color: ink.withValues(alpha: 0.25)),
+                      ),
+                      child: InkWell(
+                        onTap: () => open(s),
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 48,
+                                height: 48,
+                                decoration: BoxDecoration(color: ink, borderRadius: BorderRadius.circular(Radii.control)),
+                                child: Icon(Icons.star_rounded, color: Theme.of(context).colorScheme.onPrimary),
+                              ),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(s.label, style: serif.copyWith(fontSize: 19, color: Theme.of(context).colorScheme.onSurface)),
+                                    const SizedBox(height: 4),
+                                    Pill(t.classTeacher, color: ink),
+                                  ],
+                                ),
+                              ),
+                              Icon(Icons.chevron_right_rounded, color: context.palette.muted),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+                if (others.isNotEmpty) ...[
+                  SectionHeader(own.isEmpty ? t.yourClasses : t.otherClasses),
                   Card(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    child: ListTile(
-                      leading: IconBadge(classTeacher ? Icons.star_rounded : Icons.groups_outlined, size: 40),
-                      title: Text(s.label),
-                      subtitle: classTeacher ? Align(alignment: Alignment.centerLeft, child: Pill(t.classTeacher, color: primary)) : null,
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => context.push('/teacher/attendance/${s.id}', extra: s.label),
+                    child: Column(
+                      children: [
+                        for (final (i, s) in others.indexed) ...[
+                          if (i > 0) const Divider(height: 1, indent: 68),
+                          ListTile(
+                            leading: const IconBadge(Icons.groups_rounded, size: 40),
+                            title: Text(s.label),
+                            trailing: const Icon(Icons.chevron_right_rounded),
+                            onTap: () => open(s),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
+                ],
               ],
             );
           },
@@ -253,13 +338,10 @@ class _RollCallScreenState extends ConsumerState<RollCallScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.label ?? t.takeAttendance),
+        title: PageTitle(widget.label ?? t.takeAttendance, subtitle: t.rollCallOn(context.weekdayDay(_dayKey(_date)))),
         actions: [
-          TextButton.icon(
-            icon: const Icon(Icons.event),
-            label: Text(context.day(_dayKey(_date))),
-            onPressed: _pickDate,
-          ),
+          IconButton(icon: const Icon(Icons.calendar_month_rounded), tooltip: t.chooseDay, onPressed: _pickDate),
+          const SizedBox(width: 4),
         ],
       ),
       body: AsyncBody(
@@ -270,63 +352,67 @@ class _RollCallScreenState extends ConsumerState<RollCallScreen> {
           for (final m in _marks.values) {
             counts[m] = counts[m]! + 1;
           }
+          final muted = context.palette.muted;
           return Column(
             children: [
-              Material(
-                color: Theme.of(context).colorScheme.surfaceContainerHigh,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          for (final s in AttendanceStatus.values)
-                            Expanded(
-                              child: Text(
-                                '${s.label(t)} ${context.number(counts[s]!)}',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(color: s.color, fontWeight: FontWeight.w600),
-                              ),
-                            ),
-                        ],
-                      ),
-                      if (!sheet.canTake && sheet.cannotTakeReason != null) ...[
-                        const SizedBox(height: 8),
-                        Text(sheet.cannotTakeReason!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-                      ] else if (sheet.taken) ...[
-                        const SizedBox(height: 4),
-                        Text(t.attendanceAlreadyTaken, style: Theme.of(context).textTheme.bodySmall),
-                      ],
-                    ],
-                  ),
+              // the live counts, in a white band
+              Container(
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surface,
+                  border: Border.symmetric(horizontal: BorderSide(color: context.palette.hairline)),
+                ),
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: StatRow(
+                  center: true,
+                  stats: [
+                    for (final s in AttendanceStatus.values) (value: context.number(counts[s]!), label: s.label(t), color: s.color),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 10, 18, 2),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: !sheet.canTake && sheet.cannotTakeReason != null
+                      ? Text(sheet.cannotTakeReason!, style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 13))
+                      : Text(sheet.taken ? t.attendanceAlreadyTaken : t.everyoneStartsPresent, style: TextStyle(color: muted, fontSize: 12.5)),
                 ),
               ),
               Expanded(
-                child: ListView.builder(
-                  padding: const EdgeInsets.only(bottom: 88),
-                  itemCount: sheet.students.length,
-                  itemBuilder: (context, i) {
-                    final s = sheet.students[i];
-                    return _StudentRow(
-                      entry: s,
-                      status: _marks[s.studentId] ?? s.status,
-                      enabled: sheet.canTake && !_saving,
-                      onChanged: (status) => setState(() => _marks[s.studentId] = status),
-                    );
-                  },
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
+                  children: [
+                    Card(
+                      child: Column(
+                        children: [
+                          for (final (i, s) in sheet.students.indexed) ...[
+                            if (i > 0) const Divider(height: 1),
+                            _StudentRow(
+                              entry: s,
+                              status: _marks[s.studentId] ?? s.status,
+                              enabled: sheet.canTake && !_saving,
+                              onChanged: (status) => setState(() => _marks[s.studentId] = status),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           );
         },
       ),
-      floatingActionButton: sheet != null && sheet.canTake
-          ? FloatingActionButton.extended(
-              icon: _saving
-                  ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.check),
-              label: Text(t.save),
-              onPressed: _saving ? null : () => _save(sheet),
+      bottomNavigationBar: sheet != null && sheet.canTake
+          ? ActionBar(
+              child: FilledButton.icon(
+                icon: _saving
+                    ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.check_rounded),
+                label: Text(t.saveAttendance),
+                onPressed: _saving ? null : () => _save(sheet),
+              ),
             )
           : null,
     );
@@ -345,23 +431,23 @@ class _StudentRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final checkIn = entry.checkInAt;
+    final muted = context.palette.muted;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+      padding: const EdgeInsets.fromLTRB(12, 7, 10, 7),
       child: Row(
         children: [
           SizedBox(
-            width: 36,
+            width: 30,
             child: Text(entry.rollNumber == null ? '-' : context.number(int.tryParse(entry.rollNumber!) ?? 0),
-                style: const TextStyle(fontWeight: FontWeight.w600)),
+                style: TextStyle(fontWeight: FontWeight.w700, color: muted)),
           ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(context.pick(entry.nameEn, entry.nameBn), maxLines: 1, overflow: TextOverflow.ellipsis),
-                if (entry.fromDevice && checkIn != null)
-                  Text(t.checkedInAt(context.time(checkIn)), style: Theme.of(context).textTheme.bodySmall),
+                Text(context.pick(entry.nameEn, entry.nameBn), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, height: 1.25)),
+                if (entry.fromDevice && checkIn != null) Text(t.checkedInAt(context.time(checkIn)), style: Theme.of(context).textTheme.bodySmall),
               ],
             ),
           ),
@@ -369,21 +455,30 @@ class _StudentRow extends StatelessWidget {
           for (final s in AttendanceStatus.values)
             Padding(
               padding: const EdgeInsets.only(left: 4),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(18),
-                onTap: enabled ? () => onChanged(s) : null,
-                child: Container(
-                  width: 36,
-                  height: 36,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: s == status ? s.color : null,
-                    border: Border.all(color: s.color.withValues(alpha: s == status ? 1 : 0.4)),
+              child: Semantics(
+                button: true,
+                selected: s == status,
+                label: s.label(t),
+                excludeSemantics: true,
+                child: Material(
+                  color: s == status ? s.color : Theme.of(context).colorScheme.surface,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    side: BorderSide(color: s == status ? s.color : context.palette.hairline),
                   ),
-                  child: Text(
-                    s.shortLabel(t),
-                    style: TextStyle(color: s == status ? Colors.white : s.color, fontWeight: FontWeight.bold),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: enabled ? () => onChanged(s) : null,
+                    child: SizedBox(
+                      width: 40,
+                      height: 40,
+                      child: Center(
+                        child: Text(
+                          s.shortLabel(t),
+                          style: TextStyle(color: s == status ? Colors.white : muted, fontWeight: FontWeight.w700, fontSize: 13.5),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),

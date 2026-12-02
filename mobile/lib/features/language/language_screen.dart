@@ -13,37 +13,30 @@ class LanguageScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final scheme = Theme.of(context).colorScheme;
+    final ink = context.school.ink;
     final choose = ref.read(localeProvider.notifier).set;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: scheme.primary,
+        backgroundColor: ink,
         body: Column(
           children: [
             Expanded(
               child: Container(
                 width: double.infinity,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [scheme.primary, Color.lerp(scheme.primary, Colors.black, 0.35)!],
-                  ),
-                ),
+                color: ink,
                 child: SafeArea(
                   bottom: false,
                   child: FadeSlideIn(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const BrandMark(size: 88, onDark: true),
-                        const SizedBox(height: 20),
-                        Text(
-                          'SNCMT',
-                          style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: Colors.white, letterSpacing: 2),
-                        ),
+                        const BrandMark(size: 80, onDark: true),
+                        const SizedBox(height: 22),
+                        const GoldMark(),
+                        const SizedBox(height: 14),
+                        Text('স্বাগতম · Welcome', style: serif.copyWith(color: Colors.white, fontSize: 28)),
                         const SizedBox(height: 6),
                         Text(
                           'আপনার স্কুল, হাতের মুঠোয়\nYour school, in your pocket',
@@ -62,7 +55,7 @@ class LanguageScreen extends ConsumerWidget {
                 width: double.infinity,
                 decoration: BoxDecoration(
                   color: context.palette.canvas,
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
                 ),
                 child: SafeArea(
                   top: false,
@@ -71,7 +64,7 @@ class LanguageScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text('ভাষা বেছে নিন · Choose language', textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
+                        Text('ভাষা বেছে নিন · Choose a language', textAlign: TextAlign.center, style: serif.copyWith(fontSize: 18, color: Theme.of(context).colorScheme.onSurface)),
                         const SizedBox(height: 18),
                         _Choice(label: 'বাংলা', hint: 'Bangla', onTap: () => choose(const Locale('bn'))),
                         _Choice(label: 'English', hint: 'ইংরেজি', onTap: () => choose(const Locale('en'))),
@@ -100,7 +93,7 @@ class _Choice extends StatelessWidget {
     return Card(
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-        title: Text(label, style: Theme.of(context).textTheme.titleLarge),
+        title: Text(label, style: serif.copyWith(fontSize: 21, color: Theme.of(context).colorScheme.onSurface)),
         subtitle: Text(hint),
         trailing: Icon(Icons.arrow_forward_rounded, color: Theme.of(context).colorScheme.primary),
         onTap: onTap,
