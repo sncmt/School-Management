@@ -135,7 +135,8 @@ jobs:
 
       - name: Test build, not published
         if: env.PUBLISH != 'true'
-        run: echo "::notice::Test build ${{ steps.version.outputs.build }}: download it under Artifacts on this run's page. No release was made."
+        run: |
+          echo "::notice::Test build ${{ steps.version.outputs.build }}. Download it under Artifacts on this run's page. No release was made."
 
       # the app reads the build number back from this tag ("app-v1.0.0-b42") to offer updates
       - name: Publish the release
