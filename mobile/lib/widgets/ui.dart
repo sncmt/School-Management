@@ -319,27 +319,29 @@ class ShortcutGrid extends StatelessWidget {
   }
 }
 
-/// The SNCMT mark: the white cap on the brand colour, as on the app icon.
+/// The SNCMT logo on a white tile, as on the app icon (assets/brand/logo.png, drawn by
+/// mobile/store/make-icons.mjs).
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key, this.size = 72, this.onDark = false});
 
   final double size;
 
-  /// On the school's colour: a white square with the cap in the colour, ringed faintly.
+  /// On the school's colour: ringed faintly in white. On the desk: a hairline instead.
   final bool onDark;
 
   @override
   Widget build(BuildContext context) {
-    final ink = context.school.ink;
     return Container(
       width: size,
       height: size,
+      padding: EdgeInsets.all(size * 0.14),
       decoration: BoxDecoration(
-        color: onDark ? Colors.white : ink,
-        borderRadius: BorderRadius.circular(size * 0.3),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(size * 0.26),
+        border: onDark ? null : Border.all(color: context.palette.hairline),
         boxShadow: onDark ? [BoxShadow(color: Colors.white.withValues(alpha: 0.12), spreadRadius: 6)] : null,
       ),
-      child: Icon(Icons.school_rounded, color: onDark ? ink : Colors.white, size: size * 0.56),
+      child: Image.asset('assets/brand/logo.png', fit: BoxFit.contain, semanticLabel: 'SNCMT'),
     );
   }
 }

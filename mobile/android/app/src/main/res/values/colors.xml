@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- the platform's own accent (client/lib/theme/accents.ts, BLUE): icon and notification colour -->
-    <color name="brand">#285CC2</color>
+    <!-- the logo's teal (mobile/store/logo.png): the notification's colour -->
+    <color name="brand">#01796D</color>
+    <!-- behind the logo on the launcher icon -->
+    <color name="ic_launcher_background">#FFFFFF</color>
 </resources>

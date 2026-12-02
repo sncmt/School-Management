@@ -63,8 +63,10 @@ mobile login (Phase 1) deployed and `FIREBASE_SERVICE_ACCOUNT_PATH` set for push
 - **Internal testing**: add testers' Gmail addresses, upload the `.aab`, share the opt-in link.
   Then closed testing (new personal accounts need 12 testers for 14 days before production).
 
-Icons: `node mobile/store/make-icons.mjs` (from the repo root) redraws the PNGs; the adaptive
-icon and the notification icon are vectors in `android/app/src/main/res`.
+Icons: every icon comes from `logo.png` (the logo on white). After changing it, run
+`node mobile/store/make-icons.mjs` from the repo root: it redraws the launcher icon (adaptive
+layers, themed-icon layer, Android 7 PNGs), the notification icon, the logo in the app
+(`assets/brand/logo.png`) and the two Play Store pictures.
 
 ## 4. Store listing texts
 
