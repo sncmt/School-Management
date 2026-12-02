@@ -260,7 +260,11 @@ class _ReceiptPaper extends StatelessWidget {
                   children: [
                     Text(context.pick(r.schoolEn, r.schoolBn),
                         textAlign: TextAlign.center, style: serif.copyWith(fontSize: 18, color: Theme.of(context).colorScheme.primary)),
-                    const SizedBox(height: 6),
+                    if (r.schoolAddress?.trim().isNotEmpty ?? false) ...[
+                      const SizedBox(height: 3),
+                      Text(r.schoolAddress!.trim(), textAlign: TextAlign.center, style: TextStyle(color: muted, fontSize: 13, height: 1.35)),
+                    ],
+                    const SizedBox(height: 8),
                     Text(
                       t.moneyReceipt.toUpperCase(),
                       style: const TextStyle(color: SchoolColors.goldDeep, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.8),

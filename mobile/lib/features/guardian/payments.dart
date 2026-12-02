@@ -87,6 +87,7 @@ class Receipt {
     this.schoolEn,
     this.schoolBn,
     this.schoolLogo,
+    this.schoolAddress,
     required this.studentEn,
     this.studentBn,
     this.admissionNo,
@@ -106,6 +107,9 @@ class Receipt {
   final String? schoolEn;
   final String? schoolBn;
   final String? schoolLogo;
+
+  /// As the school wrote it in its settings; printed under its name.
+  final String? schoolAddress;
   final String studentEn;
   final String? studentBn;
   final String? admissionNo;
@@ -136,6 +140,7 @@ class Receipt {
       schoolEn: school?['nameEn'] as String?,
       schoolBn: school?['nameBn'] as String?,
       schoolLogo: school?['logo'] as String?,
+      schoolAddress: school?['address'] as String?,
       studentEn: student['nameEn'] as String,
       studentBn: student['nameBn'] as String?,
       admissionNo: student['admissionNo']?.toString(),
