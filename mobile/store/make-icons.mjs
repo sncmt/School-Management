@@ -51,31 +51,42 @@ const clearLogo = raw(clear);
 const blackLogo = raw(silhouette(0));
 const whiteLogo = raw(silhouette(255));
 
-/* A square of `size` with the logo `share` of its width in the middle, on `background`. */
-const square = async (logo, size, share, background = { r: 0, g: 0, b: 0, alpha: 0 }, radius = 0) => {
+/* A squircle (the soft square between a circle and a square) filling a `s` px square. */
+const squircle = (s) =>
+  `M${s / 2} 0 C${s * 0.92} 0 ${s} ${s * 0.08} ${s} ${s / 2} S${s * 0.92} ${s} ${s / 2} ${s} S0 ${s * 0.92} 0 ${s / 2} S${s * 0.08} 0 ${s / 2} 0Z`;
+
+/* A square of `size` with the logo `share` of its width in the middle, on `background`; cut to
+   a squircle when `shaped`. */
+const square = async (logo, size, share, background = { r: 0, g: 0, b: 0, alpha: 0 }, shaped = false) => {
   const w = Math.round(size * share);
   const h = Math.round((w * H) / W);
   const art = await sharp(logo.data, logo).resize(w, h).png().toBuffer();
   let canvas = sharp({ create: { width: size, height: size, channels: 4, background } });
   canvas = canvas.composite([{ input: art, left: Math.round((size - w) / 2), top: Math.round((size - h) / 2) }]);
-  if (radius > 0) {
-    const mask = Buffer.from(`<svg width="${size}" height="${size}"><rect width="${size}" height="${size}" rx="${radius}" fill="#fff"/></svg>`);
+  if (shaped) {
+    const mask = Buffer.from(`<svg width="${size}" height="${size}"><path d="${squircle(size)}" fill="#fff"/></svg>`);
     canvas = sharp(await canvas.png().toBuffer()).composite([{ input: mask, blend: "dest-in" }]);
   }
   return canvas.png();
 };
 const white = { r: 255, g: 255, b: 255, alpha: 1 };
 
+// The logo's width on the adaptive icon's 108 dp layer: 46% keeps all of it inside the 66 dp
+// circle every launcher shows, whatever shape it cuts (chosen from mockups 2026-12-02).
+const LAYER_SHARE = 0.46;
+// the same size on a 72 dp icon that shows everything (Android 7, the Play Store)
+const ICON_SHARE = (LAYER_SHARE * 108) / 72;
+
 for (const [density, k] of Object.entries(densities)) {
   const mipmap = join(res, `mipmap-${density}`);
   const drawable = join(res, `drawable-${density}`);
   mkdirSync(mipmap, { recursive: true });
   mkdirSync(drawable, { recursive: true });
-  // adaptive layers: 108 dp, of which the launcher may show only the middle 66 dp
-  await (await square(clearLogo, 108 * k, 0.58)).toFile(join(mipmap, "ic_launcher_foreground.png"));
-  await (await square(blackLogo, 108 * k, 0.58)).toFile(join(mipmap, "ic_launcher_monochrome.png"));
-  // Android 7: a 48 dp icon, the logo on a white rounded square
-  await (await square(clearLogo, 48 * k, 0.74, white, 48 * k * 0.22)).toFile(join(mipmap, "ic_launcher.png"));
+  // adaptive layers: 108 dp, of which the launcher shows the middle 72 dp in its own shape
+  await (await square(clearLogo, 108 * k, LAYER_SHARE)).toFile(join(mipmap, "ic_launcher_foreground.png"));
+  await (await square(blackLogo, 108 * k, LAYER_SHARE)).toFile(join(mipmap, "ic_launcher_monochrome.png"));
+  // Android 7: a 48 dp icon, the logo on a white squircle
+  await (await square(clearLogo, 48 * k, ICON_SHARE, white, true)).toFile(join(mipmap, "ic_launcher.png"));
   // the status bar: 24 dp, white only
   await (await square(whiteLogo, 24 * k, 0.92)).toFile(join(drawable, "ic_notification.png"));
 }
@@ -85,7 +96,7 @@ mkdirSync(join(here, "../assets/brand"), { recursive: true });
 await (await square(clearLogo, 512, 0.96)).toFile(join(here, "../assets/brand/logo.png"));
 
 // Play Store: a 512 x 512 icon (Play rounds it itself) and a 1024 x 500 feature graphic
-await (await square(clearLogo, 512, 0.72, white)).toFile(join(here, "play-icon-512.png"));
+await (await square(clearLogo, 512, ICON_SHARE, white)).toFile(join(here, "play-icon-512.png"));
 const art = await sharp(clearLogo.data, clearLogo).resize({ height: 300 }).png().toBuffer();
 const artWidth = (await sharp(art).metadata()).width;
 await sharp({ create: { width: 1024, height: 500, channels: 4, background: white } })
