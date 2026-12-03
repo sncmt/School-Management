@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronDown, Globe, Headset, Languages, type LucideIcon } from "lucide-react";
+import { ArrowRight, ChevronDown, Gift, Globe, School, type LucideIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import type { CSSProperties } from "react";
@@ -12,16 +12,15 @@ const FOCUS = "focus-visible:ring-2 focus-visible:ring-hp-brand focus-visible:ri
 // the entrance order: each step rises a little after the one before (globals.css, .hp-rise)
 const step = (d: number) => ({ "--d": d }) as CSSProperties;
 
-// the three facts, each with its own mark
-const FACTS: [("fact1" | "fact2" | "fact3"), LucideIcon][] = [
+// the two facts, each with its own mark
+const FACTS: [("fact1" | "fact2"), LucideIcon][] = [
   ["fact1", Globe],
-  ["fact2", Languages],
-  ["fact3", Headset],
+  ["fact2", Gift],
 ];
 
 /*
- * The top of the homepage, on a pale teal wash under a faint grid: who it is for, the promise in
- * two lines, what is inside, the two ways on and three plain facts, beside a slider of SNCMT at work
+ * The top of the homepage, on solid Mist: who it is for, the promise in
+ * two lines, what is inside, the two ways on and two plain facts, beside a slider of SNCMT at work
  * (HeroSlider: the dashboard, teachers, guardians, results, the website). From 1024px it fills the
  * window under the header (68px and its 1px line) and never runs below it: the headline is sized by
  * its column's width and the window's height (two lines, each sized to fit its column), and the
@@ -40,9 +39,15 @@ export async function Hero() {
       >
         {/* the words: a size container, so the headline is sized by this column */}
         <div className="@container">
-          <p style={step(0)} className="hp-rise inline-flex max-w-full items-center gap-2 rounded-full border border-hp-hair bg-white py-1.5 pr-3 pl-1.5 text-base font-medium text-hp-quiet">
-            <span className="shrink-0 rounded-full bg-hp-brand px-2.5 py-[3px] text-[13px] font-bold text-white">{t("new")}</span>
-            <span className="min-w-0">{t("for")}</span>
+          {/* who it is for: a white card with a teal school mark, so it reads before the headline */}
+          <p
+            style={step(0)}
+            className="hp-rise inline-flex max-w-full items-center gap-3 rounded-[14px] border border-hp-foam bg-white py-2 pr-4 pl-2 shadow-[0_12px_28px_-20px_rgb(11_53_50/0.55)]"
+          >
+            <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-[#0f766e] text-white">
+              <School className="size-5" strokeWidth={2} />
+            </span>
+            <span className="min-w-0 text-[15px] leading-[1.5] font-semibold whitespace-pre-line text-hp-deep sm:text-[16px]">{t("for")}</span>
           </p>
 
           <h1

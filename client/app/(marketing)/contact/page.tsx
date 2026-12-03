@@ -18,7 +18,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /*
- * The contact page (sncmt.com/contact), on the homepage's pale teal wash: the heading, then
+ * The contact page (sncmt.com/contact), on the homepage's Mist: a label, the heading and its line in
+ * the middle, then
  * WhatsApp first (the quickest way to reach us), what happens next and our other contacts on the
  * left, and the form on a white card on the right (under them on a narrow screen). A package card's
  * button links here with its package already chosen (?package=STANDARD&billing=YEARLY).
@@ -36,17 +37,25 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
   return (
     <section aria-labelledby="contact-title" className="hp-sans hp-hero relative overflow-hidden">
       <div className={`${HP_PAGE} relative pt-12 pb-16 sm:pt-16 sm:pb-24`}>
-        <RevealOnScroll className="mb-10 max-w-[760px] sm:mb-12">
+        <RevealOnScroll className="mx-auto mb-10 max-w-[820px] text-center sm:mb-12">
+          <p
+            {...headIn(
+              0,
+              "mb-4 inline-flex rounded-full border border-hp-foam bg-white px-4 py-1.5 text-[15px] font-bold text-[#0f766e]",
+            )}
+          >
+            {t("eyebrow")}
+          </p>
           <h1
             id="contact-title"
             {...headIn(
-              0,
+              1,
               "mb-3.5 text-[length:clamp(32px,4.4vw,56px)] leading-[1.08] font-extrabold tracking-[-0.035em] text-balance text-hp-deep [:lang(bn)_&]:leading-[1.25] [:lang(bn)_&]:font-bold [:lang(bn)_&]:tracking-normal",
             )}
           >
             {t("title")}
           </h1>
-          <p {...headIn(1, "text-lg leading-[1.65] text-hp-quiet sm:text-xl")}>{t("subtitle")}</p>
+          <p {...headIn(2, "text-lg leading-[1.65] text-hp-quiet sm:text-xl")}>{t("subtitle")}</p>
         </RevealOnScroll>
 
         <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:gap-14">

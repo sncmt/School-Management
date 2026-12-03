@@ -1,6 +1,5 @@
 /*
- * The FAQ: a centred heading, then a clay card for anything else (WhatsApp, or a message; a reply
- * being typed) beside the questions, each a clay card with its own icon and soft colour (--tint,
+ * The FAQ: a centred heading, then the questions in one centred column, each a clay card with its own icon and soft colour (--tint,
  * --ink). Motion: the questions slide in from the right one after another as they come into view;
  * opening one floods its card with its colour from the icon, lifts it a little, turns the + into a ×
  * and opens the answer smoothly. Less motion: it opens at once and nothing slides.
@@ -9,7 +8,7 @@
 .section {
   overflow-x: clip;
   padding: clamp(64px, 9vw, 112px) 0;
-  background: #fff;
+  background: var(--hp-mist);
   scroll-margin-top: 68px;
 }
 .head {
@@ -37,154 +36,10 @@
   line-height: 1.65;
   color: oklch(0.42 0.03 190);
 }
+/* the questions in one column in the middle */
 .grid {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
-  gap: 36px 72px;
-  align-items: start;
-}
-.side {
-  position: sticky;
-  top: 100px;
-}
-
-/* "didn't find your question?": a clay card with a reply being typed */
-.ask {
-  padding: 20px 22px 22px;
-  border-radius: 26px;
-  background: var(--hp-t50);
-  border: 2px solid #ddf3ee;
-  box-shadow:
-    inset 0 2px 0 #fff,
-    inset 0 -4px 0 oklch(0.6 0.06 185 / 0.07);
-}
-.chat {
-  display: grid;
-  gap: 8px;
-  margin-bottom: 16px;
-}
-.bubble {
-  max-width: 85%;
-  margin: 0;
-  padding: 9px 13px;
-  border-radius: 16px;
-  font-size: 14.5px;
-  line-height: 1.45;
-}
-.me {
-  justify-self: end;
-  background: var(--hp-t700);
-  color: #fff;
-  border-bottom-right-radius: 6px;
-}
-.you {
-  justify-self: start;
-  background: #fff;
-  border: 1.5px solid #ddf3ee;
-  border-bottom-left-radius: 6px;
-}
-.dots {
-  display: inline-flex;
-  gap: 4px;
-  padding: 3px 2px;
-}
-.dots i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--hp-t500);
-  opacity: 0.7;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .dots i {
-    animation: typing 1.2s ease-in-out infinite;
-  }
-  .dots i:nth-child(2) {
-    animation-delay: 0.15s;
-  }
-  .dots i:nth-child(3) {
-    animation-delay: 0.3s;
-  }
-}
-@keyframes typing {
-  0%,
-  60%,
-  100% {
-    translate: 0 0;
-    opacity: 0.45;
-  }
-  30% {
-    translate: 0 -5px;
-    opacity: 1;
-  }
-}
-.askTitle {
-  margin: 0;
-  font-size: 19px;
-  font-weight: 700;
-  color: var(--hp-t900);
-}
-.askBody {
-  margin: 6px 0 16px;
-  font-size: 16px;
-  line-height: 1.6;
-  color: oklch(0.42 0.03 190);
-}
-.acts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 18px;
-}
-.wa {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  height: 48px;
-  padding: 0 18px;
-  border-radius: 16px;
-  background: #fff;
-  border: 2px solid #ddf3ee;
-  font-size: 15.5px;
-  font-weight: 700;
-  color: var(--hp-t900);
-  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.05);
-  transition:
-    border-color 0.25s,
-    scale 0.2s;
-}
-.wa:hover {
-  border-color: #25d366;
-}
-.wa:active {
-  scale: 0.97;
-}
-.wa svg {
-  width: 20px;
-  height: 20px;
-  color: #25d366;
-}
-.toForm {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 15.5px;
-  font-weight: 700;
-  color: var(--hp-t700);
-}
-.toForm svg {
-  width: 17px;
-  height: 17px;
-  transition: translate 0.2s;
-}
-.toForm:hover svg {
-  translate: 3px 0;
-}
-.wa:focus-visible,
-.toForm:focus-visible {
-  outline: 3px solid var(--hp-t500);
-  outline-offset: 3px;
-  border-radius: 12px;
+  max-width: 860px;
+  margin-inline: auto;
 }
 
 /* the questions: clay cards that open one at a time */
@@ -214,7 +69,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(160deg, color-mix(in oklch, var(--tint) 50%, #fff), var(--tint));
+  background: var(--tint);
   clip-path: circle(0% at 44px 38px);
   transition: clip-path 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -377,16 +232,6 @@
   }
 }
 
-@media (max-width: 900px) {
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 24px;
-  }
-  .side {
-    position: static;
-    order: 2;
-  }
-}
 @media (max-width: 640px) {
   .head {
     text-align: left;

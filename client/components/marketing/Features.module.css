@@ -12,7 +12,8 @@
   position: relative;
   overflow: hidden;
   padding: clamp(64px, 9vw, 112px) 0;
-  background: linear-gradient(180deg, #fff 0%, var(--hp-t50) 100%);
+  background: #fff;
+  border-top: 1px solid var(--hp-foam);
   scroll-margin-top: 68px;
 }
 .head {
@@ -76,7 +77,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(160deg, color-mix(in oklch, var(--tint) 55%, #fff), var(--tint));
+  background: var(--tint);
   clip-path: circle(0% at 58px 58px);
   transition: clip-path 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
 }

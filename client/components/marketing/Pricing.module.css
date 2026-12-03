@@ -1,6 +1,6 @@
 /*
  * The packages: clay plan cards like the feature cards, each plan in its own soft colour (--tint,
- * --ink), the most popular one higher in a teal rim, and Custom in amber. A clay monthly / yearly
+ * --ink), the most popular one in a teal rim, and Custom in amber, on the Deep teal band. A clay monthly / yearly
  * switch whose thumb slides to the chosen side; changing it rolls every price in fresh.
  * Motion: the cards pop in one after another as they come into view, then the chips; on hover a card
  * lifts, its colour floods out from the icon, the icon swells and tilts, the corner arrow fills and
@@ -10,8 +10,7 @@
 .section {
   position: relative;
   padding: clamp(64px, 9vw, 112px) 0;
-  background: var(--hp-t50);
-  border-top: 1px solid #ddf3ee;
+  background: var(--hp-t900);
   scroll-margin-top: 68px;
 }
 .head {
@@ -25,7 +24,7 @@
   line-height: 1.1;
   letter-spacing: -0.035em;
   font-weight: 800;
-  color: var(--hp-t900);
+  color: #fff;
   text-wrap: balance;
 }
 :lang(bn) .head h2 {
@@ -37,13 +36,13 @@
   margin: 0 0 26px;
   font-size: clamp(17px, 1.5vw, 19.5px);
   line-height: 1.65;
-  color: oklch(0.42 0.03 190);
+  color: #c9e3de;
 }
 .saving {
   margin: 12px 0 0;
   font-size: 15px;
   font-weight: 700;
-  color: #047857;
+  color: #f2b33d;
 }
 
 /* only Custom (the packages could not be loaded): one card, card-sized, in the middle */
@@ -160,22 +159,17 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(160deg, color-mix(in oklch, var(--tint) 55%, #fff), var(--tint));
+  background: var(--tint);
   clip-path: circle(0% at 56px 68px);
   transition: clip-path 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-/* the most popular plan: a teal rim, a ribbon, a filled button, and (on a wide screen) a step higher */
+/* the most popular plan: a teal rim, a ribbon and a filled button, level with the others */
 .popular .face {
   border-color: var(--hp-t500);
   box-shadow:
     0 30px 50px -26px oklch(0.45 0.09 185 / 0.6),
     inset 0 2px 0 #fff,
     inset 0 -5px 0 oklch(0.6 0.06 185 / 0.07);
-}
-@media (min-width: 68.75rem) {
-  .popular {
-    translate: 0 -14px;
-  }
 }
 .ribbon {
   position: absolute;
@@ -436,7 +430,7 @@
   margin: 0 0 18px;
   font-size: 22px;
   font-weight: 800;
-  color: var(--hp-t900);
+  color: #fff;
 }
 .included {
   display: flex;
@@ -467,7 +461,7 @@
 .note {
   margin: 22px 0 0;
   font-size: 14.5px;
-  color: oklch(0.45 0.03 190);
+  color: #c9e3de;
 }
 
 /* the entrance: hidden until revealed only where scripts run (RevealOnScroll) and motion is welcome */

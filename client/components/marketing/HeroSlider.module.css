@@ -75,19 +75,6 @@
   visibility: visible;
   transition: none;
 }
-/* a soft glow of the slide's colour in the corner */
-.slide::before {
-  content: "";
-  position: absolute;
-  top: -110px;
-  right: -90px;
-  width: 320px;
-  height: 320px;
-  border-radius: 50%;
-  background: var(--ink);
-  opacity: 0.14;
-  filter: blur(60px);
-}
 
 .cap {
   position: absolute;
@@ -347,17 +334,6 @@
   border-radius: 11px;
   background: var(--hp-brand-ink);
   color: #fff;
-}
-.banner::after {
-  content: "";
-  position: absolute;
-  top: -50px;
-  right: -30px;
-  width: 140px;
-  height: 140px;
-  border-radius: 50%;
-  background: oklch(0.8 0.14 82 / 0.3);
-  filter: blur(30px);
 }
 .banner small {
   font-size: 9.5px;
@@ -676,7 +652,7 @@
   margin: 10px;
   padding: 18px;
   border-radius: 11px;
-  background: linear-gradient(120deg, oklch(0.42 0.1 160), oklch(0.55 0.12 175));
+  background: var(--hp-t900);
   color: #fff;
 }
 .siteHero::after {

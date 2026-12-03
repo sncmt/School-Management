@@ -53,7 +53,7 @@ export default async function FeaturesPage() {
         </RevealOnScroll>
       </section>
 
-      <section className="bg-[linear-gradient(180deg,#fff,var(--hp-t50))] py-14 sm:py-20">
+      <section className="bg-hp-mist py-14 sm:py-20">
         <div className={`${HP_PAGE} grid gap-5 md:grid-cols-2`}>
           {FEATURE_AREAS.map((area, i) => (
             <article
