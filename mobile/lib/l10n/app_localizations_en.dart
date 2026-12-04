@@ -154,7 +154,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get absent => 'Absent';
 
   @override
-  String get leave => 'Leave';
+  String get leave => 'On leave';
 
   @override
   String get attendance => 'Attendance';
@@ -193,7 +193,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feesDue => 'Fees due';
 
   @override
-  String get noDues => 'None';
+  String get noDues => 'No fees due';
 
   @override
   String get homeworkDueSoon => 'Homework due soon';
@@ -392,6 +392,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get leavePaymentBody =>
       'If you have already paid, it is still recorded.';
+
+  @override
+  String get leavePage => 'Leave';
 
   @override
   String get stay => 'Stay';
@@ -842,6 +845,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get latestMessages => 'Latest messages';
 
   @override
+  String get noneShort => 'None';
+
+  @override
   String get homeworkDue => 'Homework due';
 
   @override
@@ -1052,4 +1058,76 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get forgotPasswordAskSchool =>
       'Forgot your password? The school office can reset it.';
+
+  @override
+  String get fieldName => 'Name';
+
+  @override
+  String get fieldSection => 'Section';
+
+  @override
+  String get attendanceThisMonth => 'attendance this month';
+
+  @override
+  String get feesDueLower => 'fees due';
+
+  @override
+  String get homeworkToDo => 'homework to do';
+
+  @override
+  String get comingUp => 'Coming up';
+
+  @override
+  String get pay => 'Pay';
+
+  @override
+  String feesDueAmount(String amount) {
+    return 'Fees due $amount';
+  }
+
+  @override
+  String feesCountLine(String count) {
+    return '$count fees';
+  }
+
+  @override
+  String get admitCardIsReady => 'The admit card is ready';
+
+  @override
+  String onNowPeriod(String n) {
+    return 'On now, period $n';
+  }
+
+  @override
+  String nextAt(String time) {
+    return 'Next, at $time';
+  }
+
+  @override
+  String get dayDone => 'No more classes today';
+
+  @override
+  String minutesLeft(String n) {
+    return '$n min left';
+  }
+
+  @override
+  String get yourOwnClass => 'your own class';
+
+  @override
+  String get takeAttendanceButton => 'Take attendance';
+
+  @override
+  String get yourDay => 'Your day';
+
+  @override
+  String get weekLink => 'Week';
+
+  @override
+  String get routineShort => 'Routine';
+
+  @override
+  String forTeacher(String name) {
+    return 'for $name';
+  }
 }

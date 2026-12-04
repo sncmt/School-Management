@@ -3,12 +3,13 @@ import 'package:flutter/material.dart';
 /*
  * The design: "the School Register, in your pocket", the website's look (DESIGN.md) on a phone.
  * White paper on a cool grey desk, cards outlined by a hairline instead of shadows, small
- * corners; the school's own colour for its identity (the header panel, the bottom bar, buttons);
- * Merit Gold only to say "you are here"; serif headings (Tinos, with Noto Serif Bengali for
- * Bangla letters) over Hind Siliguri text.
+ * corners; one colour, Teal, for the app's identity (the header panel, the bottom bar,
+ * buttons) whatever colour a school chose for its website; Merit Gold only to say "you are
+ * here"; serif headings (Tinos, with Noto Serif Bengali for Bangla letters) over Hind Siliguri.
  */
 
-/// One school colour, as the website draws it (client/lib/theme/accents.ts, converted to sRGB).
+/// A colour with its shades, as the website draws its accents (client/lib/theme/accents.ts,
+/// converted to sRGB).
 class Accent {
   const Accent({required this.ink, required this.brand, required this.soft, required this.darkBrand, required this.darkSoft});
 
@@ -27,22 +28,15 @@ class Accent {
   final Color darkSoft;
 }
 
-/// Same keys as ACCENT_COLORS on the website.
-const _accents = <String, Accent>{
-  'BLUE': Accent(ink: Color(0xFF082D60), brand: Color(0xFF285CC2), soft: Color(0xFFE7F0FE), darkBrand: Color(0xFF5889E6), darkSoft: Color(0xFF1D2B44)),
-  'NAVY': Accent(ink: Color(0xFF0A245F), brand: Color(0xFF173A76), soft: Color(0xFFE6EFFC), darkBrand: Color(0xFF80A5E3), darkSoft: Color(0xFF1A2941)),
-  'INDIGO': Accent(ink: Color(0xFF2C2675), brand: Color(0xFF4D45BB), soft: Color(0xFFEBEEFF), darkBrand: Color(0xFF8285EB), darkSoft: Color(0xFF262748)),
-  'VIOLET': Accent(ink: Color(0xFF461F6E), brand: Color(0xFF793FB5), soft: Color(0xFFF3ECFF), darkBrand: Color(0xFFAB7FE4), darkSoft: Color(0xFF342646)),
-  'MAROON': Accent(ink: Color(0xFF5B1622), brand: Color(0xFF852535), soft: Color(0xFFFDEBEC), darkBrand: Color(0xFFD87880), darkSoft: Color(0xFF412023)),
-  'TEAL': Accent(ink: Color(0xFF004848), brand: Color(0xFF007373), soft: Color(0xFFE0F5F5), darkBrand: Color(0xFF49B8B8), darkSoft: Color(0xFF073232)),
-  'DEEP_TEAL': Accent(ink: Color(0xFF094A63), brand: Color(0xFF12607E), soft: Color(0xFFE3F3FB), darkBrand: Color(0xFF65AFD2), darkSoft: Color(0xFF0F2F3D)),
-  'SLATE': Accent(ink: Color(0xFF293442), brand: Color(0xFF3E4E63), soft: Color(0xFFEDF0F6), darkBrand: Color(0xFF98A6B8), darkSoft: Color(0xFF242930)),
-  'GOLDEN': Accent(ink: Color(0xFF6B430D), brand: Color(0xFF9D6800), soft: Color(0xFFFDF1D4), darkBrand: Color(0xFFE1AF4A), darkSoft: Color(0xFF3B2B0D)),
-  'CREAM': Accent(ink: Color(0xFF573C27), brand: Color(0xFF8A5E36), soft: Color(0xFFFBF3E1), darkBrand: Color(0xFFD4B186), darkSoft: Color(0xFF372C1D)),
-};
-
-/// The school's colour; a school that never chose one is Teal, as on its website.
-Accent accentOf(String? key) => _accents[key] ?? _accents['TEAL']!;
+/// The app's one colour: the website's Teal, for every school (the website itself keeps each
+/// school's own accent).
+const appAccent = Accent(
+  ink: Color(0xFF004848),
+  brand: Color(0xFF007373),
+  soft: Color(0xFFE0F5F5),
+  darkBrand: Color(0xFF49B8B8),
+  darkSoft: Color(0xFF073232),
+);
 
 /// Corner radii, so every screen rounds alike (the website: 8 px cards, 4 px controls; a step
 /// rounder for fingers).

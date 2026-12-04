@@ -154,7 +154,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get absent => 'অনুপস্থিত';
 
   @override
-  String get leave => 'ছেড়ে যান';
+  String get leave => 'ছুটিতে';
 
   @override
   String get attendance => 'উপস্থিতি';
@@ -193,7 +193,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get feesDue => 'বকেয়া ফি';
 
   @override
-  String get noDues => 'নেই';
+  String get noDues => 'কোনো বকেয়া নেই';
 
   @override
   String get homeworkDueSoon => 'শীঘ্রই জমা দেওয়ার বাড়ির কাজ';
@@ -391,6 +391,9 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get leavePaymentBody => 'আপনি আগেই পরিশোধ করে থাকলে তা ঠিকই জমা হবে।';
+
+  @override
+  String get leavePage => 'ছেড়ে যান';
 
   @override
   String get stay => 'থাকুন';
@@ -842,6 +845,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get latestMessages => 'সাম্প্রতিক বার্তা';
 
   @override
+  String get noneShort => 'নেই';
+
+  @override
   String get homeworkDue => 'বাকি হোমওয়ার্ক';
 
   @override
@@ -1050,4 +1056,76 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get forgotPasswordAskSchool =>
       'পাসওয়ার্ড ভুলে গেছেন? স্কুল অফিস নতুন করে দিতে পারবে।';
+
+  @override
+  String get fieldName => 'নাম';
+
+  @override
+  String get fieldSection => 'শাখা';
+
+  @override
+  String get attendanceThisMonth => 'এ মাসের হাজিরা';
+
+  @override
+  String get feesDueLower => 'বকেয়া ফি';
+
+  @override
+  String get homeworkToDo => 'বাকি হোমওয়ার্ক';
+
+  @override
+  String get comingUp => 'সামনে যা আছে';
+
+  @override
+  String get pay => 'পরিশোধ';
+
+  @override
+  String feesDueAmount(String amount) {
+    return 'বকেয়া ফি $amount';
+  }
+
+  @override
+  String feesCountLine(String count) {
+    return '$countটি ফি';
+  }
+
+  @override
+  String get admitCardIsReady => 'প্রবেশপত্র প্রস্তুত';
+
+  @override
+  String onNowPeriod(String n) {
+    return 'এখন চলছে, $n নম্বর পিরিয়ড';
+  }
+
+  @override
+  String nextAt(String time) {
+    return 'পরের ক্লাস $time-এ';
+  }
+
+  @override
+  String get dayDone => 'আজ আর ক্লাস নেই';
+
+  @override
+  String minutesLeft(String n) {
+    return 'আর $n মিনিট';
+  }
+
+  @override
+  String get yourOwnClass => 'আপনার নিজের শ্রেণি';
+
+  @override
+  String get takeAttendanceButton => 'হাজিরা নিন';
+
+  @override
+  String get yourDay => 'আপনার দিন';
+
+  @override
+  String get weekLink => 'সপ্তাহ';
+
+  @override
+  String get routineShort => 'রুটিন';
+
+  @override
+  String forTeacher(String name) {
+    return '$name-এর বদলে';
+  }
 }

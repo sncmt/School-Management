@@ -254,7 +254,7 @@ class _PaymentGatewayScreenState extends ConsumerState<PaymentGatewayScreen> {
         content: Text(t.leavePaymentBody),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.stay)),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(t.leave)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(t.leavePage)),
         ],
       ),
     );

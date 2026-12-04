@@ -123,7 +123,7 @@
   "securedBySslcommerz": "SSLCommerz-এর মাধ্যমে নিরাপদ পরিশোধ: বিকাশ, নগদ, কার্ড ও ব্যাংক",
   "leavePayment": "পরিশোধের পাতা ছেড়ে যাবেন?",
   "leavePaymentBody": "আপনি আগেই পরিশোধ করে থাকলে তা ঠিকই জমা হবে।",
-  "leave": "ছেড়ে যান",
+  "leavePage": "ছেড়ে যান",
   "stay": "থাকুন",
   "checkingPayment": "আপনার পরিশোধ যাচাই হচ্ছে…",
   "paymentSuccess": "পরিশোধ সফল হয়েছে",
@@ -263,7 +263,7 @@
   "noRollCallSections": "হাজিরা নেওয়ার মতো কোনো সেকশন নেই",
 
   "latestMessages": "সাম্প্রতিক বার্তা",
-  "noDues": "নেই",
+  "noneShort": "নেই",
   "homeworkDue": "বাকি হোমওয়ার্ক",
   "classNow": "এখন",
   "classNext": "পরের ক্লাস",
@@ -329,5 +329,26 @@
   "appName": "SNCMT অ্যাপ",
   "passwordLogsOutOthers": "পাসওয়ার্ড বদলালে অন্য ফোন ও কম্পিউটার থেকে লগআউট হয়ে যাবে।",
 
-  "forgotPasswordAskSchool": "পাসওয়ার্ড ভুলে গেছেন? স্কুল অফিস নতুন করে দিতে পারবে।"
+  "forgotPasswordAskSchool": "পাসওয়ার্ড ভুলে গেছেন? স্কুল অফিস নতুন করে দিতে পারবে।",
+
+  "fieldName": "নাম",
+  "fieldSection": "শাখা",
+  "attendanceThisMonth": "এ মাসের হাজিরা",
+  "feesDueLower": "বকেয়া ফি",
+  "homeworkToDo": "বাকি হোমওয়ার্ক",
+  "comingUp": "সামনে যা আছে",
+  "pay": "পরিশোধ",
+  "feesDueAmount": "বকেয়া ফি {amount}",
+  "feesCountLine": "{count}টি ফি",
+  "admitCardIsReady": "প্রবেশপত্র প্রস্তুত",
+  "onNowPeriod": "এখন চলছে, {n} নম্বর পিরিয়ড",
+  "nextAt": "পরের ক্লাস {time}-এ",
+  "dayDone": "আজ আর ক্লাস নেই",
+  "minutesLeft": "আর {n} মিনিট",
+  "yourOwnClass": "আপনার নিজের শ্রেণি",
+  "takeAttendanceButton": "হাজিরা নিন",
+  "yourDay": "আপনার দিন",
+  "weekLink": "সপ্তাহ",
+  "routineShort": "রুটিন",
+  "forTeacher": "{name}-এর বদলে"
 }

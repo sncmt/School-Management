@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/app_update.dart';
 import '../../core/config.dart';
@@ -14,9 +15,9 @@ import '../school/school.dart';
 import 'guardian_home.dart';
 import 'teacher_home.dart';
 
-/// The guardian or teacher home, by the active role, under a panel in the school's colour: the
-/// school, a greeting, and for someone with both roles the switch between them. Messages,
-/// notices and the profile are on the bottom bar (AppShell).
+/// The guardian or teacher home, by the active role (Home v2): on the desk, the school and a
+/// profile button, the greeting, and for someone with both roles the switch between them.
+/// Messages, notices and the profile are on the bookmark bar (AppShell).
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -28,9 +29,9 @@ class HomeScreen extends ConsumerWidget {
     final role = auth!.activeRole;
     final school = ref.watch(schoolProvider);
 
-    // white status-bar icons over the panel
+    // dark status-bar icons on the light desk
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: SystemUiOverlayStyle.dark,
       child: Scaffold(
         body: Column(
           children: [
@@ -55,8 +56,8 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-/// The school's panel: its logo and whole name, the gold mark, "Good morning" and the user's
-/// name; the role switch at its foot.
+/// The school's crest and name, a round profile button, then "Good morning" over the user's
+/// name in the school register's serif.
 class _Header extends StatelessWidget {
   const _Header({required this.me, required this.role, required this.logo, required this.onRole});
 
@@ -69,53 +70,70 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final top = MediaQuery.paddingOf(context).top;
+    final ink = context.school.ink;
+    final muted = context.palette.muted;
+    final initial = me.fullname.trim().isEmpty ? '?' : me.fullname.trim().characters.first;
 
-    return Container(
-      width: double.infinity,
-      color: context.school.ink,
-      padding: EdgeInsets.fromLTRB(20, top + 14, 20, 18),
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, top + 12, 16, 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Container(
-                width: 44,
-                height: 44,
-                padding: const EdgeInsets.all(5),
+                width: 40,
+                height: 40,
+                padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.18), width: 3, strokeAlign: BorderSide.strokeAlignOutside),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: context.palette.hairline),
                 ),
-                child: ClipOval(child: SchoolLogo(url: logo, size: 34)),
+                child: ClipRRect(borderRadius: BorderRadius.circular(8), child: SchoolLogo(url: logo, size: 32)),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 10),
               // the whole name: it wraps, never "…"
               Expanded(
                 child: Text(
                   me.schoolName(Localizations.localeOf(context)),
-                  style: serif.copyWith(color: Colors.white, fontSize: 17, height: 1.25),
+                  style: TextStyle(color: muted, fontSize: 13, fontWeight: FontWeight.w600, height: 1.25),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Tooltip(
+                message: t.navProfile,
+                child: Material(
+                  color: ink,
+                  shape: const CircleBorder(),
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: () => context.go('/settings'),
+                    child: SizedBox.square(
+                      dimension: 44,
+                      child: Center(child: Text(initial, style: serif.copyWith(color: Colors.white, fontSize: 17))),
+                    ),
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 16),
-          const GoldMark(),
-          const SizedBox(height: 8),
-          Text(greeting(t), style: TextStyle(color: Colors.white.withValues(alpha: 0.78), fontSize: 14)),
+          Text(greeting(t), style: TextStyle(color: muted, fontSize: 15)),
           Text(
             me.fullname,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: serif.copyWith(color: Colors.white, fontSize: 26, height: 1.2, letterSpacing: -0.2),
+            style: serif.copyWith(color: ink, fontSize: 30, height: 1.1, letterSpacing: -0.2),
           ),
           if (me.appRoles.length > 1) ...[
-            const SizedBox(height: 14),
-            _RoleSwitch(
-              selected: role,
-              options: [(Roles.guardian, t.guardian), (Roles.teacher, t.teacher)],
-              onChanged: onRole,
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final (value, label) in [(Roles.guardian, t.guardian), (Roles.teacher, t.teacher)])
+                  ChoicePill(label: label, selected: value == role, onTap: () => onRole(value)),
+              ],
             ),
           ],
         ],
@@ -124,51 +142,60 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// Guardian | Teacher, on the school's colour: the chosen one white.
-class _RoleSwitch extends StatelessWidget {
-  const _RoleSwitch({required this.selected, required this.options, required this.onChanged});
+/// A rounded choice on the desk: white with a hairline, or filled teal when chosen. Children and
+/// roles are picked with these.
+class ChoicePill extends StatelessWidget {
+  const ChoicePill({super.key, required this.label, required this.selected, required this.onTap, this.leading});
 
-  final String? selected;
-  final List<(String, String)> options;
-  final ValueChanged<String> onChanged;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  /// A small round initial in front of the label (a child).
+  final String? leading;
 
   @override
   Widget build(BuildContext context) {
     final ink = context.school.ink;
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(Radii.control)),
-      child: Row(
-        children: [
-          for (final (value, label) in options)
-            Expanded(
-              child: Semantics(
-                selected: value == selected,
-                button: true,
-                child: Material(
-                  color: value == selected ? Colors.white : Colors.transparent,
-                  borderRadius: BorderRadius.circular(Radii.control - 2),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(Radii.control - 2),
-                    onTap: value == selected ? null : () => onChanged(value),
-                    child: SizedBox(
-                      height: 40,
-                      child: Center(
-                        child: Text(
-                          label,
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 14.5,
-                            color: value == selected ? ink : Colors.white.withValues(alpha: 0.85),
-                          ),
-                        ),
-                      ),
+    final lead = leading;
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: Material(
+        color: selected ? ink : Theme.of(context).colorScheme.surface,
+        shape: StadiumBorder(side: BorderSide(color: selected ? ink : context.palette.hairline)),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: selected ? null : onTap,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(lead == null ? 16 : 5, 5, 16, 5),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (lead != null) ...[
+                  Container(
+                    width: 30,
+                    height: 30,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: selected ? const Color(0xFF34CCB5) : context.school.wash),
+                    child: Text(lead, style: serif.copyWith(fontSize: 12, color: ink)),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 30),
+                  child: Center(
+                    widthFactor: 1,
+                    child: Text(
+                      label,
+                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: selected ? Colors.white : null),
                     ),
                   ),
                 ),
-              ),
+              ],
             ),
-        ],
+          ),
+        ),
       ),
     );
   }

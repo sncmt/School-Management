@@ -365,7 +365,7 @@ abstract class AppLocalizations {
   /// No description provided for @leave.
   ///
   /// In en, this message translates to:
-  /// **'Leave'**
+  /// **'On leave'**
   String get leave;
 
   /// No description provided for @attendance.
@@ -431,7 +431,7 @@ abstract class AppLocalizations {
   /// No description provided for @noDues.
   ///
   /// In en, this message translates to:
-  /// **'None'**
+  /// **'No fees due'**
   String get noDues;
 
   /// No description provided for @homeworkDueSoon.
@@ -781,6 +781,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'If you have already paid, it is still recorded.'**
   String get leavePaymentBody;
+
+  /// No description provided for @leavePage.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get leavePage;
 
   /// No description provided for @stay.
   ///
@@ -1562,6 +1568,12 @@ abstract class AppLocalizations {
   /// **'Latest messages'**
   String get latestMessages;
 
+  /// No description provided for @noneShort.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get noneShort;
+
   /// No description provided for @homeworkDue.
   ///
   /// In en, this message translates to:
@@ -1921,6 +1933,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Forgot your password? The school office can reset it.'**
   String get forgotPasswordAskSchool;
+
+  /// No description provided for @fieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get fieldName;
+
+  /// No description provided for @fieldSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Section'**
+  String get fieldSection;
+
+  /// No description provided for @attendanceThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'attendance this month'**
+  String get attendanceThisMonth;
+
+  /// No description provided for @feesDueLower.
+  ///
+  /// In en, this message translates to:
+  /// **'fees due'**
+  String get feesDueLower;
+
+  /// No description provided for @homeworkToDo.
+  ///
+  /// In en, this message translates to:
+  /// **'homework to do'**
+  String get homeworkToDo;
+
+  /// No description provided for @comingUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming up'**
+  String get comingUp;
+
+  /// No description provided for @pay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay'**
+  String get pay;
+
+  /// No description provided for @feesDueAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Fees due {amount}'**
+  String feesDueAmount(String amount);
+
+  /// No description provided for @feesCountLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} fees'**
+  String feesCountLine(String count);
+
+  /// No description provided for @admitCardIsReady.
+  ///
+  /// In en, this message translates to:
+  /// **'The admit card is ready'**
+  String get admitCardIsReady;
+
+  /// No description provided for @onNowPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'On now, period {n}'**
+  String onNowPeriod(String n);
+
+  /// No description provided for @nextAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Next, at {time}'**
+  String nextAt(String time);
+
+  /// No description provided for @dayDone.
+  ///
+  /// In en, this message translates to:
+  /// **'No more classes today'**
+  String get dayDone;
+
+  /// No description provided for @minutesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min left'**
+  String minutesLeft(String n);
+
+  /// No description provided for @yourOwnClass.
+  ///
+  /// In en, this message translates to:
+  /// **'your own class'**
+  String get yourOwnClass;
+
+  /// No description provided for @takeAttendanceButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Take attendance'**
+  String get takeAttendanceButton;
+
+  /// No description provided for @yourDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Your day'**
+  String get yourDay;
+
+  /// No description provided for @weekLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get weekLink;
+
+  /// No description provided for @routineShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine'**
+  String get routineShort;
+
+  /// No description provided for @forTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'for {name}'**
+  String forTeacher(String name);
 }
 
 class _AppLocalizationsDelegate

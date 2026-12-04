@@ -3,26 +3,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sncmt/core/theme.dart';
 
 void main() {
-  test('a school without a colour is Teal, as on its website', () {
-    expect(accentOf(null).ink, accentOf('TEAL').ink);
-    // a colour this build doesn't know yet looks like the default, not like nothing
-    expect(accentOf('SOME_NEW_COLOUR').ink, accentOf('TEAL').ink);
+  test('the app is Teal, the website\'s Teal', () {
+    // client/lib/theme/accents.ts TEAL, light: brand oklch(0.5 0.09 195), ink oklch(0.36 0.07 195)
+    expect(appAccent.brand, const Color(0xFF007373));
+    expect(appAccent.ink, const Color(0xFF004848));
   });
 
-  test('every website colour has its own shades, Deep teal included', () {
-    for (final key in ['NAVY', 'BLUE', 'INDIGO', 'VIOLET', 'MAROON', 'TEAL', 'DEEP_TEAL', 'SLATE', 'GOLDEN', 'CREAM']) {
-      final accent = accentOf(key);
-      expect(key == 'TEAL' || accent.ink != accentOf('TEAL').ink, isTrue, reason: key);
-    }
-    expect(accentOf('DEEP_TEAL').ink, const Color(0xFF094A63));
-  });
-
-  test('the theme carries the school colours for the panel and the bottom bar', () {
-    final theme = buildTheme(accentOf('MAROON'), Brightness.light);
-    final school = theme.extension<SchoolColors>()!;
-    expect(school.ink, accentOf('MAROON').ink);
+  test('the theme carries the colours for the panel and the bottom bar', () {
+    final theme = buildTheme(appAccent, Brightness.light);
+    final colors = theme.extension<SchoolColors>()!;
+    expect(colors.ink, appAccent.ink);
     // buttons in the deep shade, white on it
-    expect(theme.colorScheme.primary, accentOf('MAROON').ink);
+    expect(theme.colorScheme.primary, appAccent.ink);
     expect(theme.colorScheme.onPrimary, Colors.white);
+    // the panel and bar stay deep in dark mode too
+    expect(buildTheme(appAccent, Brightness.dark).extension<SchoolColors>()!.ink, appAccent.ink);
   });
 }

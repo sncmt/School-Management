@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/push.dart';
 import 'core/theme.dart';
 import 'features/language/locale_controller.dart';
-import 'features/school/school.dart';
 import 'l10n/app_localizations.dart';
 import 'router.dart';
 
@@ -14,8 +13,8 @@ class SncmtApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // the school's own colour once one is chosen (refreshed on each launch: school.dart)
-    final accent = accentOf(ref.watch(schoolProvider.select((s) => s?.accentColor)));
+    // one colour for the whole app, whatever colour a school chose for its website
+    const accent = appAccent;
     // push notifications live as long as the app
     ref.watch(pushProvider);
 
