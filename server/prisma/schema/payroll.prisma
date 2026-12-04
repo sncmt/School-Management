@@ -1,0 +1,233 @@
+// ================================================================= payroll
+//
+// Who is paid (Employee: teachers and staff with a login, and people without one), their
+// standing monthly salary (basic + the school's own allowance and deduction heads), and the
+// salary or bonus runs: each run copies every employee's pay into a Payslip, which is edited
+// while the run is a draft, then finalized and paid (in parts if need be). Every payment is an
+// EXPENSE row of the fund ledger (source SALARY), so fund balances and reports include it.
+
+enum SalaryHeadKind {
+  ALLOWANCE // added to pay (house rent, medical, transport)
+  DEDUCTION // taken off pay (tax, an absence cut)
+}
+
+enum EmployeeStatus {
+  ACTIVE
+  INACTIVE // left the school; kept with its payslips and payments
+}
+
+enum SalaryPaymentMethod {
+  CASH
+  BANK
+  MOBILE // bKash, Nagad...
+}
+
+enum PayrollRunKind {
+  SALARY // one month's salary (one run per month)
+  BONUS // a festival bonus (Eid, Puja), any number
+}
+
+enum PayrollRunStatus {
+  DRAFT // payslips can be edited, nothing can be paid
+  FINAL // amounts locked, payments allowed
+}
+
+/**
+ * A pay head of the school's own: an allowance or a deduction.
+ */
+model SalaryHead {
+  id String @id @default(cuid())
+
+  schoolId String
+  school   School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  // the name in the school's language is required; the other is optional
+  nameEn    String?
+  nameBn    String?
+  kind      SalaryHeadKind
+  sortOrder Int            @default(0)
+  // a head no longer used: kept for the payslips that have it
+  isActive  Boolean        @default(true)
+
+  items EmployeeSalaryItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([schoolId])
+}
+
+/**
+ * A person the school pays. Linked to the school membership when they have a login (a teacher,
+ * an accountant); guards, cleaners and drivers have none. The salary here is the standing one:
+ * a run copies it, so changing it never alters a payslip already made.
+ */
+model Employee {
+  id String @id @default(cuid())
+
+  schoolId String
+  school   School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  // the school's own number, e.g. E0012
+  employeeNo String
+
+  // the login of a teacher or staff member, when they have one
+  membershipId String?           @unique
+  membership   SchoolMembership? @relation(fields: [membershipId], references: [id], onDelete: SetNull)
+
+  nameEn      String?
+  nameBn      String?
+  designation String?
+  phone       String?
+
+  joiningDate DateTime       @db.Date
+  leftAt      DateTime?      @db.Date
+  status      EmployeeStatus @default(ACTIVE)
+
+  // how they are usually paid, and where
+  paymentMethod SalaryPaymentMethod @default(CASH)
+  bankName      String?
+  accountNo     String?
+
+  basicSalary Decimal              @default(0) @db.Decimal(12, 2)
+  items       EmployeeSalaryItem[]
+  payslips    Payslip[]
+
+  note String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([schoolId, employeeNo])
+  @@index([schoolId, status])
+}
+
+/**
+ * One allowance or deduction of an employee's standing monthly salary.
+ */
+model EmployeeSalaryItem {
+  id String @id @default(cuid())
+
+  employeeId String
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  // Restrict: a head in use is deactivated, not deleted
+  headId String
+  head   SalaryHead @relation(fields: [headId], references: [id], onDelete: Restrict)
+
+  amount Decimal @db.Decimal(12, 2)
+
+  @@unique([employeeId, headId])
+  @@index([headId])
+}
+
+/**
+ * One month's salary, or one festival bonus.
+ */
+model PayrollRun {
+  id String @id @default(cuid())
+
+  schoolId String
+  school   School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  kind  PayrollRunKind
+  // "YYYY-MM": the salary's month, or the month a bonus belongs to
+  month String
+
+  // a bonus's name ("Eid-ul-Fitr bonus"); a salary run has none
+  titleEn String?
+  titleBn String?
+
+  status      PayrollRunStatus @default(DRAFT)
+  finalizedAt DateTime?
+  finalizedBy String?
+
+  note String?
+
+  payslips Payslip[]
+
+  createdBy String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([schoolId, kind, month])
+}
+
+/**
+ * One employee's pay in a run, copied when the run is prepared and edited while it is a draft.
+ * lines: [{ headId?, nameEn, nameBn, kind: "ALLOWANCE" | "DEDUCTION", amount: "1500.00", note? }]
+ * (the heads, then any one-off addition or cut). net = basic + allowances - deductions;
+ * paid is the running total of its payments that stand.
+ */
+model Payslip {
+  id String @id @default(cuid())
+
+  runId String
+  run   PayrollRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  // Restrict: an employee with payslips is never deleted
+  employeeId String
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+
+  // the employee as they were
+  nameEn      String?
+  nameBn      String?
+  designation String?
+
+  basic      Decimal @db.Decimal(12, 2)
+  lines      Json
+  gross      Decimal @db.Decimal(12, 2)
+  deductions Decimal @db.Decimal(12, 2)
+  net        Decimal @db.Decimal(12, 2)
+  paid       Decimal @default(0) @db.Decimal(12, 2)
+
+  // for the record only: absent days in the month (teachers with attendance)
+  absentDays Int?
+
+  payments SalaryPayment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([runId, employeeId])
+  @@index([employeeId])
+}
+
+/**
+ * Money paid against a payslip; its ledger row takes it out of the fund.
+ */
+model SalaryPayment {
+  id String @id @default(cuid())
+
+  schoolId String
+  school   School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  // Restrict: a payslip with payments stays
+  payslipId String
+  payslip   Payslip @relation(fields: [payslipId], references: [id], onDelete: Restrict)
+
+  // e.g. "2026-000041"
+  voucherNo String
+  amount    Decimal             @db.Decimal(12, 2)
+  paidOn    DateTime            @db.Date
+  method    SalaryPaymentMethod
+  // a cheque, bank or mobile transaction number
+  reference String?
+
+  fundId        String
+  // the EXPENSE row of the ledger
+  ledgerEntryId String @unique
+
+  createdBy String?
+
+  // cancelled: an opposite ledger row was written and the payslip no longer counts it
+  cancelledAt  DateTime?
+  cancelledBy  String?
+  cancelReason String?
+
+  createdAt DateTime @default(now())
+
+  @@unique([schoolId, voucherNo])
+  @@index([payslipId])
+  @@index([schoolId, paidOn])
+}

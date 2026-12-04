@@ -207,7 +207,7 @@ function FeeTypeForm({ feeType, onDone }: { feeType: FeeType | null; onDone: () 
         if (result.unpaidFeesMoved > 0) toast.info(t("feesMoved", { count: result.unpaidFeesMoved }));
         // who pays changed: the class fees were applied again
         if (result.sync.removed > 0) toast.info(t("appliesToRemoved", { count: result.sync.removed }));
-        if (result.sync.blocked > 0) toast.warning(t("appliesToBlocked", { count: result.sync.blocked }), { duration: 10_000 });
+        if (result.sync.blocked > 0) toast.warning(t("appliesToBlocked", { count: result.sync.blocked }), { duration: 10_000, className: "[--toast-time:10s]" });
       } else {
         await create.mutateAsync({ ...body, frequency: values.frequency });
         toast.success(t("created", { name: name(values) }));

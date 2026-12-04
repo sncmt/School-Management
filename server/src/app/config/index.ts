@@ -19,6 +19,11 @@ export default {
     accessKeyId: process.env.R2_ACCESS_KEY_ID,
     secretAccessKey: process.env.R2_SECRET_ACCESS_KEY,
     bucket: process.env.R2_BUCKET,
+    // optional: a second, public bucket behind a custom domain (cdn.sncmt.com) for what the
+    // school website shows anyway (logo, homepage photos); without it everything stays private
+    publicBucket: process.env.R2_PUBLIC_BUCKET,
+    // without a trailing slash: "https://cdn.sncmt.com"
+    publicUrl: process.env.R2_PUBLIC_URL?.replace(/\/+$/, ""),
   },
   jwt: {
     access_secret: process.env.JWT_ACCESS_SECRET,

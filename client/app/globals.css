@@ -198,7 +198,7 @@
   --hp-quiet: oklch(0.5 0.02 200);
   --hp-hair: oklch(0.92 0.008 200);
   --hp-canvas: oklch(0.975 0.006 200);
-  /* the homepage's solid bands: Mist grounds (hero, FAQ), Foam lines, Night teal under the footer */
+  /* the homepage's solid bands: Mist under the packages, Foam lines, Night teal under the footer */
   --hp-mist: #eef7f5;
   --hp-foam: #d6eee9;
   --hp-night: #0b3532;
@@ -316,14 +316,18 @@
   z-index: -1;
   width: var(--tab-out);
   pointer-events: none;
-  border-left: 1px solid var(--sidebar-border);
-  /* the top bar is its white at 90% over the canvas: the same here, so the strip has no seam */
-  background: linear-gradient(
-    to bottom,
-    color-mix(in oklab, var(--background) 90%, var(--canvas)) 71px,
-    var(--border) 71px 72px,
-    var(--canvas) 72px
-  );
+  /* the menu's edge: a soft shadow its paper casts onto the strip (no line), the same as the top
+     bar's along its foot. The strip is the page's canvas all the way up, so it leaves a slight gap
+     between the menu and the top bar */
+  background:
+    linear-gradient(to right, var(--menu-edge-shadow), transparent var(--tab-out)),
+    var(--canvas);
+}
+.school-menu:not([data-mobile]) {
+  --menu-edge-shadow: rgb(20 30 60 / 0.06);
+}
+.dark .school-menu:not([data-mobile]) {
+  --menu-edge-shadow: rgb(0 0 0 / 0.25);
 }
 /*
  * Its rows scroll without a visible scrollbar: one would sit in the strip, across the tab. The
@@ -521,14 +525,14 @@
 
 /*
  * The new homepage (moving over section by section): Inter for English with Anek Bangla for
- * Bangla. Every band is one solid colour, no shading: the hero on Mist, the features on white, the
- * packages on Deep teal, the FAQ on Mist and the footer on Night teal.
+ * Bangla. Every band is one solid colour, no shading: the hero on white, the features on white under a hairline, the
+ * packages on Mist, the FAQ on white and the footer on Night teal.
  */
 .hp-sans {
   font-family: var(--font-inter), var(--font-bangla), system-ui, sans-serif;
 }
 .hp-hero {
-  background: var(--hp-mist);
+  background: #fff;
 }
 
 /*
@@ -718,6 +722,80 @@
 @keyframes mk-grow {
   from {
     transform: scaleY(0);
+  }
+}
+
+/* ---------------------------------------------------------------- toasts */
+
+/*
+ * A toast's colour by its kind (components/ui/sonner.tsx): its stripe, its icon and the tint
+ * behind the icon. News and plain messages take the school's accent. The bar along the foot runs
+ * down the time it stays (--toast-time, 4s unless a toast says otherwise) and waits while the
+ * toasts are pointed at, as Sonner's own timer does.
+ */
+[data-sonner-toast] {
+  --toast-c: var(--navy);
+  --toast-soft: var(--brand-soft);
+}
+[data-sonner-toast][data-type="success"] {
+  --toast-c: #0e8046;
+  --toast-soft: #ecf8f1;
+}
+[data-sonner-toast][data-type="error"] {
+  --toast-c: #c42b2b;
+  --toast-soft: #fdf0f0;
+}
+[data-sonner-toast][data-type="warning"] {
+  --toast-c: #b07000;
+  --toast-soft: #fff6df;
+}
+.dark [data-sonner-toast][data-type="success"] {
+  --toast-c: #4ade80;
+  --toast-soft: rgb(74 222 128 / 0.14);
+}
+.dark [data-sonner-toast][data-type="error"] {
+  --toast-c: #f87171;
+  --toast-soft: rgb(248 113 113 / 0.14);
+}
+.dark [data-sonner-toast][data-type="warning"] {
+  --toast-c: #fbbf24;
+  --toast-soft: rgb(251 191 36 / 0.14);
+}
+/* the stripe down the left edge */
+.toast-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--toast-c);
+}
+/* the time left, along the foot */
+.toast-card::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--toast-c);
+  opacity: 0.35;
+  transform-origin: left center;
+  animation: toast-time var(--toast-time, 4s) linear forwards;
+}
+.toaster:hover .toast-card::after {
+  animation-play-state: paused;
+}
+.toast-card[data-type="loading"]::after {
+  display: none;
+}
+@keyframes toast-time {
+  to {
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast-card::after {
+    display: none;
   }
 }
 

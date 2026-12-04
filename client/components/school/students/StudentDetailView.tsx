@@ -508,7 +508,7 @@ function PlacementForm({
       // new <-> old: the admission and re-admission fees swapped
       if (result.admissionFees) {
         toast.info(t("feesSwapped", { type: tType(`types.${values.admissionType}`) }));
-        if (result.admissionFees.kept > 0) toast.warning(t("feesKept", { count: result.admissionFees.kept }), { duration: 10_000 });
+        if (result.admissionFees.kept > 0) toast.warning(t("feesKept", { count: result.admissionFees.kept }), { duration: 10_000, className: "[--toast-time:10s]" });
       }
       onDone();
     } catch (error) {

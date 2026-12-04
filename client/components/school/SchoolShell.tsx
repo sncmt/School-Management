@@ -6,7 +6,6 @@ import { SidebarShell } from "@/components/layout/SidebarShell";
 import { useSchoolMe } from "@/lib/auth/hooks";
 import { useTranslations } from "next-intl";
 import { useLocalizedName } from "@/lib/i18n/names";
-import { displayPhone, SUPPORT_WHATSAPP } from "@/lib/marketing/company";
 import { AnnouncementsMenu } from "./announcements/AnnouncementsMenu";
 import { MessagesMenu } from "./messages/MessagesMenu";
 import { schoolMenu } from "./navigation";
@@ -44,20 +43,6 @@ export function SchoolShell({ children }: { children: ReactNode }) {
         home: "/dashboard",
       }}
       menu={schoolMenu}
-      // how to reach the platform: a WhatsApp chat
-      footer={
-        <>
-          {tShell("help")}{" "}
-          <a
-            href={`https://wa.me/${SUPPORT_WHATSAPP.replace(/\D/g, "")}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-semibold whitespace-nowrap text-sidebar-foreground hover:underline"
-          >
-            {displayPhone(SUPPORT_WHATSAPP)}
-          </a>
-        </>
-      }
       // the super admin: the platform's announcements (the bell). Families and teachers: their
       // messages (on a phone those are in the bottom bar instead). Other staff get no messages.
       topBarItems={

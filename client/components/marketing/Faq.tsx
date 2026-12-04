@@ -10,7 +10,7 @@ import { RevealOnScroll } from "./RevealOnScroll";
 const QUESTIONS = ["start", "sms", "online", "tracks", "safety", "custom", "app"] as const;
 
 /*
- * Questions people ask before they start, on Mist: a centred heading, then the questions in one
+ * Questions people ask before they start, on white: a centred heading, then the questions in one
  * centred column, which open one at a time (FaqList). Styles: Faq.module.css.
  */
 export async function Faq() {

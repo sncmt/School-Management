@@ -1,10 +1,10 @@
 model Student {
-  id               String    @id @default(cuid())
+  id               String      @id @default(cuid())
   schoolId         String
-  school           School    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  school           School      @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   admissionNo      String
   // the day the student joined the school (may be years before the first enrollment here)
-  admissionDate    DateTime  @db.Date
+  admissionDate    DateTime    @db.Date
   nameEn           String
   nameBn           String
   dob              DateTime?
@@ -50,9 +50,9 @@ model Student {
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
 
-  // duplicates (same names, parents and family login) are checked by the service
-  @@index([schoolId, nameEn])
   @@unique([schoolId, admissionNo])
+  // duplicates (the same names under the same family login number) are checked by the service
+  @@index([schoolId, nameEn])
   @@index([userId])
   @@index([schoolId, status])
   @@index([schoolId, phone])

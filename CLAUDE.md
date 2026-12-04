@@ -83,6 +83,13 @@ Android release: GitHub Actions → "Build Android APK" (manual dispatch). It pu
 - Setting the flag moves it from the class's other exam of that year (`setFinal` in `exam.service.ts`), so there is at most one per class.
 - An exam can have its own name in one class (`ExamClass.nameEn/nameBn`, e.g. "Test exam" in class 10). Wherever one class is shown, take the name from `classExamName` / `classExam` in `modules/exam/examName.ts` (on the client, `classExamName` in `lib/school/exams.ts`). Pages that span several classes (seat plans, invigilator duties) keep the exam's own name.
 
+### Payroll
+
+- An `Employee` is anyone the school pays. It links to a `SchoolMembership` when the person has a login (teacher or staff); guards and cleaners have none. It holds the standing pay: `basicSalary` plus `EmployeeSalaryItem`s under the school's own `SalaryHead`s (ALLOWANCE / DEDUCTION).
+- A `PayrollRun` is one month's SALARY (one per month) or a BONUS. Preparing it copies each working employee's pay into a `Payslip` (`lines` JSON). A payslip is edited only while the run is DRAFT; FINAL locks it and allows payments. Changing an employee's pay never alters a payslip already made.
+- A `SalaryPayment` writes a `FundTransaction` with `type: EXPENSE, source: SALARY` (category "Salary" / "Festival bonus"), after `lockFund` and a balance check. Cancelling one (super admin, `payroll:cancel`) writes the opposite ADJUSTMENT row with `reversesId` and an audit log entry. The finance report counts SALARY rows; the Expenses tab does not.
+- Code: `server/src/app/modules/payroll/`, `client/components/school/payroll/`, `client/lib/school/payroll.ts`. Taka in words: `client/lib/i18n/amountInWords.ts`.
+
 ### Permissions and paid modules
 
 - Permission codes (e.g. `attendance:mark`, `homework:manage`) belong to **modules**, and schools get modules through subscription packages (`prisma/seeds/data/*.data.ts`).

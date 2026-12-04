@@ -53,10 +53,11 @@ const getCollection = async (schoolId: string, query: CollectionReportQuery) => 
         },
       },
     }),
-    // a voided expense never counts
+    // a voided expense or a cancelled salary payment never counts
     prisma.fundTransaction.groupBy({
       by: ["category"],
-      where: { schoolId, type: "EXPENSE", source: "EXPENSE", reversedBy: { is: null }, transactionDate: { gte: from, lte: to } },
+      // expenses and salary payments (payroll) alike
+      where: { schoolId, type: "EXPENSE", source: { in: ["EXPENSE", "SALARY"] }, reversedBy: { is: null }, transactionDate: { gte: from, lte: to } },
       _sum: { amount: true },
       _count: { _all: true },
       orderBy: { _sum: { amount: "desc" } },

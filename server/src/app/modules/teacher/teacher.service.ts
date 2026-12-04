@@ -396,7 +396,8 @@ const getMySchedule = async (auth: Auth, query: ScheduleQuery) => {
 const setPhoto = async (schoolId: string, teacherId: string, upload: Buffer) => {
   const teacher = await findTeacher(schoolId, teacherId);
   const image = await processImage(upload, "photo");
-  const key = fileKey(`schools/${schoolId}/teachers/${teacherId}`, "photo", image.extension);
+  // on the school website's teachers page: the public bucket
+  const key = fileKey(`schools/${schoolId}/teachers/${teacherId}`, "photo", image.extension, { public: true });
 
   await putFile(key, image.body, image.contentType);
   const updated = await prisma.teacherProfile.update({ where: { id: teacherId }, data: { photo: key }, include: teacherInclude });

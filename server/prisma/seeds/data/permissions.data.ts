@@ -122,6 +122,12 @@ export const permissionsData: PermissionSeed[] = [
   { code: 'expense:void', name: 'Void Expense', moduleCode: 'finance' },
   { code: 'finance_report:view', name: 'View Finance Reports', moduleCode: 'finance' },
 
+  // payroll: employees and their pay, salary and bonus runs, payments (cancel: the super admin only)
+  { code: 'payroll:view',   name: 'View Payroll',           moduleCode: 'payroll' },
+  { code: 'payroll:manage', name: 'Manage Payroll',         description: 'Employees, salary heads, preparing and finalizing salary and bonus', moduleCode: 'payroll' },
+  { code: 'payroll:pay',    name: 'Pay Salaries',           moduleCode: 'payroll' },
+  { code: 'payroll:cancel', name: 'Cancel Salary Payment', moduleCode: 'payroll' },
+
   // sms: one per activity (turn that activity's automatic SMS on or off), then the rest
   { code: 'sms:admission',  name: 'Admission SMS',               moduleCode: 'sms' },
   { code: 'sms:payment',    name: 'Payment SMS',                 moduleCode: 'sms' },

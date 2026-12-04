@@ -1,6 +1,6 @@
 /*
  * The packages: clay plan cards like the feature cards, each plan in its own soft colour (--tint,
- * --ink), the most popular one in a teal rim, and Custom in amber, on the Deep teal band. A clay monthly / yearly
+ * --ink), the most popular one in a teal rim, and Custom in amber, on the Mist band. A clay monthly / yearly
  * switch whose thumb slides to the chosen side; changing it rolls every price in fresh.
  * Motion: the cards pop in one after another as they come into view, then the chips; on hover a card
  * lifts, its colour floods out from the icon, the icon swells and tilts, the corner arrow fills and
@@ -10,7 +10,8 @@
 .section {
   position: relative;
   padding: clamp(64px, 9vw, 112px) 0;
-  background: var(--hp-t900);
+  background: var(--hp-mist);
+  border-block: 1px solid var(--hp-foam);
   scroll-margin-top: 68px;
 }
 .head {
@@ -24,7 +25,7 @@
   line-height: 1.1;
   letter-spacing: -0.035em;
   font-weight: 800;
-  color: #fff;
+  color: var(--hp-t900);
   text-wrap: balance;
 }
 :lang(bn) .head h2 {
@@ -36,13 +37,13 @@
   margin: 0 0 26px;
   font-size: clamp(17px, 1.5vw, 19.5px);
   line-height: 1.65;
-  color: #c9e3de;
+  color: oklch(0.42 0.03 190);
 }
 .saving {
   margin: 12px 0 0;
   font-size: 15px;
   font-weight: 700;
-  color: #f2b33d;
+  color: #047857;
 }
 
 /* only Custom (the packages could not be loaded): one card, card-sized, in the middle */
@@ -430,7 +431,7 @@
   margin: 0 0 18px;
   font-size: 22px;
   font-weight: 800;
-  color: #fff;
+  color: var(--hp-t900);
 }
 .included {
   display: flex;
@@ -461,7 +462,7 @@
 .note {
   margin: 22px 0 0;
   font-size: 14.5px;
-  color: #c9e3de;
+  color: oklch(0.45 0.03 190);
 }
 
 /* the entrance: hidden until revealed only where scripts run (RevealOnScroll) and motion is welcome */

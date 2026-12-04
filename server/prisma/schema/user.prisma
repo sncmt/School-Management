@@ -57,6 +57,8 @@ model SchoolMembership {
   roles                   UserRole[]
   classTeacherAssignments SectionYearConfig[]
   teacherProfile          TeacherProfile?
+  // the payroll record of a teacher or staff member, once added to payroll
+  employee                Employee?
   createdAt               DateTime            @default(now())
   updatedAt               DateTime            @updatedAt
 

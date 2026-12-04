@@ -19,7 +19,7 @@ const FACTS: [("fact1" | "fact2"), LucideIcon][] = [
 ];
 
 /*
- * The top of the homepage, on solid Mist: who it is for, the promise in
+ * The top of the homepage, on white: who it is for, the promise in
  * two lines, what is inside, the two ways on and two plain facts, beside a slider of SNCMT at work
  * (HeroSlider: the dashboard, teachers, guardians, results, the website). From 1024px it fills the
  * window under the header (68px and its 1px line) and never runs below it: the headline is sized by

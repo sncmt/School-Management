@@ -111,7 +111,7 @@ router.post(
     if (count >= MAX_SLIDES) throw new AppError(`The slider holds up to ${MAX_SLIDES} pictures; remove one first`, httpStatus.CONFLICT);
 
     const image = await processImage(req.file!.buffer, "slide");
-    const key = fileKey(`schools/${schoolId}/slides`, "slide", image.extension);
+    const key = fileKey(`schools/${schoolId}/slides`, "slide", image.extension, { public: true });
     await putFile(key, image.body, image.contentType);
     await prisma.schoolSlide.create({ data: { schoolId, image: key, caption: text.data, sortOrder: (last?.sortOrder ?? -1) + 1 } });
 
@@ -309,7 +309,7 @@ router.post(
   catchAsync(async (req: Request, res: Response) => {
     const schoolId = req.auth!.schoolId!;
     const image = await processImage(req.file!.buffer, "about");
-    const key = fileKey(`schools/${schoolId}/about`, "about", image.extension);
+    const key = fileKey(`schools/${schoolId}/about`, "about", image.extension, { public: true });
     await putFile(key, image.body, image.contentType);
     const old = await prisma.schoolAbout.findUnique({ where: { schoolId }, select: { image: true } });
     await prisma.schoolAbout.upsert({ where: { schoolId }, create: { schoolId, image: key }, update: { image: key } });
@@ -338,7 +338,7 @@ router.post(
   catchAsync(async (req: Request, res: Response) => {
     const schoolId = req.auth!.schoolId!;
     const image = await processImage(req.file!.buffer, "photo");
-    const key = fileKey(`schools/${schoolId}/about`, "principal", image.extension);
+    const key = fileKey(`schools/${schoolId}/about`, "principal", image.extension, { public: true });
     await putFile(key, image.body, image.contentType);
     const old = await prisma.schoolAbout.findUnique({ where: { schoolId }, select: { principalPhoto: true } });
     await prisma.schoolAbout.upsert({ where: { schoolId }, create: { schoolId, principalPhoto: key }, update: { principalPhoto: key } });
@@ -404,7 +404,7 @@ router.post(
     if (count >= MAX_GALLERY) throw new AppError(`The gallery holds up to ${MAX_GALLERY} pictures; remove one first`, httpStatus.CONFLICT);
 
     const image = await processImage(req.file!.buffer, "gallery");
-    const key = fileKey(`schools/${schoolId}/gallery`, "photo", image.extension);
+    const key = fileKey(`schools/${schoolId}/gallery`, "photo", image.extension, { public: true });
     await putFile(key, image.body, image.contentType);
     await prisma.galleryPhoto.create({ data: { schoolId, image: key, caption: words.data, sortOrder: (last?.sortOrder ?? -1) + 1 } });
 

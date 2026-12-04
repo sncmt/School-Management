@@ -4,7 +4,7 @@ import { prisma } from "../../../../lib/prisma";
 import { AppError } from "../../errorHandler/AppError";
 import { checkPermission } from "../../middlewares/authorize";
 import { GUARDIAN_ROLE } from "../../shared/schoolAccounts";
-import { deleteFile, fileKey, fileUrl, putFile } from "../../shared/storage";
+import { copyToPlace, deleteFile, fileKey, fileUrl, putFile } from "../../shared/storage";
 import { prepareAttachment } from "../../shared/attachmentUpload";
 import type { CreateNoticePayload, NoticeBoardQuery, NoticeListQuery, UpdateNoticePayload } from "./notice.validation";
 import { currentYears } from "../../shared/academicYears";
@@ -240,7 +240,7 @@ const listNotices = async (auth: Auth, query: NoticeListQuery) => {
 const findNotice = async (schoolId: string, noticeId: string) => {
   const notice = await prisma.notice.findFirst({
     where: { id: noticeId, schoolId },
-    select: { id: true, status: true, publishAt: true, expiresAt: true, audience: true, createdBy: true },
+    select: { id: true, status: true, publishAt: true, expiresAt: true, audience: true, isPublic: true, createdBy: true },
   });
   if (!notice) throw new AppError("Notice not found!", httpStatus.NOT_FOUND);
   return notice;
@@ -343,6 +343,26 @@ const assertMayChange = async (auth: Auth, notice: { status: string; createdBy: 
   }
 };
 
+/*
+ * A notice made public (or private again): its files move to the public bucket (or back), so
+ * they are on the CDN only while the notice is on the website. Best effort per file: one that
+ * can't be moved stays where it is and keeps working.
+ */
+const moveAttachments = async (noticeId: string, toPublic: boolean) => {
+  const attachments = await prisma.noticeAttachment.findMany({ where: { noticeId }, select: { id: true, key: true } });
+  for (const a of attachments) {
+    try {
+      const key = await copyToPlace(a.key, toPublic);
+      if (key === a.key) continue;
+      // the record points at the new copy first, then the old one goes
+      await prisma.noticeAttachment.update({ where: { id: a.id }, data: { key } });
+      await deleteFile(a.key);
+    } catch (error) {
+      console.error(`Could not move notice file ${a.key}:`, (error as Error).message);
+    }
+  }
+};
+
 const updateNotice = async (auth: Auth, noticeId: string, payload: UpdateNoticePayload) => {
   const schoolId = auth.schoolId!;
   const now = new Date();
@@ -377,6 +397,7 @@ const updateNotice = async (auth: Auth, noticeId: string, payload: UpdateNoticeP
       },
     });
   });
+  if (fields.isPublic !== undefined && fields.isPublic !== notice.isPublic) await moveAttachments(noticeId, fields.isPublic);
   return getNotice(auth, noticeId);
 };
 
@@ -434,7 +455,8 @@ const addAttachment = async (auth: Auth, noticeId: string, file: Express.Multer.
   const sortOrder = (_max.sortOrder ?? -1) + 1;
 
   const prepared = await prepareAttachment(file.buffer, file.originalname);
-  const key = fileKey(`schools/${schoolId}/notices/${noticeId}`, "file", prepared.extension);
+  // a public notice's files are on the website too: the public bucket (moved when that changes)
+  const key = fileKey(`schools/${schoolId}/notices/${noticeId}`, "file", prepared.extension, { public: notice.isPublic });
   await putFile(key, prepared.body, prepared.contentType);
 
   try {

@@ -568,7 +568,8 @@ const setBrandingImage = async (schoolId: string, kind: BrandingImage, upload: B
   if (!school) throw new AppError("School not found", httpStatus.NOT_FOUND);
 
   const image = await processImage(upload, kind);
-  const key = fileKey(`schools/${schoolId}`, kind, image.extension);
+  // shown on the school website: the public bucket
+  const key = fileKey(`schools/${schoolId}`, kind, image.extension, { public: true });
   await putFile(key, image.body, image.contentType);
 
   const updated = await prisma.school.update({

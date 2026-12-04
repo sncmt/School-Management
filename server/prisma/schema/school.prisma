@@ -86,6 +86,10 @@ model School {
   funds                     Fund[]
   fundTransactions          FundTransaction[]
   sequences                 SchoolSequence[]
+  salaryHeads               SalaryHead[]
+  employees                 Employee[]
+  payrollRuns               PayrollRun[]
+  salaryPayments            SalaryPayment[]
   feeTypes                  FeeType[]
   feeStructures             FeeStructure[]
   studentFees               StudentFee[]
@@ -275,7 +279,7 @@ model Section {
   classId String
   class   SchoolClass @relation(fields: [classId], references: [id], onDelete: Cascade)
 
-  name String // "A", "B"
+  name    String // "A", "B"
   // the name in the other language ("ক" for "A"), for ID cards in that language
   nameAlt String?
 

@@ -83,16 +83,16 @@ function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPr
         "focus-visible:ring-[3px] focus-visible:ring-ring/50",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         // line
-        "group-data-[variant=line]/tabs-list:relative group-data-[variant=line]/tabs-list:h-11 group-data-[variant=line]/tabs-list:px-0.5 group-data-[variant=line]/tabs-list:text-foreground/60",
+        "group-data-[variant=line]/tabs-list:relative group-data-[variant=line]/tabs-list:h-11 group-data-[variant=line]/tabs-list:px-0.5 group-data-[variant=line]/tabs-list:text-foreground/85",
         "group-data-[variant=line]/tabs-list:after:absolute group-data-[variant=line]/tabs-list:after:inset-x-0 group-data-[variant=line]/tabs-list:after:bottom-0 group-data-[variant=line]/tabs-list:after:h-0.5 group-data-[variant=line]/tabs-list:after:rounded-full",
         "group-data-[variant=line]/tabs-list:data-[state=active]:font-semibold group-data-[variant=line]/tabs-list:data-[state=active]:text-foreground group-data-[variant=line]/tabs-list:data-[state=active]:after:bg-brand",
         // strip: the icons quiet until open; the underline sits on the strip's bottom edge
-        "group-data-[variant=strip]/tabs-list:relative group-data-[variant=strip]/tabs-list:h-12 group-data-[variant=strip]/tabs-list:gap-2 group-data-[variant=strip]/tabs-list:px-3 group-data-[variant=strip]/tabs-list:text-[15px] group-data-[variant=strip]/tabs-list:text-foreground/60 group-data-[variant=strip]/tabs-list:focus-visible:ring-inset sm:group-data-[variant=strip]/tabs-list:px-3.5",
-        "group-data-[variant=strip]/tabs-list:[&_svg]:text-muted-foreground group-data-[variant=strip]/tabs-list:data-[state=active]:[&_svg]:text-navy",
+        "group-data-[variant=strip]/tabs-list:relative group-data-[variant=strip]/tabs-list:h-12 group-data-[variant=strip]/tabs-list:gap-2 group-data-[variant=strip]/tabs-list:px-3 group-data-[variant=strip]/tabs-list:text-[15px] group-data-[variant=strip]/tabs-list:text-foreground/85 group-data-[variant=strip]/tabs-list:focus-visible:ring-inset sm:group-data-[variant=strip]/tabs-list:px-3.5",
+        "group-data-[variant=strip]/tabs-list:[&_svg]:text-foreground/70 group-data-[variant=strip]/tabs-list:data-[state=active]:[&_svg]:text-navy",
         "group-data-[variant=strip]/tabs-list:after:absolute group-data-[variant=strip]/tabs-list:after:inset-x-2.5 group-data-[variant=strip]/tabs-list:after:bottom-0 group-data-[variant=strip]/tabs-list:after:h-[3px] group-data-[variant=strip]/tabs-list:after:rounded-t-[3px]",
         "group-data-[variant=strip]/tabs-list:data-[state=active]:font-bold group-data-[variant=strip]/tabs-list:data-[state=active]:text-navy group-data-[variant=strip]/tabs-list:data-[state=active]:after:bg-navy",
         // chip
-        "group-data-[variant=chip]/tabs-list:h-7 group-data-[variant=chip]/tabs-list:rounded-md group-data-[variant=chip]/tabs-list:px-3 group-data-[variant=chip]/tabs-list:text-[15px]",
+        "group-data-[variant=chip]/tabs-list:h-7 group-data-[variant=chip]/tabs-list:text-foreground/80 group-data-[variant=chip]/tabs-list:rounded-md group-data-[variant=chip]/tabs-list:px-3 group-data-[variant=chip]/tabs-list:text-[15px]",
         "group-data-[variant=chip]/tabs-list:data-[state=active]:bg-background group-data-[variant=chip]/tabs-list:data-[state=active]:text-navy group-data-[variant=chip]/tabs-list:data-[state=active]:shadow-sm",
         className
       )}

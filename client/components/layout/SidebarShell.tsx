@@ -221,8 +221,8 @@ export function SidebarShell({
                 <span
                   className={cn(
                     "truncate text-sidebar-foreground/70",
-                    // a note in the margin: italic (Bangla has none, so upright)
-                    tabs ? "text-[14px] italic [&:lang(bn)]:not-italic" : "font-mono text-[13px]",
+                    // the year under the logo, upright
+                    tabs ? "text-[14px]" : "font-mono text-[13px]",
                   )}
                 >
                   {brand.subtitle}
@@ -272,7 +272,9 @@ export function SidebarShell({
       </Sidebar>
 
       <SidebarInset className="canvas-grid min-w-0">
-        <header className="no-print sticky top-0 z-20 flex h-[72px] shrink-0 items-center gap-3 border-b bg-background/90 px-3 backdrop-blur md:px-4 lg:px-5">
+        {/* on a computer a rounded bar floating 8px down, lined up with the page's cards and ending level
+            with the menu's logo block (72px); on a phone the full-width bar. A soft shadow, no line */}
+        <header className="no-print sticky top-0 z-20 flex h-[72px] shrink-0 items-center gap-3 bg-background/90 px-3 shadow-[0_6px_16px_-8px_rgb(20_30_60/0.18)] backdrop-blur md:top-2 md:mt-2 md:mr-3.5 md:ml-1.5 md:h-16 md:rounded-2xl md:px-4 md:shadow-[0_6px_20px_-10px_rgb(20_30_60/0.28)] lg:px-5 dark:shadow-[0_6px_16px_-8px_rgb(0_0_0/0.6)]">
           {/* on a phone the menu is hidden: its button lives here (the bottom bar's Menu opens it too) */}
           <MobileMenuButton />
           {/* the site's full name (the platform's sidebar shows a short one) */}

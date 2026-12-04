@@ -14,3 +14,6 @@ export const FEES_PERMISSIONS = [
 
 // the school's funds, expenses, ledger and the money report
 export const FINANCE_PERMISSIONS = ["fund:view", "fund:ledger", "expense:view", "finance_report:view"];
+
+// payroll: employees, salary and bonus, payments
+export const PAYROLL_PERMISSIONS = ["payroll:view", "payroll:manage", "payroll:pay"];

@@ -69,7 +69,7 @@ export const useSyncToast = () => {
   const t = useTranslations("school.finance.structures");
   return (sync: StructureSync) => {
     if (sync.updated > 0 || sync.removed > 0) toast.info(t("syncDone", { updated: sync.updated, removed: sync.removed }));
-    if (sync.blocked.length > 0) toast.warning(t("syncBlocked", { count: sync.blocked.length }), { duration: 10_000 });
+    if (sync.blocked.length > 0) toast.warning(t("syncBlocked", { count: sync.blocked.length }), { duration: 10_000, className: "[--toast-time:10s]" });
   };
 };
 

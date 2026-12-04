@@ -8,6 +8,7 @@
 export const SUPER_ADMIN_ONLY_PERMISSIONS = [
   "payment:cancel",
   "expense:void",
+  "payroll:cancel",
   "student:delete",
   "class:delete",
   "section:delete",

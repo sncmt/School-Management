@@ -1,6 +1,6 @@
 "use client";
 
-import { Ban, Eye, GraduationCap, MoreHorizontal, Pencil, Plus, Search, UserCheck, UserMinus, Users, X, type LucideIcon } from "lucide-react";
+import { Ban, Eye, GraduationCap, MoreHorizontal, Pencil, Plus, Search, SlidersHorizontal, UserCheck, UserMinus, Users, X, type LucideIcon } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useCan } from "@/lib/auth/hooks";
 import { useLocalizedName } from "@/lib/i18n/names";
@@ -42,7 +43,7 @@ const CLASS_COLUMNS = ["roll", "student", "father", "phone", "status"] as const;
 const ALL_CLASSES_COLUMNS = ["roll", "class", "student", "father", "phone", "status"] as const;
 type Column = (typeof ALL_CLASSES_COLUMNS)[number];
 const GENDERS = ["MALE", "FEMALE", "OTHER"] as const satisfies readonly Gender[];
-// the status cards above the list, most used first
+// the status tabs above the list, most used first
 const STATUS_TABS = ["ACTIVE", "SUSPENDED", "INACTIVE", "GRADUATED"] as const satisfies readonly StudentStatus[];
 // the list's order besides the usual one (roll for a class, else admission no.): by when the student was added
 const SORTS = ["newest", "oldest"] as const;
@@ -172,6 +173,9 @@ type FilterField = {
   quiet?: boolean;
   // its name shows only beside the "all" choice (screen readers always hear it)
   labelOnlyForAll?: boolean;
+  // nothing to choose yet (the section before a class), with what it says instead
+  disabled?: boolean;
+  disabledLabel?: string;
 };
 
 /**
@@ -186,6 +190,7 @@ export function StudentsList() {
   const tType = useTranslations("school.students.admissionType");
   const tGender = useTranslations("genders");
   const tReligion = useTranslations("religions");
+  const tPage = useTranslations("pagination");
   const format = useFormatter();
   const locale = useLocale();
   const describeError = useErrorMessage();
@@ -266,18 +271,17 @@ export function StudentsList() {
       // a picked class names itself ("Class 6"), so "Class" before it would say it twice
       labelOnlyForAll: true,
     },
-    ...(sections.length > 0
-      ? [
-          {
-            key: "sectionId",
-            label: t("section"),
-            allLabel: t("allSections"),
-            options: sections.map((s) => ({ value: s.id, label: s.name })),
-            value: filters.sectionId,
-            onChange: (sectionId: string | undefined) => setFilter({ sectionId }),
-          },
-        ]
-      : []),
+    // always shown: it waits for a class, and says so when the class has no sections
+    {
+      key: "sectionId",
+      label: t("section"),
+      allLabel: t("allSections"),
+      options: sections.map((s) => ({ value: s.id, label: s.name })),
+      value: filters.sectionId,
+      onChange: (sectionId: string | undefined) => setFilter({ sectionId }),
+      disabled: sections.length === 0,
+      disabledLabel: filters.classId ? t("filters.noSections") : t("filters.classFirst"),
+    },
   ];
 
   const otherFields: FilterField[] = [
@@ -355,6 +359,25 @@ export function StudentsList() {
     quiet: true,
   };
 
+  // the filters section, in this order: year, class, section, then the rest
+  const filterFields = [
+    ...otherFields.filter((f) => f.key === "academicYearId"),
+    ...placeFields,
+    ...otherFields.filter((f) => f.key !== "academicYearId"),
+  ];
+  // how many are set (the current year and the default status are not filters)
+  const activeFilters = [filters.academicYearId, filters.classId, filters.sectionId, filters.groupId, filters.admissionType, filters.gender, filters.religion].filter(
+    Boolean,
+  ).length;
+  const limitField: FilterField = {
+    key: "limit",
+    label: tPage("rowsPerPage"),
+    options: PAGE_SIZES.map((n) => ({ value: String(n), label: format.number(n) })),
+    value: String(limit),
+    onChange: (v) => place.setLimit(Number(v)),
+    quiet: true,
+  };
+
   const counts = data?.statusCounts;
   const allCount = counts ? Object.values(counts).reduce((sum, n) => sum + n, 0) : undefined;
   const statusWord = filters.status ? tStatus(filters.status) : "";
@@ -402,77 +425,83 @@ export function StudentsList() {
         }
       />
 
-      {/* the statuses as cards: each picks its students (All clears it), with how many there are
-          and their share of all. A row that scrolls sideways below lg, five across from lg */}
-      <div
-        role="group"
-        aria-label={t("columns.status")}
-        className="-mx-1 flex gap-2 overflow-x-auto px-1 py-0.5 scrollbar-none lg:grid lg:grid-cols-5 lg:overflow-visible"
-      >
-        {([ALL, ...STATUS_TABS] as const).map((s) => {
-          const count = counts ? (s === ALL ? allCount : counts[s]) : undefined;
-          const share = count === undefined || !allCount ? 0 : count / allCount;
-          return (
-            <StatusCard
-              key={s}
-              status={s}
-              label={s === ALL ? t("filters.all") : tStatus(s)}
-              count={count === undefined ? undefined : format.number(count)}
-              share={share}
-              percent={count === undefined || !allCount ? "" : format.number(share, { style: "percent" })}
-              selected={(filters.status ?? ALL) === s}
-              onSelect={() => setFilter({ status: s === ALL ? undefined : s })}
-            />
-          );
-        })}
-      </div>
+      {/* the statuses as tabs, each with how many students it has; All clears it */}
+      <Tabs value={filters.status ?? ALL} onValueChange={(v) => setFilter({ status: v === ALL ? undefined : (v as StudentStatus) })}>
+        <TabsList variant="strip" aria-label={t("columns.status")}>
+          {([ALL, ...STATUS_TABS] as const).map((s) => {
+            const count = counts ? (s === ALL ? allCount : counts[s]) : undefined;
+            const Icon = STATUS_LOOK[s].icon;
+            return (
+              <TabsTrigger key={s} value={s} className={cn(count === 0 && "data-[state=inactive]:text-foreground/50!")}>
+                <Icon />
+                {s === ALL ? t("allStatuses") : tStatus(s)}
+                {count === undefined ? (
+                  <Skeleton className="h-5 w-7 rounded-full" />
+                ) : (
+                  <span className="inline-grid h-5.5 min-w-6 place-items-center rounded-full border bg-muted px-1.5 text-[13px] font-semibold text-muted-foreground tabular-nums in-data-[state=active]:border-navy in-data-[state=active]:bg-navy in-data-[state=active]:text-primary-foreground">
+                    {format.number(count)}
+                  </span>
+                )}
+              </TabsTrigger>
+            );
+          })}
+        </TabsList>
+      </Tabs>
 
       <Card className="flex-1 gap-0 overflow-hidden border-border/60 py-0">
-        {/* the toolbar, two rows: the search, the class and its section, and the order at the end;
-            under them the other filters and "clear" */}
-        <div className="space-y-3 border-b border-border/60 bg-muted/40 px-5 py-3">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-3">
-            <div className="group/search relative w-full min-w-0 sm:w-72">
-              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within/search:text-foreground" />
-              <Input
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                placeholder={t("searchPlaceholder")}
-                aria-label={tCommon("search")}
-                className="h-9 border-border/60 bg-card pr-8 pl-9 shadow-none dark:bg-card"
-              />
-              {searchInput && (
-                <button
-                  type="button"
-                  onClick={() => setSearchInput("")}
-                  aria-label={t("filters.remove", { name: tCommon("search") })}
-                  className="absolute top-1/2 right-2 flex size-5 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
-                >
-                  <X className="size-3.5" />
-                </button>
-              )}
-            </div>
-
-            <Divider />
-            {placeFields.map((field) => (
-              <FilterSelect key={field.key} field={field} />
-            ))}
-
-            <div className="sm:ml-auto">
-              <FilterSelect field={sortField} />
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-3">
-            {otherFields.map((field) => (
-              <FilterSelect key={field.key} field={field} />
-            ))}
-
+        {/* the filters: their own section, on a pale wash of the accent, with how many are set */}
+        <div className="border-b border-border/60 bg-[linear-gradient(170deg,color-mix(in_oklab,var(--brand-soft)_85%,var(--card))_0%,var(--card)_180px)] px-5 pt-3.5 pb-4">
+          <div className="mb-3 flex min-h-8 items-center gap-2">
+            <SlidersHorizontal className="size-4 text-navy" />
+            <span className="text-[15.5px] font-semibold">{t("filters.title")}</span>
+            {activeFilters > 0 && (
+              <span className="inline-grid h-5 min-w-5 place-items-center rounded-full bg-navy px-1.5 text-xs font-bold text-primary-foreground tabular-nums">
+                {format.number(activeFilters)}
+              </span>
+            )}
             {canClear && (
-              <Button variant="ghost" size="sm" onClick={clearFilters} className="h-9 text-muted-foreground hover:text-foreground">
+              <Button variant="ghost" size="sm" onClick={clearFilters} className="ml-auto h-8 font-semibold text-navy">
                 <X /> {t("filters.clear")}
               </Button>
             )}
+          </div>
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 xl:grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] [&_[data-slot=select-field]]:gap-2">
+            {filterFields.map((field) => (
+              <FilterSelect key={field.key} field={field} labelled />
+            ))}
+          </div>
+        </div>
+
+        {/* the list's own toolbar: the search and how many were found, the order and the page size */}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5 border-b border-border/60 px-5 py-3">
+          <div className="group/search relative w-full min-w-0 sm:w-auto sm:max-w-md sm:flex-1">
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within/search:text-foreground" />
+            <Input
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              placeholder={t("searchPlaceholder")}
+              aria-label={tCommon("search")}
+              className="h-10 border-border/70 bg-card pr-8 pl-9 shadow-none dark:bg-card"
+            />
+            {searchInput && (
+              <button
+                type="button"
+                onClick={() => setSearchInput("")}
+                aria-label={t("filters.remove", { name: tCommon("search") })}
+                className="absolute top-1/2 right-2 flex size-5 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+              >
+                <X className="size-3.5" />
+              </button>
+            )}
+          </div>
+          {data && (
+            <span className="text-sm text-muted-foreground">
+              <b className="text-foreground tabular-nums">{format.number(data.meta.total)}</b> {t("found", { count: data.meta.total })}
+            </span>
+          )}
+          <div className="flex w-full gap-2 sm:ml-auto sm:w-auto [&>*]:max-sm:flex-1">
+            <FilterSelect field={sortField} />
+            <FilterSelect field={limitField} />
           </div>
         </div>
 
@@ -556,9 +585,7 @@ export function StudentsList() {
               limit={data.meta.limit}
               total={data.meta.total}
               totalPages={Math.max(1, data.meta.totalPages)}
-              limits={PAGE_SIZES}
               onPageChange={place.setPage}
-              onLimitChange={place.setLimit}
               disabled={isFetching}
             />
           </div>
@@ -574,12 +601,7 @@ const HEAD = "h-11 tracking-normal text-navy normal-case first:pl-5 last:pr-5";
 
 const CELL = "py-3 first:pl-5 last:pr-5";
 
-/* A hairline between the toolbar's groups, from sm (on a phone the controls wrap) */
-function Divider() {
-  return <span aria-hidden className="mx-1 hidden h-6 w-px bg-border sm:block" />;
-}
-
-// each status card's icon and colours, the same as its status pill: icon box, share bar
+// each status tab's icon (and, as its status pill, its colours)
 const STATUS_LOOK: Record<typeof ALL | (typeof STATUS_TABS)[number], { icon: LucideIcon; tint: string; bar: string }> = {
   ALL: { icon: Users, tint: "bg-brand-soft text-brand", bar: "bg-brand" },
   ACTIVE: { icon: UserCheck, tint: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300", bar: "bg-emerald-500" },
@@ -589,78 +611,54 @@ const STATUS_LOOK: Record<typeof ALL | (typeof STATUS_TABS)[number], { icon: Luc
 };
 
 /**
- * A status as a card: its icon and name, the number, and a bar of its share of all the students.
- * The picked one carries the gold "you are here" bar along its top and a darker edge; hover only
- * darkens the edge.
+ * A dropdown of the list's. Compact (the toolbar's order and page size): "Order: Roll", its name
+ * inside the box. Labelled (the filters section): its name above a full-width box, tinted in the
+ * accent while set. Either way its "all" choice (if any) clears it.
  */
-function StatusCard({
-  status,
-  label,
-  count,
-  share,
-  percent,
-  selected,
-  onSelect,
-}: {
-  status: keyof typeof STATUS_LOOK;
-  label: string;
-  // undefined while loading
-  count: string | undefined;
-  // 0 to 1
-  share: number;
-  percent: string;
-  selected: boolean;
-  onSelect: () => void;
-}) {
-  const { icon: Icon, tint, bar } = STATUS_LOOK[status];
-  return (
-    <button
-      type="button"
-      onClick={onSelect}
-      aria-pressed={selected}
-      className={cn(
-        "relative flex min-w-40 shrink-0 flex-col overflow-hidden rounded-lg border bg-card px-4 pt-4 pb-3.5 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 focus-visible:ring-offset-background lg:min-w-0",
-        selected ? "border-foreground/25" : "border-border/70 hover:border-foreground/20",
-      )}
-    >
-      {selected && <span aria-hidden className="absolute inset-x-0 top-0 h-0.75 bg-sidebar-primary" />}
-      <span className="flex items-center justify-between gap-3">
-        <span className={cn("flex min-w-0 items-center gap-2.5 text-[15px] font-medium", selected ? "text-foreground" : "text-muted-foreground")}>
-          <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-md", tint)}>
-            <Icon className="size-4" />
-          </span>
-          <span className="truncate">{label}</span>
-        </span>
-        {count === undefined ? (
-          <Skeleton className="h-6 w-8" />
-        ) : (
-          <span className="shrink-0 text-2xl leading-none font-semibold tracking-tight tabular-nums">{count}</span>
-        )}
-      </span>
-      <span aria-hidden className="mt-3.5 flex items-center gap-2">
-        <span className="h-1 flex-1 overflow-hidden rounded-full bg-muted">
-          <span className={cn("block h-full rounded-full transition-[width] duration-500 ease-out", bar)} style={{ width: `${share * 100}%` }} />
-        </span>
-        <span className="w-9 text-right text-xs text-muted-foreground tabular-nums">{percent}</span>
-      </span>
-    </button>
-  );
-}
-
-/** A compact dropdown in the toolbar, "Class 7": its name inside the box, its "all" choice (if any) clears it, and it is outlined while set. */
-function FilterSelect({ field }: { field: FilterField }) {
-  const { label, value, allLabel, options, groups, onChange, quiet, labelOnlyForAll } = field;
+function FilterSelect({ field, labelled = false }: { field: FilterField; labelled?: boolean }) {
+  const { label, value, allLabel, options, groups, onChange, quiet, labelOnlyForAll, disabled, disabledLabel } = field;
   const active = !quiet && !!allLabel && value !== undefined;
   const item = (option: Option) => (
     <SelectItem key={option.value} value={option.value}>
       {option.label}
     </SelectItem>
   );
+  const content = (
+    <SelectContent>
+      {allLabel && <SelectItem value={ALL}>{allLabel}</SelectItem>}
+      {groups
+        ? groups.map((group, i) => (
+            <Fragment key={group.label}>
+              {(i > 0 || allLabel) && <SelectSeparator />}
+              <SelectGroup>
+                <SelectLabel>{group.label}</SelectLabel>
+                {group.options.map(item)}
+              </SelectGroup>
+            </Fragment>
+          ))
+        : options.map(item)}
+    </SelectContent>
+  );
+  if (labelled)
+    return (
+      <Select value={value ?? (allLabel ? ALL : "")} onValueChange={(v) => onChange(v === ALL ? undefined : v)} disabled={disabled}>
+        <SelectTrigger
+          label={label}
+          className={cn(
+            "w-full border-border/70 bg-card shadow-none data-[size=default]:h-10 dark:bg-card",
+            active && "border-navy/45 bg-brand-soft font-semibold text-navy dark:bg-brand-soft",
+          )}
+        >
+          {disabled ? <span className="truncate text-muted-foreground">{disabledLabel}</span> : <SelectValue placeholder={allLabel} />}
+        </SelectTrigger>
+        {content}
+      </Select>
+    );
   return (
     <Select value={value ?? (allLabel ? ALL : "")} onValueChange={(v) => onChange(v === ALL ? undefined : v)}>
       <SelectTrigger
         className={cn(
-          "h-9 max-w-72 gap-1.5 border-border/60 bg-card pr-2.5 pl-3 shadow-none transition-colors hover:border-foreground/25 dark:bg-card",
+          "max-w-72 gap-1.5 border-border/70 bg-card pr-2.5 pl-3 shadow-none transition-colors hover:border-foreground/25 data-[size=default]:h-10 dark:bg-card",
           active && "border-foreground/35 bg-muted/60 dark:bg-muted/60",
         )}
       >
@@ -669,20 +667,7 @@ function FilterSelect({ field }: { field: FilterField }) {
           <SelectValue placeholder={allLabel} />
         </span>
       </SelectTrigger>
-      <SelectContent>
-        {allLabel && <SelectItem value={ALL}>{allLabel}</SelectItem>}
-        {groups
-          ? groups.map((group, i) => (
-              <Fragment key={group.label}>
-                {(i > 0 || allLabel) && <SelectSeparator />}
-                <SelectGroup>
-                  <SelectLabel>{group.label}</SelectLabel>
-                  {group.options.map(item)}
-                </SelectGroup>
-              </Fragment>
-            ))
-          : options.map(item)}
-      </SelectContent>
+      {content}
     </Select>
   );
 }

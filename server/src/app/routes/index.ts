@@ -29,6 +29,7 @@ import { feeStructureRoutes } from '../modules/feeStructure/feeStructure.route';
 import { studentFeeRoutes } from '../modules/studentFee/studentFee.route';
 import { paymentRoutes } from '../modules/payment/payment.route';
 import { expenseRoutes } from '../modules/expense/expense.route';
+import { payrollRoutes } from '../modules/payroll/payroll.route';
 import { noticeRoutes } from '../modules/notice/notice.route';
 import { familyRoutes } from '../modules/family/family.route';
 import { homeworkRoutes } from '../modules/homework/homework.route';
@@ -201,6 +202,11 @@ const moduleRoutes = [
     {
         path: '/expense',
         route: expenseRoutes
+    },
+    {
+        // employees, salary and festival bonus runs, payslips, salary payments
+        path: '/payroll',
+        route: payrollRoutes
     },
     {
         // what was deleted or reversed (money), by whom and why: the super admin only

@@ -159,6 +159,7 @@ enum FundTransactionSource {
   EXPENSE // money spent from a fund
   TRANSFER // fund to fund transfer (two rows sharing a transferId)
   ADJUSTMENT // manual correction
+  SALARY // a salary or bonus payment (payroll); its cancel is an ADJUSTMENT row
 }
 
 // a student's religion, and the religion a religion subject is for

@@ -1,6 +1,7 @@
 import {
   Settings,
   Banknote,
+  Wallet,
   BookOpen,
   BookOpenCheck,
   CalendarDays,
@@ -15,6 +16,7 @@ import {
   IdCard,
   LayoutDashboard,
   Layers,
+  LifeBuoy,
   ListOrdered,
   Megaphone,
   ReceiptText,
@@ -27,7 +29,7 @@ import {
   Users,
 } from "lucide-react";
 import type { MenuGroup } from "@/components/layout/SidebarShell";
-import { FEES_PERMISSIONS, FINANCE_PERMISSIONS } from "@/lib/school/moneyPermissions";
+import { FEES_PERMISSIONS, FINANCE_PERMISSIONS, PAYROLL_PERMISSIONS } from "@/lib/school/moneyPermissions";
 import { SMS_PERMISSIONS } from "@/lib/school/smsKinds";
 
 // The school's modules, in sidebar order: the most used first (dashboard, students, teachers,
@@ -81,6 +83,7 @@ export const schoolMenu: MenuGroup[] = [
       { href: "/fees", label: "fees", icon: ReceiptText, permission: FEES_PERMISSIONS, anyPermission: true, family: true },
       // the school's funds, expenses and ledger
       { href: "/finance", label: "finance", icon: Banknote, permission: FINANCE_PERMISSIONS, anyPermission: true },
+      { href: "/payroll", label: "payroll", icon: Wallet, permission: PAYROLL_PERMISSIONS, anyPermission: true },
     ],
   },
   {
@@ -107,6 +110,8 @@ export const schoolMenu: MenuGroup[] = [
       { href: "/subscription", label: "subscription", icon: CreditCard, superAdminOnly: true },
       // what was deleted or reversed (money), by whom and why
       { href: "/activity-log", label: "activityLog", icon: History, superAdminOnly: true },
+      // how to reach SNCMT (WhatsApp, a call): the school super admin only
+      { href: "/support", label: "support", icon: LifeBuoy, superAdminOnly: true },
     ],
   },
 ];

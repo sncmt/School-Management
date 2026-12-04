@@ -1,7 +1,7 @@
 // the platform's public domain, as visitors know it (shown in examples, whatever host this runs on)
 export const PUBLIC_DOMAIN = "sncmt.com";
 
-// the platform's WhatsApp for schools and visitors (the homepage's button, the dashboard menu's help line)
+// the platform's WhatsApp for schools and visitors (the homepage's button, the school super admin's Support page)
 export const SUPPORT_WHATSAPP = "+8801626567819";
 
 /** Server only: the platform's own contacts for the marketing site, each shown only when set. */

@@ -43,11 +43,6 @@ export const setUserPasswordSchema = z
   .object({
     newPassword: z.string().min(8, "validation.newPasswordMin").max(72, "validation.newPasswordMax"),
     confirmPassword: z.string().min(1, "validation.confirmPasswordRequired"),
-    code: z
-      .string()
-      .trim()
-      .transform(toAsciiDigits)
-      .pipe(z.string().min(1, "validation.codeRequired").regex(/^\d{6}$/, "validation.codeFormat")),
   })
   .refine((v) => v.newPassword === v.confirmPassword, {
     path: ["confirmPassword"],

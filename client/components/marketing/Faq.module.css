@@ -8,7 +8,7 @@
 .section {
   overflow-x: clip;
   padding: clamp(64px, 9vw, 112px) 0;
-  background: var(--hp-mist);
+  background: #fff;
   scroll-margin-top: 68px;
 }
 .head {

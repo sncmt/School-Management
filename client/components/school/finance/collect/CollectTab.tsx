@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, ExternalLink } from "lucide-react";
+import { ArrowLeftRight, ExternalLink, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
@@ -23,12 +23,15 @@ export function CollectTab({ studentId, onStudent }: { studentId: string | null;
   const t = useTranslations("school.finance.collect");
   if (!studentId) {
     return (
-      <Card>
-        <CardContent className="space-y-3 pt-6">
-          <div className="text-sm font-medium">{t("pickTitle")}</div>
-          <StudentPicker onPick={onStudent} />
-        </CardContent>
-      </Card>
+      // the search card: its title, then the filters and the students edge to edge; a pale wash of
+      // the accent behind the title and filters that fades to white before the list
+      <section className="overflow-hidden rounded-2xl border border-border/60 bg-card bg-[linear-gradient(170deg,color-mix(in_oklab,var(--brand-soft)_85%,var(--card))_0%,var(--card)_210px)]">
+        <h2 className="flex items-center gap-2 px-4 pt-4 pb-3.5 text-base font-semibold sm:px-5">
+          <Search className="size-[17px] text-navy" />
+          {t("pickTitle")}
+        </h2>
+        <StudentPicker onPick={onStudent} />
+      </section>
     );
   }
   return <StudentPanel key={studentId} studentId={studentId} onChange={() => onStudent(null)} />;

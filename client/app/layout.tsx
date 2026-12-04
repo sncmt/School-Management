@@ -80,7 +80,7 @@ export default async function RootLayout({
           <ThemeProvider>
             <QueryProviders>
               <TooltipProvider>{children}</TooltipProvider>
-              <Toaster position="top-right" richColors closeButton />
+              <Toaster position="top-right" closeButton offset={{ top: 86, right: 20 }} mobileOffset={{ top: 80, right: 8, left: 8 }} />
             </QueryProviders>
           </ThemeProvider>
         </NextIntlClientProvider>

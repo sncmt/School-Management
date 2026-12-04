@@ -11,7 +11,8 @@ type Props = {
   total: number;
   totalPages: number;
   onPageChange: (page: number) => void;
-  onLimitChange: (limit: number) => void;
+  // left out: no rows-per-page choice here (the page has its own, as the Students list does)
+  onLimitChange?: (limit: number) => void;
   limits?: number[];
   disabled?: boolean;
 };
@@ -47,21 +48,23 @@ export function TablePagination({
       <span>{t("summary", { from, to, total })}</span>
 
       <div className="flex flex-wrap items-center gap-4">
-        <div className="flex items-center gap-2">
-          <span>{t("rowsPerPage")}</span>
-          <Select value={String(limit)} onValueChange={(v) => onLimitChange(Number(v))} disabled={disabled}>
-            <SelectTrigger size="sm" className="w-20">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {limits.map((n) => (
-                <SelectItem key={n} value={String(n)}>
-                  {format.number(n)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        {onLimitChange && (
+          <div className="flex items-center gap-2">
+            <span>{t("rowsPerPage")}</span>
+            <Select value={String(limit)} onValueChange={(v) => onLimitChange(Number(v))} disabled={disabled}>
+              <SelectTrigger size="sm" className="w-20">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {limits.map((n) => (
+                  <SelectItem key={n} value={String(n)}>
+                    {format.number(n)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
 
         <nav className="flex items-center gap-1">
           <Button
