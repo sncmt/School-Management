@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, Check, GalleryHorizontalEnd, GraduationCap, Images, Info, Palette, UsersRound, type LucideIcon } from "lucide-react";
+import { Building2, Check, GalleryHorizontalEnd, GraduationCap, ImageUp, Images,Info, Palette, UsersRound, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -30,14 +30,16 @@ import {
 import { cn } from "@/lib/utils";
 import { AboutCard } from "./AboutCard";
 import { AdmissionCard } from "./AdmissionCard";
+import { BrandingCard } from "./BrandingCard";
 import { FacilitiesCard } from "./FacilitiesCard";
 import { SiteTeachersCard } from "./SiteTeachersCard";
 import { PhotoListCard } from "./PhotoListCard";
 import { PageHero } from "@/components/layout/PageHero";
 
-// the settings, a tab each, in the homepage's own order after the colours
+// the settings, a tab each: the colours and the logo, then the homepage's parts in its own order
 const TABS: { name: string; icon: LucideIcon; card: () => ReactNode }[] = [
   { name: "appearance", icon: Palette, card: () => <AppearanceCard /> },
+  { name: "branding", icon: ImageUp, card: () => <BrandingCard /> },
   { name: "slides", icon: Images, card: () => <PhotoListCard list="slides" /> },
   { name: "about", icon: Info, card: () => <AboutCard /> },
   { name: "teachers", icon: UsersRound, card: () => <SiteTeachersCard /> },
@@ -47,8 +49,8 @@ const TABS: { name: string; icon: LucideIcon; card: () => ReactNode }[] = [
 ];
 
 /**
- * The school's own settings (super admin only): the colours of its site and each part of its
- * homepage, a tab each. The open tab is in the address (/settings?tab=about), so a reload or a
+ * The school's own settings (super admin only): the colours of its site, its logo and favicon,
+ * and each part of its homepage, a tab each. The open tab is in the address (/settings?tab=about), so a reload or a
  * link returns to it. Every tab stays mounted while hidden, so an unsaved edit in one survives a
  * look at another.
  */

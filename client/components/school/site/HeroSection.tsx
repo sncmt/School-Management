@@ -45,15 +45,15 @@ export async function HeroSection({ school, name }: { school: SchoolSite; name: 
     <HeroStage slides={slides} name={name}>
       {heroLine.length > 0 && (
         <div className="hp-rise mb-4 flex items-center gap-3" style={step(0)}>
-          <span aria-hidden className="inline-block h-0.5 w-12 shrink-0 bg-site-gold lg:w-[46px]" />
-          <span className="text-[11px] font-bold tracking-[0.2em] text-brand-ink uppercase sm:text-[12px] [html[lang=bn]_&]:text-[11px] [html[lang=bn]_&]:tracking-normal">
+          <span aria-hidden className="inline-block h-0.5 w-12 shrink-0 bg-site-gold lg:w-[42px]" />
+          <span className="text-[11px] font-bold tracking-[0.2em] text-brand-ink uppercase sm:text-[12px] [html[lang=bn]_&]:text-[13px] [html[lang=bn]_&]:tracking-normal sm:[html[lang=bn]_&]:text-[16px]">
             {heroLine.map((part, i) => (
               <Fragment key={i}>
-                {/* between the parts, a heavy dot set as text, with a plain space either side */}
+                {/* between the parts, a heavy dot set as text, with room either side */}
                 {i > 0 && (
                   <>
                     {" "}
-                    <span aria-hidden className="font-black">
+                    <span aria-hidden className="mx-1.5 font-black">
                       •
                     </span>{" "}
                   </>

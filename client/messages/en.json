@@ -3757,12 +3757,23 @@
       "superAdminOnly": "Only the school's super admin can change the school settings.",
       "tabs": {
         "appearance": "Colours",
+        "branding": "Logo & favicon",
         "slides": "Slider",
         "about": "About",
         "teachers": "Teachers",
         "facilities": "Facilities",
         "admission": "Admission",
         "gallery": "Gallery"
+      },
+      "branding": {
+        "title": "Logo & favicon",
+        "hint": "Your school's own pictures. A change is saved as soon as you upload it.",
+        "logo": "Logo",
+        "logoHint": "Shown on your website, login page, menu and printed papers. Square or wide, PNG with a clear background works best.",
+        "favicon": "Favicon",
+        "faviconHint": "The small icon in the browser tab. A square picture works best.",
+        "saved": "Saved.",
+        "removed": "Removed."
       },
       "appearance": {
         "cardTitle": "Colours",
@@ -5817,7 +5828,8 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "session": "Session {year}",
-    "help": "Need help? WhatsApp us:"
+    "help": "Need help? WhatsApp us:",
+    "website": "Website"
   },
   "bottomNav": {
     "label": "Main pages",

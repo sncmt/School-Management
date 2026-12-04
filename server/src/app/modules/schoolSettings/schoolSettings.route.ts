@@ -9,12 +9,13 @@ import { superAdminOnly } from "../../middlewares/authorize";
 import catchAsync from "../../shared/catchAsync";
 import { imageUploadMiddleware, processImage } from "../../shared/imageUpload";
 import sendResponse from "../../shared/sendResponse";
+import { SchoolService } from "../school/school.service";
 import { SITE_FACILITIES } from "../../shared/siteFacilities";
 import { deleteFile, fileKey, putFile, withFileUrls } from "../../shared/storage";
 
 /*
- * A school's own settings, for its super admin: the accent colour and the sidebar colour of its
- * dashboard and public homepage, and the homepage's sections: the image slider's pictures, about
+ * A school's own settings, for its super admin: its logo and favicon, the accent colour and the
+ * sidebar colour of its dashboard and public homepage, and the homepage's sections: the image slider's pictures, about
  * (words, a picture, a few facts), admission (requirements, dates, fees) and the gallery. Only the app's tested colours are
  * allowed: accents stay readable and never look like the green / red / amber of present, absent
  * and late; sidebars stay dark enough for their white text. null is the default (blue, navy).
@@ -54,6 +55,27 @@ router.patch(
     sendResponse(res, { statusCode: httpStatus.OK, success: true, message: "Appearance saved", data: school });
   }),
 );
+
+// ------------------------------------------------------------- logo and favicon
+
+// one image in the "file" field (multipart); the platform admin's /school/:schoolId/logo does the same
+for (const kind of ["logo", "favicon"] as const) {
+  router.put(
+    `/${kind}`,
+    imageUploadMiddleware,
+    catchAsync(async (req: Request, res: Response) => {
+      const data = await SchoolService.setBrandingImage(req.auth!.schoolId!, kind, req.file!.buffer);
+      sendResponse(res, { statusCode: httpStatus.OK, success: true, message: `School ${kind} saved`, data });
+    }),
+  );
+  router.delete(
+    `/${kind}`,
+    catchAsync(async (req: Request, res: Response) => {
+      const data = await SchoolService.removeBrandingImage(req.auth!.schoolId!, kind);
+      sendResponse(res, { statusCode: httpStatus.OK, success: true, message: `School ${kind} removed`, data });
+    }),
+  );
+}
 
 // ------------------------------------------------------------- homepage slider
 

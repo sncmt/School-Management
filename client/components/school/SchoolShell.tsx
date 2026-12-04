@@ -1,11 +1,15 @@
 "use client";
 
-import { School } from "lucide-react";
+import { AppWindow, School } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { SidebarShell } from "@/components/layout/SidebarShell";
+import { topBarButton } from "@/components/layout/topBar";
 import { useSchoolMe } from "@/lib/auth/hooks";
+import { publicSchoolRoutes } from "@/lib/auth/routes";
 import { useTranslations } from "next-intl";
 import { useLocalizedName } from "@/lib/i18n/names";
+import { cn } from "@/lib/utils";
 import { AnnouncementsMenu } from "./announcements/AnnouncementsMenu";
 import { MessagesMenu } from "./messages/MessagesMenu";
 import { schoolMenu } from "./navigation";
@@ -43,16 +47,28 @@ export function SchoolShell({ children }: { children: ReactNode }) {
         home: "/dashboard",
       }}
       menu={schoolMenu}
-      // the super admin: the platform's announcements (the bell). Families and teachers: their
-      // messages (on a phone those are in the bottom bar instead). Other staff get no messages.
+      // everyone: the way to the school's public homepage. Then the super admin: the platform's
+      // announcements (the bell). Families and teachers: their messages (on a phone those are in the
+      // bottom bar instead). Other staff get no messages.
       topBarItems={
-        me?.isSuperAdmin ? (
-          <AnnouncementsMenu />
-        ) : bottomHasMessages ? (
-          <div className="hidden md:block">
-            <MessagesMenu />
-          </div>
-        ) : null
+        <>
+          <Link
+            href={publicSchoolRoutes.home}
+            className={cn(topBarButton, "w-9 sm:w-10 lg:w-auto lg:px-3")}
+            aria-label={tShell("website")}
+            title={tShell("website")}
+          >
+            <AppWindow className="size-4" />
+            <span className="hidden font-medium lg:inline">{tShell("website")}</span>
+          </Link>
+          {me?.isSuperAdmin ? (
+            <AnnouncementsMenu />
+          ) : bottomHasMessages ? (
+            <div className="hidden md:block">
+              <MessagesMenu />
+            </div>
+          ) : null}
+        </>
       }
       // a phone's bottom bar of the main pages
       bottomNav={<SchoolBottomNav />}

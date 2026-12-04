@@ -3,11 +3,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { httpClient } from "@/lib/api/httpClient";
 import type { ApiResponse } from "@/lib/api/types";
+import { uploadFile } from "@/lib/api/upload";
+import { meQueryKey } from "@/lib/auth/hooks";
 import type { About, Admission, SocialKey } from "@/lib/site";
 import type { AccentColor, SidebarColor } from "@/lib/theme/accents";
 
-// The school's own settings (its super admin only): its accent and sidebar colours, and its
-// public homepage's sections: the image slider, about, admission and the gallery.
+// The school's own settings (its super admin only): its logo and favicon, its accent and sidebar
+// colours, and its public homepage's sections: the image slider, about, admission and the gallery.
 
 type Appearance = { accentColor: string | null; sidebarColor: string | null };
 
@@ -28,6 +30,27 @@ export const useSaveAppearance = () => {
     onSuccess: (data) => queryClient.setQueryData(appearanceKey, data),
   });
 };
+
+// ------------------------------------------------------------- logo and favicon
+
+export type BrandingImage = "logo" | "favicon";
+type Branding = { id: string; logo: string | null; favicon: string | null };
+
+// the pictures themselves are read from the signed-in user's school (useSchoolMe), which the
+// menu shows too: every change reloads it
+const useBrandingMutation = <T,>(request: (body: T) => Promise<unknown>) => {
+  const queryClient = useQueryClient();
+  return useMutation({ mutationFn: request, onSuccess: () => queryClient.invalidateQueries({ queryKey: meQueryKey }) });
+};
+
+// the server resizes it: logo 512 px WebP, favicon 64 px PNG
+export const useUploadBranding = () =>
+  useBrandingMutation(({ kind, file, onProgress }: { kind: BrandingImage; file: File; onProgress?: (percent: number) => void }) =>
+    uploadFile<Branding>(`/school-settings/${kind}`, file, onProgress),
+  );
+
+export const useRemoveBranding = () =>
+  useBrandingMutation(async (kind: BrandingImage) => (await httpClient.delete<ApiResponse<Branding>>(`/school-settings/${kind}`)).data.data);
 
 // ------------------------------------------------------------- the slider and the gallery
 

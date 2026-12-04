@@ -47,7 +47,7 @@ export async function SchoolSiteHeader({ school, onHome = true }: { school: Scho
     school.phone && (
       <a key="phone" href={`tel:${school.phone}`} className="flex items-center gap-1.5 tabular-nums hover:underline">
         <Phone className="size-3 text-brand-ink" />
-        <span>{localPhone(school.phone)}</span>
+        <span className="[html[lang=bn]_&]:text-[15px]">{localPhone(school.phone)}</span>
       </a>
     ),
     school.publicEmail && (
