@@ -47,6 +47,7 @@ import { schoolSettingsRoutes } from '../modules/schoolSettings/schoolSettings.r
 import { contactRoutes } from '../modules/contact/contact.route';
 import { rollNumberRoutes } from '../modules/rollNumber/rollNumber.route';
 import { auditLogRoutes } from '../modules/auditLog/auditLog.route';
+import { admissionRoutes } from '../modules/admission/admission.route';
 
 
 const router = express.Router();
@@ -302,6 +303,11 @@ const moduleRoutes = [
         // the marketing site's contact form, emailed to the platform
         path: '/contact',
         route: contactRoutes
+    },
+    {
+        // the school's public admission form, and who applied (its super admin)
+        path: '/admission',
+        route: admissionRoutes
     }
 ];
 

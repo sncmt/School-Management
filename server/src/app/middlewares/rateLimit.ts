@@ -52,6 +52,9 @@ const limiters = {
 
   // the marketing site's contact form from one IP: enough for a real enquiry, not for spam
   contactIp: createLimiter({ keyPrefix: "contact:ip", points: 5, duration: 60 * MINUTE }),
+
+  // a school's admission form from one IP: a family with a few children, or a shared connection
+  admissionIp: createLimiter({ keyPrefix: "admission:ip", points: 20, duration: 60 * MINUTE }),
 };
 
 // ------------------------------------------------------------------ helpers
@@ -163,5 +166,16 @@ export const contactIpLimit: RequestHandler = async (req, res, next) => {
   } catch (error) {
     if (!isLimitHit(error)) return next();
     next(tooManyRequests(res, error, "Too many messages from your network."));
+  }
+};
+
+/** Admission applications from one IP. */
+export const admissionIpLimit: RequestHandler = async (req, res, next) => {
+  try {
+    await limiters.admissionIp.consume(clientIp(req));
+    next();
+  } catch (error) {
+    if (!isLimitHit(error)) return next();
+    next(tooManyRequests(res, error, "Too many applications from your network."));
   }
 };

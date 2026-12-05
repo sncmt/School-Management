@@ -37,6 +37,8 @@ export const settingIn = (settings: IdCardSettings, field: "address" | "backText
   settings[`${field}${language === "EN" ? "En" : "Bn"}`];
 
 export type IdCardSchool = {
+  // the head's signature for the signature line's label, in each language
+  signatureImages?: { EN: string | null; BN: string | null };
   nameEn: string;
   nameBn: string | null;
   logo: string | null;

@@ -6,6 +6,8 @@ import type { AcademicTrack } from "../../../../generated/prisma/enums";
 import { assertClassesInTrack, currentYears, requireYear } from "../../shared/academicYears";
 import { assertSchoolLanguageName, displayName } from "../../shared/names";
 import { dayKey, todayInBangladesh } from "../../shared/scheduleSchemas";
+import { schoolForPrint } from "../../shared/schoolForPrint";
+import { headSigners } from "../../shared/signatures";
 import { dayStatus, loadCalendar } from "../calendar/calendar.resolver";
 import type {
   AddClassesPayload,
@@ -277,7 +279,10 @@ const addClasses = async (schoolId: string, examId: string, data: AddClassesPayl
 const getRoutine = async (schoolId: string, examId: string, classId: string) => {
   const examClass = await findExamClass(schoolId, examId, classId);
 
-  const [subjects, classSubjects] = await Promise.all([
+  const [school, signers, subjects, classSubjects] = await Promise.all([
+    // for the printed routine's heading and signature line
+    schoolForPrint(schoolId),
+    headSigners(schoolId),
     prisma.examSubject.findMany({
       where: { examClassId: examClass.id },
       orderBy: [{ date: "asc" }, { startTime: "asc" }, { classSubject: { sortOrder: "asc" } }],
@@ -300,6 +305,8 @@ const getRoutine = async (schoolId: string, examId: string, classId: string) => 
 
   const inRoutine = new Set(subjects.map((s) => s.classSubjectId));
   return {
+    school,
+    signers,
     exam: examClass.exam,
     class: examClass.class,
     status: examClass.status,

@@ -103,4 +103,20 @@ router.delete(
   TeacherController.removePhoto,
 );
 
+// the signature: one image in the "file" field, trimmed and resized
+router.put(
+  "/:teacherId/signature",
+  authorize("teacher:update"),
+  validateRequest({ params: TeacherValidation.teacherIdParams }),
+  imageUploadMiddleware,
+  TeacherController.setSignature,
+);
+
+router.delete(
+  "/:teacherId/signature",
+  authorize("teacher:update"),
+  validateRequest({ params: TeacherValidation.teacherIdParams }),
+  TeacherController.removeSignature,
+);
+
 export const teacherRoutes = router;

@@ -2,6 +2,7 @@
 
 import { Droplet, School, UserRound } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
+import { SignatureImage } from "@/components/school/SignatureImage";
 import { localizeDigits } from "@/lib/i18n/digits";
 import { pickName, type BilingualName } from "@/lib/i18n/names";
 import {
@@ -394,7 +395,10 @@ export function IdCardBack({ school, settings, year }: Omit<CardProps, "card">) 
         {settingIn(settings, "backText", language) && <p className="mt-[4mm] text-[5.3pt] leading-snug text-neutral-800">{n(settingIn(settings, "backText", language))}</p>}
         <div className="mt-auto flex w-full items-end justify-between gap-[3mm]">
           <span className="text-[5pt] text-neutral-500">{t("validFor", { year: year.name })}</span>
-          <span className="min-w-[22mm] border-t border-neutral-500 pt-[0.4mm] text-center text-[5pt] text-neutral-700">{settingIn(settings, "signatureLabel", language)}</span>
+          <span className="relative min-w-[22mm] border-t border-neutral-500 pt-[0.4mm] text-center text-[5pt] text-neutral-700">
+            <SignatureImage src={school?.signatureImages?.[language]} className="h-[5mm]" />
+            {settingIn(settings, "signatureLabel", language)}
+          </span>
         </div>
       </div>
     </Frame>

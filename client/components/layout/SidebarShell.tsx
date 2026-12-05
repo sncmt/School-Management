@@ -2,7 +2,7 @@
 
 import type { LucideIcon } from "lucide-react";
 import { ChevronDown, ChevronRight, Menu as MenuIcon, X } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, Fragment, useContext, useState, useEffect, useRef, type ReactNode } from "react";
@@ -85,6 +85,8 @@ type Props = {
   topBarItems?: ReactNode;
   // a bar of the main pages along the bottom on a phone (it can open the menu: it sits inside it)
   bottomNav?: ReactNode;
+  // a number waiting on a page's own row, by its href (a school's new admission applications)
+  badges?: Record<string, number | undefined>;
   // a line at the foot of the menu (a school's: how to reach support), hidden when it is folded
   footer?: ReactNode;
   children: ReactNode;
@@ -137,6 +139,7 @@ export function SidebarShell({
   menu,
   topBarItems,
   bottomNav,
+  badges,
   footer,
   children,
 }: Props) {
@@ -248,7 +251,7 @@ export function SidebarShell({
               {tShell("workspace")}
             </p>
           )}
-          <Menu groups={groups} pathname={pathname} />
+          <Menu groups={groups} pathname={pathname} badges={badges} />
           {/* in the phone's drawer the help line scrolls with the menu, leaving the rows more room */}
           {footer && (
             <div className="mt-3 hidden border-t border-sidebar-border px-5 pt-3 text-[14px] leading-snug text-sidebar-foreground/75 in-data-[mobile=true]:block">
@@ -355,10 +358,13 @@ function MobileMenuButton() {
 function Menu({
   groups,
   pathname,
+  badges,
 }: {
   groups: (MenuGroup & { items: MenuItem[] })[];
   pathname: string;
+  badges: Props["badges"];
 }) {
+  const format = useFormatter();
   const t = useTranslations("nav");
   const tGroups = useTranslations("navGroups");
   const tabs = useContext(IndexTabs);
@@ -401,6 +407,12 @@ function Menu({
         <span className="truncate group-data-[collapsible=icon]:hidden">
           {t(item.label)}
         </span>
+        {!!badges?.[item.href] && (
+          // folded to icons: a dot on the icon's corner instead of the number
+          <span className="-ml-1.5 grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-amber-500 px-1.5 text-xs font-bold text-white tabular-nums group-data-[collapsible=icon]:absolute group-data-[collapsible=icon]:top-1 group-data-[collapsible=icon]:left-7 group-data-[collapsible=icon]:size-2 group-data-[collapsible=icon]:min-w-0 group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:text-[0px]">
+            {format.number(badges[item.href]!)}
+          </span>
+        )}
       </Link>
     );
     return folded ? (

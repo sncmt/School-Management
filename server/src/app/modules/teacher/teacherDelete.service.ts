@@ -48,6 +48,7 @@ const deleteCheckFor = async (schoolId: string, teacherId: string) => check(pris
 const deleteTeacher = async (auth: Auth, teacherId: string, query: OptionalReasonQuery) => {
   const schoolId = auth.schoolId!;
   let photo: string | null = null;
+  let signature: string | null = null;
 
   await prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT "id" FROM "TeacherProfile" WHERE "id" = ${teacherId} AND "schoolId" = ${schoolId} FOR UPDATE`;
@@ -73,9 +74,11 @@ const deleteTeacher = async (auth: Auth, teacherId: string, query: OptionalReaso
       snapshot: { teacher, removed: result.willRemove },
     });
     photo = teacher.photo;
+    signature = teacher.signature;
   }, TX_OPTIONS);
 
   await deleteFile(photo);
+  await deleteFile(signature);
   return { id: teacherId };
 };
 

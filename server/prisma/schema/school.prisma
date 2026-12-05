@@ -38,6 +38,7 @@ model School {
   memberships               SchoolMembership[]
   slides                    SchoolSlide[]
   admissionInfo             AdmissionInfo?
+  admissionApplications     AdmissionApplication[]
   about                     SchoolAbout?
   galleryPhotos             GalleryPhoto[]
   roles                     Role[]
@@ -262,6 +263,7 @@ model SchoolClass {
   noticeTargets         NoticeTarget[]
   homework              Homework[]
   studentFees           StudentFee[]
+  admissionApplications AdmissionApplication[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

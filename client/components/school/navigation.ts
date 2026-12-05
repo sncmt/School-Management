@@ -26,6 +26,7 @@ import {
   Smartphone,
   TrendingUp,
   UserCheck,
+  UserPlus,
   Users,
 } from "lucide-react";
 import type { MenuGroup } from "@/components/layout/SidebarShell";
@@ -43,6 +44,8 @@ export const schoolMenu: MenuGroup[] = [
     items: [
       { href: "/dashboard", label: "dashboard", icon: LayoutDashboard },
       { href: "/students", label: "students", icon: Users, permission: "student:view" },
+      // who applied from the school's public admission form
+      { href: "/admissions", label: "admissions", icon: UserPlus, superAdminOnly: true },
       { href: "/teachers", label: "teachers", icon: GraduationCap, permission: "teacher:view" },
     ],
   },

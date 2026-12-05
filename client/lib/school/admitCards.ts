@@ -22,6 +22,8 @@ export type AdmitCard = {
   // the class's first and last exam day; null until the routine has dates
   firstDay: string | null;
   lastDay: string | null;
+  // a signature picture (or null) for each of the sheet's signature lines
+  signatureImages?: (string | null)[];
   // from the seat plan; null without one
   seat: { room: string; building: string | null; seatNo: number } | null;
 };

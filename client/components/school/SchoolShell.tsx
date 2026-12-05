@@ -9,6 +9,7 @@ import { useSchoolMe } from "@/lib/auth/hooks";
 import { publicSchoolRoutes } from "@/lib/auth/routes";
 import { useTranslations } from "next-intl";
 import { useLocalizedName } from "@/lib/i18n/names";
+import { useNewApplicationCount } from "@/lib/school/admissions";
 import { cn } from "@/lib/utils";
 import { AnnouncementsMenu } from "./announcements/AnnouncementsMenu";
 import { MessagesMenu } from "./messages/MessagesMenu";
@@ -22,6 +23,7 @@ export function SchoolShell({ children }: { children: ReactNode }) {
   const me = useSchoolMe();
   const name = useLocalizedName();
   const bottomHasMessages = useBottomNavHasMessages();
+  const newApplications = useNewApplicationCount(!!me?.isSuperAdmin);
 
   const icon = me?.school.logo ? (
     // eslint-disable-next-line @next/next/no-img-element -- school logos can be on any host
@@ -47,6 +49,7 @@ export function SchoolShell({ children }: { children: ReactNode }) {
         home: "/dashboard",
       }}
       menu={schoolMenu}
+      badges={{ "/admissions": newApplications }}
       // everyone: the way to the school's public homepage. Then the super admin: the platform's
       // announcements (the bell). Families and teachers: their messages (on a phone those are in the
       // bottom bar instead). Other staff get no messages.

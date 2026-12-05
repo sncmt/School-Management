@@ -34,7 +34,7 @@ import { useErrorMessage } from "@/lib/i18n/useErrorMessage";
 import { currentYearOf, useAcademicYears } from "@/lib/school/academicYears";
 import { useInstitutionTracks } from "@/lib/school/tracks";
 import { useYearLabel } from "@/components/school/years/TrackSwitch";
-import { useClasses } from "@/lib/school/classes";
+import { classesOfTrack, useClasses } from "@/lib/school/classes";
 import { useGroups } from "@/lib/school/groups";
 import {
   BLOOD_GROUPS,
@@ -121,7 +121,7 @@ export function StudentForm({ student }: { student?: StudentDetail }) {
   // the years a student can join: the current one and any not ended yet (next year, in December)
   const today = todayKey();
   const openYears = (years.data ?? []).filter((y) => dayKey(y.endDate) >= today).sort((a, b) => a.startDate.localeCompare(b.startDate));
-  const { main } = useInstitutionTracks();
+  const { main, tracks } = useInstitutionTracks();
   const yearLabel = useYearLabel();
   const groups = useGroups();
   const admit = useAdmitStudent();
@@ -144,12 +144,16 @@ export function StudentForm({ student }: { student?: StudentDetail }) {
 
   const classId = useWatch({ control: form.control, name: "classId" });
   const chosenClass = classes.data?.items.find((c) => c.id === classId);
-  // a school class joins a school year, a college class a college year (its own track's)
-  const track = chosenClass?.track ?? main;
-  const trackYears = openYears.filter((y) => y.track === track);
-  const currentYear = currentYearOf(years.data, track) ?? (track === main ? (classes.data?.academicYear ?? null) : null);
   const yearId = useWatch({ control: form.control, name: "academicYearId" });
-  const chosenYear = trackYears.find((y) => y.id === yearId) ?? currentYear;
+  const pickedYear = openYears.find((y) => y.id === yearId);
+  // a school class joins a school year, a college class a college year (its own track's)
+  const track = chosenClass?.track ?? pickedYear?.track ?? main;
+  const currentYear = currentYearOf(years.data, track) ?? (track === main ? (classes.data?.academicYear ?? null) : null);
+  const chosenYear = pickedYear ?? currentYear;
+  // an institution with school and college offers both lines of years, the main one first
+  const yearOptions = tracks.flatMap((line) => openYears.filter((y) => y.track === line));
+  // once a year is picked, only its own classes
+  const classOptions = classesOfTrack(classes.data?.items, pickedYear?.track);
   // a class without sections has only its automatic one, picked for you
   const realSections = chosenClass?.sections.filter((s) => !s.isDefault) ?? [];
   const noYear = !isEdit && classes.data && !classes.data.academicYear;
@@ -163,6 +167,16 @@ export function StudentForm({ student }: { student?: StudentDetail }) {
     const sections = classes.data?.items.find((c) => c.id === id)?.sections ?? [];
     const onlyDefault = sections.length > 0 && sections.every((s) => s.isDefault);
     form.setValue("sectionId", onlyDefault ? sections[0].id : "", { shouldValidate: form.formState.isSubmitted });
+  };
+
+  const chooseYear = (id: string) => {
+    form.setValue("academicYearId", id);
+    // a class of the other track doesn't run in this year: choose again
+    const year = years.data?.find((y) => y.id === id);
+    if (year && chosenClass && chosenClass.track !== year.track) {
+      form.setValue("classId", "");
+      form.setValue("sectionId", "");
+    }
   };
 
   // the photo goes up once the student exists; if it fails the student is still saved
@@ -263,7 +277,8 @@ export function StudentForm({ student }: { student?: StudentDetail }) {
     name: FieldPath<StudentFormInput>,
     label: ReactNode,
     options: { value: string; label: string }[],
-    extra: { placeholder?: string; onChange?: (value: string) => void; emptyValue?: string; disabled?: boolean } = {},
+    // shown: what an untouched field displays (the field itself stays "")
+    extra: { placeholder?: string; onChange?: (value: string) => void; emptyValue?: string; shown?: string; disabled?: boolean } = {},
   ) => (
     <FormField
       control={form.control}
@@ -272,7 +287,7 @@ export function StudentForm({ student }: { student?: StudentDetail }) {
         <FormItem>
           <FormLabel required={required(name)}>{label}</FormLabel>
           <Select
-            value={field.value || extra.emptyValue || ""}
+            value={field.value || extra.shown || extra.emptyValue || ""}
             onValueChange={(v) => {
               const value = v === extra.emptyValue ? "" : v;
               if (extra.onChange) extra.onChange(value);
@@ -380,18 +395,18 @@ export function StudentForm({ student }: { student?: StudentDetail }) {
           {!isEdit && (
             <Band title={t("sections.admission", { year: chosenYear?.name ?? "" })} hint={t("sectionHints.admission")}>
               <div className={FIELDS_GRID}>
-                {trackYears.length > 1 &&
+                {yearOptions.length > 1 &&
                   selectField(
                     "academicYearId",
                     t("academicYear"),
-                    trackYears.map((y) => ({ value: y.id, label: y.isCurrent ? t("currentYearOption", { year: yearLabel(y) }) : yearLabel(y) })),
-                    // the current year is sent as "" (the server's default)
-                    { emptyValue: currentYear?.id },
+                    yearOptions.map((y) => ({ value: y.id, label: y.isCurrent ? t("currentYearOption", { year: yearLabel(y) }) : yearLabel(y) })),
+                    // untouched, it shows the current year and sends none (the server's default)
+                    { shown: currentYear?.id, onChange: chooseYear },
                   )}
                 {selectField(
                   "classId",
                   t("class"),
-                  (classes.data?.items ?? []).map((c) => ({ value: c.id, label: c.name })),
+                  classOptions.map((c) => ({ value: c.id, label: c.name })),
                   { onChange: chooseClass, disabled: classes.isPending },
                 )}
                 {realSections.length > 0

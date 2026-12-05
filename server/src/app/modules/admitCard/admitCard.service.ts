@@ -5,6 +5,7 @@ import { AppError } from "../../errorHandler/AppError";
 import { dayKey } from "../../shared/scheduleSchemas";
 import { GUARDIAN_ROLE } from "../../shared/schoolAccounts";
 import { fileUrl } from "../../shared/storage";
+import { signaturesForLines } from "../../shared/signatures";
 import { ResultCardService } from "../exam/resultCard.service";
 import { NotificationService, notifyInBackground } from "../notification/notification.service";
 import type { AdmitSettingsPayload, CardsQuery } from "./admitCard.validation";
@@ -104,6 +105,7 @@ const buildCards = async (schoolId: string, exam: ExamRow, enrollments: Enrollme
       select: { enrollmentId: true, seatNo: true, room: { select: { number: true, building: true } } },
     }),
   ]);
+  const signaturesOf = await signaturesForLines(schoolId, settings.signatures, exam.academicYearId, enrollments.map((e) => e.section.id));
   const examClassOf = new Map(exam.classes.map((c) => [c.classId, c]));
   const dayOf = new Map(days.map((d) => [d.examClassId, d]));
   const seatOf = new Map(seats.map((s) => [s.enrollmentId, s]));
@@ -115,6 +117,8 @@ const buildCards = async (schoolId: string, exam: ExamRow, enrollments: Enrollme
       const seat = seatOf.get(e.id);
       return {
         enrollmentId: e.id,
+        // a picture (or null) for each of the sheet's signature lines
+        signatureImages: signaturesOf(e.section.id),
         // the exam's name in the student's class ("Test exam" for class 10), else the exam's
         examName: examClass ? classExamName({ ...examClass, exam }) : { nameEn: exam.nameEn, nameBn: exam.nameBn },
         student: { ...e.student, photo: await fileUrl(e.student.photo) },

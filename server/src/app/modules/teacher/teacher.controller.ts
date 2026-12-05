@@ -82,6 +82,18 @@ const removePhoto = catchAsync(async (req: Request, res: Response) => {
   sendResponse(res, { statusCode: httpStatus.OK, success: true, message: "Photo removed!", data: result });
 });
 
+const setSignature = catchAsync(async (req: Request, res: Response) => {
+  const result = await TeacherService.setSignature(req.auth!.schoolId!, req.params.teacherId as string, req.file!.buffer);
+
+  sendResponse(res, { statusCode: httpStatus.OK, success: true, message: "Signature saved!", data: result });
+});
+
+const removeSignature = catchAsync(async (req: Request, res: Response) => {
+  const result = await TeacherService.removeSignature(req.auth!.schoolId!, req.params.teacherId as string);
+
+  sendResponse(res, { statusCode: httpStatus.OK, success: true, message: "Signature removed!", data: result });
+});
+
 const getMyProfile = catchAsync(async (req: Request, res: Response) => {
   const result = await TeacherService.getMyProfile(req.auth!);
 
@@ -130,6 +142,8 @@ export const TeacherController = {
   deleteTeacher,
   setPhoto,
   removePhoto,
+  setSignature,
+  removeSignature,
   createTeacher,
   getTeachers,
   getTeacherById,

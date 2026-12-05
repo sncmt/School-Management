@@ -23,8 +23,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * The school's admission application form (no login), reached from the homepage's "Admission open"
- * button: the school's header and footer around the form. For now a preview: what is filled in
- * stays in the browser and is not sent to the school.
+ * button: the school's header and footer around the form. While no "Admission open" year is set,
+ * it says admission is closed instead.
  */
 export default async function ApplyPage() {
   const [locale, school] = await Promise.all([getLocale(), getCurrentSchoolSite()]);
@@ -38,7 +38,7 @@ export default async function ApplyPage() {
       <SiteReveal />
       <SchoolSiteHeader school={school} onHome={false} />
       <main className="flex-1">
-        <ApplicationForm schoolName={pickName(school, locale)} openYear={school.admission.openYear.trim()} />
+        <ApplicationForm schoolName={pickName(school, locale)} openYear={school.admission.openYear.trim()} classes={school.classes} />
       </main>
       <SiteFooter school={school} />
     </div>

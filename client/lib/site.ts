@@ -25,6 +25,8 @@ export type SchoolSite = {
   slides: { id: string; image: string; caption: string | null }[];
   // the homepage's admission section; all empty = no section
   admission: Admission;
+  // what the admission form offers to apply for, lowest first
+  classes: { id: string; name: string }[];
   // the homepage's about section; all empty = no section
   about: About;
   // the homepage's gallery; empty = no section

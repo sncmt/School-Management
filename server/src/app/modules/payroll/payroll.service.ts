@@ -6,7 +6,7 @@ import { AppError } from "../../errorHandler/AppError";
 import { writeAuditLog } from "../../shared/auditLog";
 import { assertSchoolLanguageName, displayName, isBangla } from "../../shared/names";
 import { dayKey, todayInBangladesh } from "../../shared/scheduleSchemas";
-import { fileUrl } from "../../shared/storage";
+import { schoolForPrint } from "../../shared/schoolForPrint";
 import { getFundBalance, lockFund } from "../fund/fund.ledger";
 import type {
   CancelPaymentPayload,
@@ -100,15 +100,6 @@ const assertHeadsOfSchool = async (db: Db, schoolId: string, headIds: string[]) 
   if (headIds.length === 0) return;
   const found = await db.salaryHead.count({ where: { id: { in: headIds }, schoolId } });
   if (found !== new Set(headIds).size) throw new AppError("One or more salary heads were not found", httpStatus.NOT_FOUND);
-};
-
-/* The school as printed on payslips and the salary sheet. */
-const schoolForPrint = async (schoolId: string) => {
-  const school = await prisma.school.findUnique({
-    where: { id: schoolId },
-    select: { nameEn: true, nameBn: true, logo: true, address: true, phone: true, email: true, language: true },
-  });
-  return school && { ...school, logo: await fileUrl(school.logo) };
 };
 
 // ------------------------------------------------------------------- heads

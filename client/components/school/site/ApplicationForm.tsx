@@ -9,12 +9,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { getErrorStatus, getFieldErrors } from "@/lib/api/errors";
 import { publicSchoolRoutes } from "@/lib/auth/routes";
+import { useErrorMessage } from "@/lib/i18n/useErrorMessage";
+import { useApply } from "@/lib/school/admissions";
 import { cn } from "@/lib/utils";
 import { SiteLabel } from "./SiteLabel";
 
-// the classes a child can apply for, youngest first (names in messages: schoolHome.apply.classes)
-const CLASSES = ["play", "nursery", "kg", "class1", "class2", "class3", "class4", "class5", "class6", "class7", "class8", "class9", "class10", "hsc1"] as const;
 const GENDERS = ["MALE", "FEMALE", "OTHER"] as const;
 const RELIGIONS = ["ISLAM", "HINDUISM", "CHRISTIANITY", "BUDDHISM", "OTHER"] as const;
 
@@ -51,6 +52,9 @@ const EMPTY: Fields = {
   address: "",
 };
 
+// the form's fields in page order: the first one with a problem takes the focus
+const ORDER = Object.keys(EMPTY) as Field[];
+
 const REQUIRED: Field[] = ["nameEn", "dateOfBirth", "gender", "classApplying", "fatherName", "motherName", "guardianPhone", "address"];
 
 // Bangla digits as ASCII, then a Bangladeshi mobile number: 01XXXXXXXXX (with or without +88)
@@ -60,18 +64,25 @@ const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
 /*
  * The admission application: the school's own year as a small label, the heading and a line on
- * what to fill in, a note that this is a preview (nothing is sent yet), then one white sheet split
- * by hairlines into bands (the student; the parents and how to reach them), each band's name and
- * hint on the left from 1024px. Required fields carry a star; problems show under their field on
- * submit. Sending shows a confirmation in place of the form.
+ * what to fill in, then one white sheet split by hairlines into bands (the student; the parents
+ * and how to reach them), each band's name and hint on the left from 1024px. Required fields carry
+ * a star; problems show under their field on submit. Sending saves it for the school (its super
+ * admin reads them) and shows a confirmation in place of the form. The class is one of the
+ * school's own, or typed when it has none set up. No open year = a "not open" note, no form.
  */
-export function ApplicationForm({ schoolName, openYear }: { schoolName: string; openYear: string }) {
+export function ApplicationForm({ schoolName, openYear, classes }: { schoolName: string; openYear: string; classes: { id: string; name: string }[] }) {
   const t = useTranslations("schoolHome.apply");
   const tGender = useTranslations("genders");
   const tReligion = useTranslations("religions");
   const [fields, setFields] = useState<Fields>(EMPTY);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [sent, setSent] = useState(false);
+  // a problem that belongs to no one field (already applied, no connection)
+  const [problem, setProblem] = useState("");
+  // the field people never see
+  const [website, setWebsite] = useState("");
+  const apply = useApply();
+  const describeError = useErrorMessage();
 
   const set = (key: Field) => (value: string) => {
     setFields((f) => ({ ...f, [key]: value }));
@@ -79,20 +90,39 @@ export function ApplicationForm({ schoolName, openYear }: { schoolName: string; 
     setErrors((e) => (e[key] ? { ...e, [key]: undefined } : e));
   };
 
+  const showErrors = (found: Partial<Record<Field, string>>) => {
+    setErrors(found);
+    const first = ORDER.find((key) => found[key]);
+    if (first) document.getElementById(`apply-${first}`)?.focus();
+    return !!first;
+  };
+
   const submit = (e: FormEvent) => {
     e.preventDefault();
+    setProblem("");
     const found: Partial<Record<Field, string>> = {};
     for (const key of REQUIRED) if (!fields[key].trim()) found[key] = t("required");
     if (fields.guardianPhone.trim() && !isMobile(fields.guardianPhone)) found.guardianPhone = t("badPhone");
     if (fields.email.trim() && !isEmail(fields.email.trim())) found.email = t("badEmail");
-    setErrors(found);
-    const first = REQUIRED.concat(["email"]).find((key) => found[key]);
-    if (first) {
-      document.getElementById(`apply-${first}`)?.focus();
-      return;
-    }
-    setSent(true);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (showErrors(found)) return;
+
+    const { classApplying, religion, ...rest } = fields;
+    apply.mutate(
+      { ...rest, religion: religion || undefined, ...(classes.length > 0 ? { classId: classApplying } : { className: classApplying }), website },
+      {
+        onSuccess: () => {
+          setSent(true);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        },
+        onError: (error) => {
+          const status = getErrorStatus(error);
+          const server = getFieldErrors(error);
+          const onFields = Object.fromEntries(ORDER.filter((key) => server[key]).map((key) => [key, server[key]]));
+          if (showErrors(onFields)) return;
+          setProblem(status === 409 ? t("alreadyApplied") : status === 429 ? t("tooMany") : describeError(error));
+        },
+      },
+    );
   };
 
   const text = (key: Field, props: { label: string; type?: string; placeholder?: string; inputMode?: "tel" | "email" } & { className?: string }) => (
@@ -142,14 +172,22 @@ export function ApplicationForm({ schoolName, openYear }: { schoolName: string; 
       <div className="mt-6">
         <SiteLabel>{openYear ? t("label", { year: openYear }) : t("labelNoYear")}</SiteLabel>
         <h1 className="mt-1.5 text-[1.75rem] leading-tight font-bold tracking-[-0.015em] text-brand-ink sm:text-[2.25rem]">{t("title")}</h1>
-        <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-slate-600 sm:text-base">{t("intro", { school: schoolName })}</p>
+        {openYear && <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-slate-600 sm:text-base">{t("intro", { school: schoolName })}</p>}
       </div>
 
-      {sent ? (
+      {!openYear ? (
+        <div className="mt-8 flex items-start gap-3 rounded-[16px] border border-border/70 bg-card p-6 sm:p-10">
+          <Info className="mt-1 size-5 shrink-0 text-site-label" />
+          <div>
+            <h2 className="text-lg font-bold text-brand-ink">{t("closedTitle")}</h2>
+            <p className="mt-1 leading-relaxed text-slate-600">{t("closedText", { school: schoolName })}</p>
+          </div>
+        </div>
+      ) : sent ? (
         <div role="status" className="mt-8 rounded-[16px] border border-border/70 bg-card p-6 sm:p-10">
           <CheckCircle2 className="size-10 text-emerald-600" />
           <h2 className="mt-4 text-xl font-bold text-brand-ink sm:text-2xl">{t("sentTitle", { name: fields.nameEn.trim() })}</h2>
-          <p className="mt-2 max-w-2xl leading-relaxed text-slate-600">{t("sentPreview")}</p>
+          <p className="mt-2 max-w-2xl leading-relaxed text-slate-600">{t("sentText", { school: schoolName, phone: fields.guardianPhone.trim() })}</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Button
               variant="outline"
@@ -166,20 +204,15 @@ export function ApplicationForm({ schoolName, openYear }: { schoolName: string; 
           </div>
         </div>
       ) : (
-        <>
-          {/* honest about what this form does for now */}
-          <p className="mt-6 flex items-start gap-2.5 rounded-[12px] border border-site-gold/40 bg-site-gold/10 px-4 py-3 text-sm leading-relaxed text-foreground/85">
-            <Info className="mt-0.5 size-4 shrink-0 text-site-label" />
-            {t("previewNote")}
-          </p>
-
-          <form noValidate onSubmit={submit} className="mt-6 divide-y divide-border/70 overflow-hidden rounded-[16px] border border-border/70 bg-card">
+          <form noValidate onSubmit={submit} className="mt-8 divide-y divide-border/70 overflow-hidden rounded-[16px] border border-border/70 bg-card">
             <Band title={t("student")} hint={t("studentHint")}>
               {text("nameEn", { label: t("nameEn"), placeholder: t("nameEnPlaceholder") })}
               {text("nameBn", { label: t("nameBn"), placeholder: t("nameBnPlaceholder") })}
               {text("dateOfBirth", { label: t("dateOfBirth"), type: "date" })}
               {choice("gender", t("gender"), GENDERS, (g) => tGender(g))}
-              {choice("classApplying", t("classApplying"), CLASSES, (c) => t(`classes.${c}`))}
+              {classes.length > 0
+                ? choice("classApplying", t("classApplying"), classes.map((c) => c.id), (id) => classes.find((c) => c.id === id)!.name)
+                : text("classApplying", { label: t("classApplying"), placeholder: t("classPlaceholder") })}
               {choice("religion", t("religion"), RELIGIONS, (r) => tReligion(r))}
               {text("birthRegNo", { label: t("birthRegNo"), inputMode: "tel" })}
               {text("previousSchool", { label: t("previousSchool") })}
@@ -204,16 +237,24 @@ export function ApplicationForm({ schoolName, openYear }: { schoolName: string; 
               </Item>
             </Band>
 
+            {/* off screen and out of the tab order: a person never fills it in */}
+            <input type="text" name="website" value={website} onChange={(e) => setWebsite(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] size-px" />
+
+            {problem && (
+              <p role="alert" className="bg-destructive/10 px-5 py-3 text-sm font-medium text-destructive sm:px-7">
+                {problem}
+              </p>
+            )}
+
             <div className="flex flex-wrap items-center justify-between gap-3 bg-muted/40 px-5 py-4 sm:px-7">
               <p className="text-xs text-muted-foreground">
                 <span className="text-destructive">*</span> {t("requiredNote")}
               </p>
-              <Button type="submit" className="h-11 rounded-full px-6">
-                <Send /> {t("submit")}
+              <Button type="submit" disabled={apply.isPending} className="h-11 rounded-full px-6">
+                <Send /> {apply.isPending ? t("sending") : t("submit")}
               </Button>
             </div>
           </form>
-        </>
       )}
     </div>
   );

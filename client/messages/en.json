@@ -266,7 +266,8 @@
     "activityLog": "Activity log",
     "support": "Support",
     "rollNumbers": "Roll numbers",
-    "payroll": "Payroll"
+    "payroll": "Payroll",
+    "admissions": "Admission applications"
   },
   "platform": {
     "welcome": "Welcome, {name}",
@@ -1173,7 +1174,11 @@
         "dutiesTitle": "Duties",
         "photo": "Photo",
         "photoSaved": "Photo saved.",
-        "photoRemoved": "Photo removed."
+        "photoRemoved": "Photo removed.",
+        "signature": "Signature",
+        "signatureSaved": "Signature saved.",
+        "signatureRemoved": "Signature removed.",
+        "signatureHint": "A picture of the signature on white paper. It is printed where this teacher signs: as class teacher on their section's result and admit cards, or as Head Teacher or Principal if that is their designation."
       },
       "leaveDialog": {
         "title": "{name} leaves the school?",
@@ -2441,6 +2446,7 @@
         },
         "noRoutine": "No routine yet",
         "routine": "Routine",
+        "printRoutine": "Print",
         "openMarks": "Open marks entry",
         "toRoutine": "Back to routine",
         "removeClass": "Remove from the exam",
@@ -2511,6 +2517,23 @@
         "saving": "Saving…",
         "saved": "Routine saved.",
         "elective": "main or 4th"
+      },
+      "routinePrint": {
+        "dialogTitle": "Print exam routine: {class}",
+        "description": "One A4 sheet. To get a PDF, choose \"Save as PDF\" in the print window.",
+        "signer": "Signature of",
+        "signers": {
+          "HEAD_TEACHER": "Head Teacher",
+          "PRINCIPAL": "Principal"
+        },
+        "empty": "This class has no routine yet.",
+        "print": "Print",
+        "title": "Exam Routine",
+        "class": "Class: {class}",
+        "date": "Date",
+        "day": "Day",
+        "time": "Time",
+        "subject": "Subject"
       },
       "optional": {
         "class": "Class",
@@ -5207,6 +5230,57 @@
           "save": "Save"
         }
       }
+    },
+    "admissions": {
+      "title": "Admission applications",
+      "description": "Everyone who applied from your website's admission form. Only the school super admin can see this.",
+      "superAdminOnly": "Only the school super admin can see admission applications.",
+      "all": "All",
+      "status": {
+        "NEW": "New",
+        "CONTACTED": "Contacted",
+        "ADMITTED": "Admitted",
+        "REJECTED": "Not accepted"
+      },
+      "searchPlaceholder": "Search name, parent or mobile",
+      "allClasses": "All classes",
+      "year": "Year",
+      "allYears": "All years",
+      "admissionYear": "Admission {year}",
+      "columns": {
+        "applicant": "Applicant",
+        "class": "Class",
+        "guardian": "Guardian",
+        "mobile": "Mobile",
+        "age": "Age",
+        "applied": "Applied",
+        "status": "Status"
+      },
+      "empty": "No applications yet",
+      "emptyHint": "They appear here when someone applies from your website. Set the \"Admission open\" year in School settings to show the button.",
+      "emptyFiltered": "No applications match",
+      "tryAgain": "Try again",
+      "subtitle": "Class: {class} · Admission {year} · applied {date}",
+      "statusTitle": "Status",
+      "student": "Student",
+      "family": "Parents and guardian",
+      "born": "{date} (age {age})",
+      "fields": {
+        "nameBn": "Name (Bangla)",
+        "dateOfBirth": "Date of birth",
+        "gender": "Gender",
+        "religion": "Religion",
+        "birthRegNo": "Birth reg. no.",
+        "previousSchool": "Previous school",
+        "father": "Father",
+        "mother": "Mother",
+        "mobile": "Mobile",
+        "email": "Email",
+        "address": "Address"
+      },
+      "call": "Call guardian",
+      "print": "Print",
+      "printTitle": "Application for admission"
     }
   },
   "marketing": {
@@ -5583,7 +5657,7 @@
         "title": "Go live on your own address",
         "body": "We set up your institution with you and train your staff."
       },
-      "other": "Other ways to reach us",
+      "other": "Address",
       "formTitle": "Send us a message",
       "formBody": "We'll call you back on the number you give.",
       "form": {
@@ -5964,7 +6038,6 @@
       "labelNoYear": "Admission",
       "intro": "Fill in the student's details and how to reach the family. {school} will contact you about the next steps.",
       "back": "Back to the homepage",
-      "previewNote": "This form is a preview: what you fill in is not sent to the school yet. To apply now, please contact the school.",
       "student": "Student",
       "studentHint": "As written on the birth registration certificate.",
       "family": "Parents and guardian",
@@ -5990,26 +6063,16 @@
       "badEmail": "Enter an email address like name@example.com",
       "requiredNote": "Required",
       "submit": "Submit application",
-      "sentTitle": "Application filled in for {name}",
-      "sentPreview": "This is a preview, so nothing has been sent to the school yet. Please contact the school to complete the admission.",
+      "sentTitle": "Application sent for {name}",
       "another": "Fill in another",
       "home": "Back to the homepage",
-      "classes": {
-        "play": "Play",
-        "nursery": "Nursery",
-        "kg": "KG",
-        "class1": "Class 1",
-        "class2": "Class 2",
-        "class3": "Class 3",
-        "class4": "Class 4",
-        "class5": "Class 5",
-        "class6": "Class 6",
-        "class7": "Class 7",
-        "class8": "Class 8",
-        "class9": "Class 9",
-        "class10": "Class 10",
-        "hsc1": "HSC 1st year"
-      }
+      "closedTitle": "Admission is not open right now",
+      "closedText": "Please contact {school} to ask when applications open.",
+      "classPlaceholder": "e.g. Class 6",
+      "sending": "Sending…",
+      "alreadyApplied": "The school already has an application for this student.",
+      "tooMany": "Too many applications have been sent from your network. Try again in an hour.",
+      "sentText": "{school} will contact you on {phone} about the next steps."
     },
     "stats": {
       "students": "Students",

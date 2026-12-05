@@ -33,6 +33,8 @@ model TeacherProfile {
   specialization String?
   gender         Gender?
   photo          String?
+  // a picture of the teacher's signature, printed where they sign (shared/signatures.ts)
+  signature      String?
   nid            String?
 
   status TeacherStatus @default(ACTIVE)

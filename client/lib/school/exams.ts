@@ -4,6 +4,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { httpClient } from "@/lib/api/httpClient";
 import type { ApiResponse } from "@/lib/api/types";
 import type { AcademicTrack } from "@/lib/school/academicYears";
+import type { PrintSchool } from "@/lib/school/payroll";
 
 // Mirrors server/src/app/modules/exam. Each class of an exam moves through
 // ROUTINE -> MARKS_ENTRY -> PUBLISHED on its own. Prisma Decimals arrive as strings.
@@ -113,6 +114,10 @@ export type ClassSubjectOption = {
 };
 
 export type ExamRoutine = {
+  // the heading of the printed routine
+  school: PrintSchool | null;
+  // the head teacher and principal who sign it; null = no teacher holds the title
+  signers: Record<"HEAD_TEACHER" | "PRINCIPAL", { nameEn: string; nameBn: string; signature: string | null } | null>;
   exam: { id: string; type: ExamType; nameEn: string | null; nameBn: string | null; academicYearId: string };
   class: { id: string; name: string; numericLevel: number };
   status: ExamClassStatus;

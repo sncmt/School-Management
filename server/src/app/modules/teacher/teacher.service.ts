@@ -216,8 +216,8 @@ const getTeachers = async (schoolId: string, query: ListTeachersQuery) => {
   ]);
 
   return {
-    // the stored photo keys as signed links
-    items: await Promise.all(items.map((teacher) => withFileUrls(teacher, ["photo"]))),
+    // the stored photo keys as signed links; signatures are only given on a teacher's own page
+    items: await Promise.all(items.map(async (teacher) => ({ ...(await withFileUrls(teacher, ["photo"])), signature: null }))),
     meta: { page: query.page, limit: query.limit, total, totalPages: Math.ceil(total / query.limit) },
   };
 };
@@ -229,7 +229,7 @@ const getTeacherById = async (schoolId: string, teacherId: string, query: YearQu
   ]);
 
   const assignments = year ? await loadAssignments(teacher, yearIds) : null;
-  return { ...(await withFileUrls(teacher, ["photo"])), academicYear: year, academicYears: years, assignments };
+  return { ...(await withFileUrls(teacher, ["photo", "signature"])), academicYear: year, academicYears: years, assignments };
 };
 
 // -------------------------------------------------------------------- update
@@ -315,7 +315,7 @@ const deactivateTeacher = async (schoolId: string, teacherId: string, data: Deac
 
 // ---------------------------------------------------------- the teacher's own
 
-const getMyProfile = async (auth: Auth) => withFileUrls(await findMyProfile(auth), ["photo"]);
+const getMyProfile = async (auth: Auth) => withFileUrls(await findMyProfile(auth), ["photo", "signature"]);
 
 const getMyAssignments = async (auth: Auth, query: YearQuery) => {
   const teacher = await findMyProfile(auth);
@@ -402,7 +402,7 @@ const setPhoto = async (schoolId: string, teacherId: string, upload: Buffer) => 
   await putFile(key, image.body, image.contentType);
   const updated = await prisma.teacherProfile.update({ where: { id: teacherId }, data: { photo: key }, include: teacherInclude });
   await deleteFile(teacher.photo);
-  return withFileUrls(updated, ["photo"]);
+  return withFileUrls(updated, ["photo", "signature"]);
 };
 
 const removePhoto = async (schoolId: string, teacherId: string) => {
@@ -412,9 +412,32 @@ const removePhoto = async (schoolId: string, teacherId: string) => {
   return updated;
 };
 
+// --------------------------------------------------------------- signature
+
+/* Stores a new signature picture and drops the old one. Always in the private bucket. */
+const setSignature = async (schoolId: string, teacherId: string, upload: Buffer) => {
+  const teacher = await findTeacher(schoolId, teacherId);
+  const image = await processImage(upload, "signature");
+  const key = fileKey(`schools/${schoolId}/teachers/${teacherId}`, "signature", image.extension);
+
+  await putFile(key, image.body, image.contentType);
+  const updated = await prisma.teacherProfile.update({ where: { id: teacherId }, data: { signature: key }, include: teacherInclude });
+  await deleteFile(teacher.signature);
+  return withFileUrls(updated, ["photo", "signature"]);
+};
+
+const removeSignature = async (schoolId: string, teacherId: string) => {
+  const teacher = await findTeacher(schoolId, teacherId);
+  const updated = await prisma.teacherProfile.update({ where: { id: teacherId }, data: { signature: null }, include: teacherInclude });
+  await deleteFile(teacher.signature);
+  return withFileUrls(updated, ["photo", "signature"]);
+};
+
 export const TeacherService = {
   setPhoto,
   removePhoto,
+  setSignature,
+  removeSignature,
   createTeacher,
   getTeachers,
   getTeacherById,

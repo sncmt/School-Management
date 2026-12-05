@@ -138,6 +138,8 @@ type ScaleReference = {
 
 export type ResultCard = {
   enrollmentId: string;
+  // a signature picture (or null) for each of the settings' signature lines
+  signatureImages?: (string | null)[];
   student: StudentBrief;
   rollNumber: string | null;
   section: { id: string; name: string; isDefault: boolean };

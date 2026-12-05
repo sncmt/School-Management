@@ -284,6 +284,8 @@ const getPublicSite = async (subdomain: string) => {
       status: true,
       slides: { select: { id: true, image: true, caption: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] },
       admissionInfo: { select: { requirements: true, dates: true, fees: true, openYear: true } },
+      // what the admission form offers to apply for
+      classes: { select: { id: true, name: true }, orderBy: [{ track: "asc" }, { numericLevel: "asc" }, { name: "asc" }] },
       about: {
         select: {
           body: true,

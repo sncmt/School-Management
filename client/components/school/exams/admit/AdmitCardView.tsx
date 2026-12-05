@@ -4,6 +4,7 @@ import { UserRound } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { SignatureImage } from "@/components/school/SignatureImage";
 import { useLocalizedName } from "@/lib/i18n/names";
 import type { AdmitCard, AdmitCardSheet } from "@/lib/school/admitCards";
 import { fatherOf, motherOf } from "@/lib/school/students";
@@ -111,9 +112,10 @@ export function AdmitCardView({ sheet, card }: { sheet: Omit<AdmitCardSheet, "ca
       )}
 
       {/* the signatures sit at the foot of the card */}
-      <footer className="mt-auto flex justify-between gap-6 pt-[6mm]">
+      <footer className="mt-auto flex justify-between gap-6 pt-[7mm]">
         {sheet.signatures.map((label, i) => (
-          <div key={i} className="min-w-[38mm] border-t border-neutral-500 pt-0.5 text-center text-[11.5px] text-neutral-700">
+          <div key={i} className="relative min-w-[38mm] border-t border-neutral-500 pt-0.5 text-center text-[11.5px] text-neutral-700">
+            <SignatureImage src={card.signatureImages?.[i]} className="h-[7mm]" />
             {label}
           </div>
         ))}

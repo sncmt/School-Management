@@ -5,6 +5,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { useLocalizedName } from "@/lib/i18n/names";
 import type { ResultCard, ResultCards } from "@/lib/school/results";
 import { cn } from "@/lib/utils";
+import { SignatureImage } from "@/components/school/SignatureImage";
 import { fatherOf, motherOf } from "@/lib/school/students";
 
 /*
@@ -268,7 +269,8 @@ export function ResultCardView({ data, card }: { data: Omit<ResultCards, "cards"
           style={{ gridTemplateColumns: `repeat(${s.signatures.length}, minmax(0, 1fr))` }}
         >
           {s.signatures.map((label, i) => (
-            <div key={i} className="border-t border-neutral-500 pt-1 text-neutral-700">
+            <div key={i} className="relative border-t border-neutral-500 pt-1 text-neutral-700">
+              <SignatureImage src={card.signatureImages?.[i]} className={compact ? "h-6" : "h-9"} />
               {label}
             </div>
           ))}

@@ -36,7 +36,9 @@ import { useLocalizedName } from "@/lib/i18n/names";
 import { useErrorMessage } from "@/lib/i18n/useErrorMessage";
 import {
   useRemoveTeacherPhoto,
+  useRemoveTeacherSignature,
   useSetTeacherPhoto,
+  useSetTeacherSignature,
   useTeacher,
   useTeacherLeaves,
   useUpdateTeacher,
@@ -100,6 +102,8 @@ function Detail({ teacher }: { teacher: TeacherDetail }) {
   const update = useUpdateTeacher();
   const setPhoto = useSetTeacherPhoto();
   const removePhoto = useRemoveTeacherPhoto();
+  const setSignature = useSetTeacherSignature();
+  const removeSignature = useRemoveTeacherSignature();
 
   const tDelete = useTranslations("deletes.teacher");
   const router = useRouter();
@@ -240,6 +244,19 @@ function Detail({ teacher }: { teacher: TeacherDetail }) {
             onUpload={(file, onProgress) => setPhoto.mutateAsync({ teacherId: teacher.id, file, onProgress })}
             onRemove={() => removePhoto.mutateAsync(teacher.id)}
           />
+        </InfoCard>
+
+        <InfoCard title={t("signature")}>
+          <ImageUpload
+            imageUrl={teacher.signature}
+            size={112}
+            alt={teacherName}
+            disabled={!actions.photo}
+            messages={{ saved: t("signatureSaved"), removed: t("signatureRemoved") }}
+            onUpload={(file, onProgress) => setSignature.mutateAsync({ teacherId: teacher.id, file, onProgress })}
+            onRemove={() => removeSignature.mutateAsync(teacher.id)}
+          />
+          <p className="text-xs text-muted-foreground">{t("signatureHint")}</p>
         </InfoCard>
 
         <InfoCard title={teacher.academicYear ? t("sections.assignments", { year: teacher.academicYear.name }) : t("dutiesTitle")}>

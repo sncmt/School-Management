@@ -1,0 +1,49 @@
+// where the school is with an application
+enum AdmissionApplicationStatus {
+  NEW
+  CONTACTED
+  ADMITTED
+  REJECTED
+}
+
+/**
+ * An application sent from the school's public admission form (no login). Only the school's
+ * super admin reads them. It is not a student: admitting the child is done in Students.
+ */
+model AdmissionApplication {
+  id       String @id @default(cuid())
+  schoolId String
+  school   School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  // the school's "Admission open" year when it was sent ("2027", "2027-28")
+  year String
+
+  // the class applied for: the school's class, and its name as it was then (kept if the class
+  // is deleted; typed by the applicant when the school has no classes set up)
+  classId   String?
+  class     SchoolClass? @relation(fields: [classId], references: [id], onDelete: SetNull)
+  className String
+
+  nameEn         String
+  nameBn         String?
+  dateOfBirth    DateTime  @db.Date
+  gender         Gender
+  religion       Religion?
+  birthRegNo     String?
+  previousSchool String?
+
+  fatherName    String
+  motherName    String
+  guardianPhone String // +8801XXXXXXXXX
+  email         String?
+  address       String
+
+  status AdmissionApplicationStatus @default(NEW)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([schoolId, createdAt])
+  @@index([schoolId, status])
+  @@index([classId])
+}

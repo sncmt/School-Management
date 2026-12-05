@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Award, CalendarRange, MoreHorizontal, PencilLine, Pencil, Plus, Tag, Trash2, Undo2, Unlock } from "lucide-react";
+import { ArrowLeft, Award, CalendarRange, MoreHorizontal, PencilLine, Pencil, Plus, Printer, Tag, Trash2, Undo2, Unlock } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -48,6 +48,7 @@ import { DeleteExamDialog, type ExamDeleteTarget } from "./DeleteExamDialog";
 import { ExamClassDialog, type ExamClassTarget } from "./ExamClassDialog";
 import { ExamFormDialog } from "./ExamFormDialog";
 import { ExamRoutineDialog, type RoutineTarget } from "./ExamRoutineDialog";
+import { ExamRoutinePrintDialog, type RoutinePrintTarget } from "./ExamRoutinePrintDialog";
 
 const STATUS_VARIANT: Record<ExamClassStatus, "outline" | "secondary" | "default"> = {
   ROUTINE: "outline",
@@ -193,6 +194,7 @@ function ExamDetail({
   const [addingClasses, setAddingClasses] = useState(false);
   const [deleting, setDeleting] = useState<ExamDeleteTarget | null>(null);
   const [routine, setRoutine] = useState<RoutineTarget | null>(null);
+  const [printing, setPrinting] = useState<RoutinePrintTarget | null>(null);
   const [classEdit, setClassEdit] = useState<ExamClassTarget | null>(null);
 
   if (isPending) return <Skeleton className="h-64" />;
@@ -326,6 +328,24 @@ function ExamDetail({
                     <Button variant="outline" size="sm" onClick={() => setRoutine({ examId, classId: c.class.id, className: c.class.name })}>
                       <CalendarRange /> {t("routine")}
                     </Button>
+                    {c._count.subjects > 0 && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          setPrinting({
+                            examId,
+                            classId: c.class.id,
+                            className: c.class.name,
+                            examName: classExamName(exam, c),
+                            yearName: exam.academicYear.name,
+                            track: exam.academicYear.track ?? "SCHOOL",
+                          })
+                        }
+                      >
+                        <Printer /> {t("printRoutine")}
+                      </Button>
+                    )}
                     {c.status === "MARKS_ENTRY" && (
                       <Button size="sm" onClick={() => onEnterMarks(examId, c.class.id)}>
                         <PencilLine /> {t("enterMarks")}
@@ -372,7 +392,8 @@ function ExamDetail({
       <ExamFormDialog open={editing} exam={exam} onClose={() => setEditing(false)} />
       <AddClassesDialog exam={addingClasses ? exam : null} onClose={() => setAddingClasses(false)} />
       <ExamRoutineDialog target={routine} canEdit={canManage} onClose={() => setRoutine(null)} />
-      <ExamClassDialog target={classEdit} onClose={() => setClassEdit(null)} />
+      <ExamRoutinePrintDialog target={printing} onClose={() => setPrinting(null)} />
+      <ExamClassDialog target={classEdit}onClose={() => setClassEdit(null)} />
       <DeleteExamDialog target={deleting} onClose={() => setDeleting(null)} onDeleted={onBack} />
     </div>
   );

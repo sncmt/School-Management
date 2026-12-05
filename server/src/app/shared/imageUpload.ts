@@ -46,6 +46,7 @@ const ACCEPTED = new Set(["jpeg", "png", "webp", "gif", "avif", "tiff"]);
  *   slide    its own shape, at most 1920 px on the longer side (full width behind the homepage hero)
  *   about    1200 x 900 (4 : 3), cropped the same way (beside the homepage's about text)
  *   gallery  its own shape, at most 1600 px on the longer side
+ *   signature  the blank border cut off, then at most 600 x 200 px, transparency kept
  */
 const PRESETS = {
   logo: (image: Sharp) => image.resize(512, 512, { fit: "inside", withoutEnlargement: true }).webp({ quality: 85 }),
@@ -54,6 +55,7 @@ const PRESETS = {
   slide: (image: Sharp) => image.resize(1920, 1920, { fit: "inside", withoutEnlargement: true }).webp({ quality: 80 }),
   about: (image: Sharp) => image.resize(1200, 900, { fit: "cover", position: "attention" }).webp({ quality: 80 }),
   gallery: (image: Sharp) => image.resize(1600, 1600, { fit: "inside", withoutEnlargement: true }).webp({ quality: 80 }),
+  signature: (image: Sharp) => image.trim().resize(600, 200, { fit: "inside", withoutEnlargement: true }).webp({ quality: 90 }),
 } as const;
 
 export type ImagePreset = keyof typeof PRESETS;

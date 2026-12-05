@@ -3,6 +3,7 @@ import type { Prisma } from "../../../../generated/prisma/client";
 import { prisma } from "../../../../lib/prisma";
 import { AppError } from "../../errorHandler/AppError";
 import { fileUrl } from "../../shared/storage";
+import { headSignatures, titleOf } from "../../shared/signatures";
 import { requireYear, trackOfSection } from "../../shared/academicYears";
 import { isBangla } from "../../shared/names";
 import { idCardSettingsSchema, legacyIdCardTextSchema, type IdCardSettings, type IdCardsQuery } from "./idCard.validation";
@@ -61,6 +62,16 @@ const saveSettings = async (schoolId: string, userId: string, data: IdCardSettin
   return getSettings(schoolId);
 };
 
+/* The head's signature for the back's signature line, in each language's label. */
+const signatureImages = async (schoolId: string, settings: Required<IdCardSettings>) => {
+  const heads = await headSignatures(schoolId);
+  const of = (label: string) => {
+    const signer = titleOf(label)?.signer;
+    return signer === "HEAD_TEACHER" || signer === "PRINCIPAL" ? heads[signer] : null;
+  };
+  return { EN: of(settings.signatureLabelEn), BN: of(settings.signatureLabelBn) };
+};
+
 const roll = (r: string | null) => (r && /^\d+$/.test(r) ? Number(r) : Number.MAX_SAFE_INTEGER);
 
 const getCards = async (schoolId: string, query: IdCardsQuery) => {
@@ -111,7 +122,7 @@ const getCards = async (schoolId: string, query: IdCardsQuery) => {
   );
 
   return {
-    school: school && { ...school, logo: await fileUrl(school.logo) },
+    school: school && { ...school, logo: await fileUrl(school.logo), signatureImages: await signatureImages(schoolId, settings) },
     settings,
     academicYear: year,
     cards,
@@ -125,7 +136,7 @@ const getSchool = async (schoolId: string) => {
     select: { nameEn: true, nameBn: true, logo: true, address: true, phone: true, email: true, website: true },
   });
   if (!school) throw new AppError("School not found!", httpStatus.NOT_FOUND);
-  return { ...school, logo: await fileUrl(school.logo) };
+  return { ...school, logo: await fileUrl(school.logo), signatureImages: await signatureImages(schoolId, await getSettings(schoolId)) };
 };
 
 export const IdCardService = { getSettings, saveSettings, getCards, getSchool };

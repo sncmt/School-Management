@@ -4,6 +4,7 @@ import { prisma } from "../../../../lib/prisma";
 import { AppError } from "../../errorHandler/AppError";
 import { checkPermission } from "../../middlewares/authorize";
 import { fileUrl } from "../../shared/storage";
+import { signaturesForLines } from "../../shared/signatures";
 import { attendancePercent, findExamClass } from "./examResult.service";
 import { loadExamStudents } from "./examStudents";
 import type { PaperLine } from "./examResult.calc";
@@ -112,6 +113,13 @@ const getCards = async (schoolId: string, query: CardsQuery) => {
     throw new AppError("No published result for this student in this exam", httpStatus.NOT_FOUND);
   }
 
+  const signaturesOf = await signaturesForLines(
+    schoolId,
+    settings.signatures,
+    examClass.exam.academicYear.id,
+    shown.map((r) => r.sectionId),
+  );
+
   const rules = examClass.resultRules as { attendancePeriod?: { from: string; to: string } } | null;
 
   return {
@@ -127,6 +135,8 @@ const getCards = async (schoolId: string, query: CardsQuery) => {
     cards: await Promise.all(
       shown.map(async ({ subjects, student, enrollment, ...r }) => ({
         enrollmentId: r.enrollmentId,
+        // a picture (or null) for each of settings.signatures
+        signatureImages: signaturesOf(r.sectionId),
         student: { ...student, photo: await fileUrl(student.photo) },
         rollNumber: enrollment.rollNumber,
         section: enrollment.section,
