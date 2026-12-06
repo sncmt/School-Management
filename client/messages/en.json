@@ -5651,13 +5651,14 @@
       },
       "step2": {
         "title": "See it working",
-        "body": "We show you around and answer every question."
+        "body": "See how it fits your institution before you decide, with every question answered."
       },
       "step3": {
         "title": "Go live on your own address",
         "body": "We set up your institution with you and train your staff."
       },
       "other": "Address",
+      "viewMap": "View in map",
       "formTitle": "Send us a message",
       "formBody": "We'll call you back on the number you give.",
       "form": {
@@ -5687,6 +5688,7 @@
       "login": "Already with us? Log in on your institution's own address.",
       "loginButton": "Log in",
       "contact": "Contact",
+      "viewMap": "View in map",
       "whatsapp": "WhatsApp",
       "rights": "© {year} {name}. All rights reserved.",
       "made": "Made in Bangladesh",

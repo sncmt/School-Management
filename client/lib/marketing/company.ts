@@ -8,7 +8,7 @@ export const SUPPORT_WHATSAPP = "+8801626567819";
 export const companyContact = {
   phone: process.env.CONTACT_PHONE,
   email: process.env.CONTACT_EMAIL,
-  address: process.env.CONTACT_ADDRESS || "১ম তলা, বি বাড়িয়া মার্কেট, জেল রোড, ব্রাহ্মণবাড়িয়া।",
+  address: process.env.CONTACT_ADDRESS || "১ম তলা, বি বাড়িয়া মার্কেট, জেল রোড, ব্রাহ্মানবাড়িয়া সদর-৩৪০০",
   // the homepage's WhatsApp button (CONTACT_WHATSAPP replaces it)
   whatsapp: process.env.CONTACT_WHATSAPP || SUPPORT_WHATSAPP,
 };

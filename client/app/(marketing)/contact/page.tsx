@@ -6,7 +6,12 @@ import { ContactForm } from "@/components/marketing/ContactForm";
 import { HP_PAGE } from "@/components/marketing/MarketingHeader";
 import { RevealOnScroll } from "@/components/marketing/RevealOnScroll";
 import { WhatsAppGlyph } from "@/components/marketing/WhatsAppGlyph";
-import { companyContact, displayPhone, localPhone, whatsappLink } from "@/lib/marketing/company";
+import {
+  companyContact,
+  displayPhone,
+  localPhone,
+  whatsappLink,
+} from "@/lib/marketing/company";
 import { chosenPlan } from "@/lib/marketing/packages";
 import { headIn } from "@/lib/marketing/reveal";
 import { getPublicPackages } from "@/lib/marketing/packages.server";
@@ -14,7 +19,11 @@ import { getPublicPackages } from "@/lib/marketing/packages.server";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("marketing.contact");
   // one address for search engines, whichever package or billing the link carries
-  return { title: t("metaTitle"), description: t("subtitle"), alternates: { canonical: "/contact" } };
+  return {
+    title: t("metaTitle"),
+    description: t("subtitle"),
+    alternates: { canonical: "/contact" },
+  };
 }
 
 /*
@@ -24,7 +33,11 @@ export async function generateMetadata(): Promise<Metadata> {
  * left, and the form on a white card on the right (under them on a narrow screen). A package card's
  * button links here with its package already chosen (?package=STANDARD&billing=YEARLY).
  */
-export default async function ContactPage({ searchParams }: { searchParams: Promise<{ package?: string; billing?: string }> }) {
+export default async function ContactPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ package?: string; billing?: string }>;
+}) {
   const [t, tFloating, packages, query] = await Promise.all([
     getTranslations("marketing.contact"),
     getTranslations("marketing.floating"),
@@ -35,7 +48,10 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
   const chat = whatsappLink(whatsapp, tFloating("whatsappText"));
 
   return (
-    <section aria-labelledby="contact-title" className="hp-sans hp-hero relative overflow-hidden">
+    <section
+      aria-labelledby="contact-title"
+      className="hp-sans hp-hero relative overflow-hidden"
+    >
       <div className={`${HP_PAGE} relative pt-12 pb-16 sm:pt-16 sm:pb-24`}>
         <RevealOnScroll className="mx-auto mb-10 max-w-[820px] text-center sm:mb-12">
           <p
@@ -55,7 +71,9 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
           >
             {t("title")}
           </h1>
-          <p {...headIn(2, "text-lg leading-[1.65] text-hp-quiet sm:text-xl")}>{t("subtitle")}</p>
+          <p {...headIn(2, "text-lg leading-[1.65] text-hp-quiet sm:text-xl")}>
+            {t("subtitle")}
+          </p>
         </RevealOnScroll>
 
         <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:gap-14">
@@ -68,8 +86,15 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
                 </span>
                 {t("whatsapp.title")}
               </p>
-              <p className="mt-2.5 text-base leading-[1.6] text-hp-quiet">{t("whatsapp.body")}</p>
-              <a href={chat} target="_blank" rel="noopener noreferrer" className="mt-4 block text-[28px] leading-none font-bold text-hp-deep tabular-nums hover:underline">
+              <p className="mt-2.5 text-base leading-[1.6] text-hp-quiet">
+                {t("whatsapp.body")}
+              </p>
+              <a
+                href={chat}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 block text-[28px] leading-none font-bold text-hp-deep tabular-nums hover:underline"
+              >
                 {displayPhone(whatsapp)}
               </a>
               <a
@@ -85,14 +110,22 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
 
             {/* a real order: send, see it working, go live */}
             <div>
-              <h2 className="text-xl font-bold text-hp-deep">{t("stepsTitle")}</h2>
+              <h2 className="text-xl font-bold text-hp-deep">
+                {t("stepsTitle")}
+              </h2>
               <ol className="mt-5 grid gap-5">
                 {(["step1", "step2", "step3"] as const).map((key, i) => (
                   <li key={key} className="flex gap-4">
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-hp-wash text-base font-bold text-hp-brand-ink tabular-nums">{i + 1}</span>
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-hp-wash text-base font-bold text-hp-brand-ink tabular-nums">
+                      {i + 1}
+                    </span>
                     <span>
-                      <span className="block text-[17px] font-semibold text-hp-ink">{t(`${key}.title`)}</span>
-                      <span className="mt-1 block text-base leading-[1.6] text-hp-quiet">{t(`${key}.body`)}</span>
+                      <span className="block text-[17px] font-semibold text-hp-ink">
+                        {t(`${key}.title`)}
+                      </span>
+                      <span className="mt-1 block text-base leading-[1.6] text-hp-quiet">
+                        {t(`${key}.body`)}
+                      </span>
                     </span>
                   </li>
                 ))}
@@ -105,14 +138,20 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
                 <ul className="mt-4 grid gap-3 text-base">
                   {phone && (
                     <Way icon={<Phone className="size-[18px]" />}>
-                      <a href={`tel:${phone}`} className="tabular-nums hover:underline">
+                      <a
+                        href={`tel:${phone}`}
+                        className="tabular-nums hover:underline"
+                      >
                         {localPhone(phone)}
                       </a>
                     </Way>
                   )}
                   {email && (
                     <Way icon={<Mail className="size-[18px]" />}>
-                      <a href={`mailto:${email}`} className="break-all hover:underline">
+                      <a
+                        href={`mailto:${email}`}
+                        className="break-all hover:underline"
+                      >
                         {email}
                       </a>
                     </Way>
@@ -120,6 +159,14 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
                   {address && (
                     <Way icon={<MapPin className="size-[18px]" />}>
                       <span className="whitespace-pre-line">{address}</span>
+                      <a
+                        href="https://maps.app.goo.gl/nSrnGGZEUfHrWKh37"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-1 block font-semibold text-hp-brand-ink hover:underline"
+                      >
+                        {t("viewMap")}
+                      </a>
                     </Way>
                   )}
                 </ul>
@@ -129,9 +176,16 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
 
           {/* the form, first on a narrow screen */}
           <div className="rounded-[20px] border border-hp-hair bg-white p-5 shadow-[0_30px_60px_-36px_oklch(0.3_0.08_200/0.35)] sm:p-8 max-lg:order-1">
-            <h2 className="text-2xl font-bold text-hp-deep">{t("formTitle")}</h2>
-            <p className="mt-1.5 mb-6 text-base text-hp-quiet">{t("formBody")}</p>
-            <ContactForm packages={packages} plan={chosenPlan(packages, query.package, query.billing)} />
+            <h2 className="text-2xl font-bold text-hp-deep">
+              {t("formTitle")}
+            </h2>
+            <p className="mt-1.5 mb-6 text-base text-hp-quiet">
+              {t("formBody")}
+            </p>
+            <ContactForm
+              packages={packages}
+              plan={chosenPlan(packages, query.package, query.billing)}
+            />
           </div>
         </div>
       </div>
@@ -143,7 +197,10 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
 function Way({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
     <li className="flex items-start gap-3 text-hp-ink">
-      <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-hp-wash text-hp-brand-ink">
+      <span
+        aria-hidden
+        className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-hp-wash text-hp-brand-ink"
+      >
         {icon}
       </span>
       <span className="pt-1">{children}</span>
