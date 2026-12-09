@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import Image from "next/image";
 import QRCode from "qrcode";
 import type { CSSProperties, ReactNode } from "react";
-import logo from "@/assets/sncmt-logo.png";
+import logo from "@/assets/sncmt-logo.svg";
 import s from "@/components/marketing/AppPage.module.css";
 import { HP_PAGE } from "@/components/marketing/MarketingHeader";
 import { RevealOnScroll } from "@/components/marketing/RevealOnScroll";

@@ -9,8 +9,8 @@
 
 .section {
   position: relative;
-  padding: clamp(64px, 9vw, 112px) 0;
-  background: var(--hp-mist);
+  padding: clamp(32px, 4.5vw, 56px) 0 clamp(64px, 9vw, 112px);
+  background: #fff;
   border-block: 1px solid var(--hp-foam);
   scroll-margin-top: 68px;
 }
@@ -21,28 +21,29 @@
 }
 .head h2 {
   margin: 0 0 14px;
-  font-size: clamp(30px, 4vw, 50px);
+  font-size: clamp(28px, 3.5vw, 40px);
   line-height: 1.1;
   letter-spacing: -0.035em;
-  font-weight: 800;
+  font-weight: 400;
   color: var(--hp-t900);
   text-wrap: balance;
 }
 :lang(bn) .head h2 {
   line-height: 1.3;
   letter-spacing: 0;
-  font-weight: 700;
+  font-weight: 400;
 }
 .head > p {
   margin: 0 0 26px;
-  font-size: clamp(17px, 1.5vw, 19.5px);
+  font-size: clamp(15px, 1.2vw, 17px);
+  font-weight: 400;
   line-height: 1.65;
   color: oklch(0.42 0.03 190);
 }
 .saving {
   margin: 12px 0 0;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 400;
   color: #047857;
 }
 
@@ -118,7 +119,7 @@
   text-align: center;
 }
 .unavailable a {
-  font-weight: 700;
+  font-weight: 400;
   color: var(--hp-t700);
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -235,7 +236,7 @@
 .face h3 {
   margin: 16px 0 2px;
   font-size: 24px;
-  font-weight: 800;
+  font-weight: 400;
   letter-spacing: -0.02em;
   color: var(--hp-t900);
 }
@@ -263,13 +264,13 @@
   display: inline-block;
   font-size: 40px;
   line-height: 1.05;
-  font-weight: 800;
+  font-weight: 400;
   letter-spacing: -0.02em;
   color: var(--hp-t900);
   font-variant-numeric: tabular-nums;
 }
 :lang(bn) .amount {
-  font-weight: 700;
+  font-weight: 400;
   letter-spacing: 0;
 }
 .words .amount {
@@ -287,11 +288,11 @@
   color: oklch(0.45 0.03 190);
 }
 .whenStrong {
-  font-weight: 700;
+  font-weight: 400;
   color: #047857;
 }
 .custom .when {
-  font-weight: 600;
+  font-weight: 400;
   color: #8a5a12;
 }
 .points {
@@ -327,7 +328,7 @@
   margin-top: auto;
   border-radius: 16px;
   font-size: 16.5px;
-  font-weight: 700;
+  font-weight: 400;
   color: var(--ink);
   background: #fff;
   border: 2px solid color-mix(in oklch, var(--ink) 35%, #fff);

@@ -1,12 +1,14 @@
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { FEATURE_AREAS, areaColours } from "@/components/marketing/featureAreas";
+import cards from "@/components/marketing/FeatureCard.module.css";
+import { FEATURE_AREAS } from "@/components/marketing/featureAreas";
 import { HP_PAGE } from "@/components/marketing/MarketingHeader";
 import { RevealOnScroll } from "@/components/marketing/RevealOnScroll";
 import { headIn } from "@/lib/marketing/reveal";
 import { contactHref } from "@/lib/marketing/packages";
+import { FeatureCard } from "@/components/marketing/FeatureCard";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("marketing.featuresPage");
@@ -16,9 +18,8 @@ export async function generateMetadata(): Promise<Metadata> {
 const FOCUS = "focus-visible:ring-2 focus-visible:ring-hp-brand focus-visible:ring-offset-2 focus-visible:outline-none";
 
 /*
- * Every feature (sncmt.com/features), by the part of the school it serves: the homepage's six areas
- * as clay cards, two across, each with its full list. Each area is an anchor (#attendance, #fees...),
- * so a homepage card's link lands on its own part.
+ * Every feature (sncmt.com/features): all the areas in featureAreas as the homepage's cards, three
+ * across. Each card is an anchor (#attendance, #fees...), so a link can land on its own part.
  */
 export default async function FeaturesPage() {
   const [t, tf] = await Promise.all([getTranslations("marketing.featuresPage"), getTranslations("marketing.features")]);
@@ -53,38 +54,12 @@ export default async function FeaturesPage() {
         </RevealOnScroll>
       </section>
 
-      <section className="bg-hp-mist py-14 sm:py-20">
-        <div className={`${HP_PAGE} grid gap-5 md:grid-cols-2`}>
+      <section className="bg-[#eaf5f2] py-14 sm:py-20">
+        <RevealOnScroll className={`${HP_PAGE} ${cards.grid}`}>
           {FEATURE_AREAS.map((area, i) => (
-            <article
-              key={area.id}
-              id={area.id}
-              style={areaColours(area, i)}
-              className="scroll-mt-[88px] rounded-[28px] border-2 border-[#E3F4F1] bg-white p-6 shadow-[0_22px_40px_-24px_oklch(0.45_0.08_185/0.45),inset_0_2px_0_#fff,inset_0_-5px_0_oklch(0.6_0.06_185/0.07)] target:border-[color-mix(in_oklch,var(--ink)_40%,#fff)] sm:p-7"
-            >
-              <div className="flex items-center gap-4">
-                <span className="flex size-14 shrink-0 items-center justify-center rounded-[20px] bg-[var(--tint)] text-[var(--ink)] shadow-[inset_0_3px_0_rgb(255_255_255/0.75),inset_0_-5px_0_rgb(0_0_0/0.06)]">
-                  <area.Icon aria-hidden className="size-7" strokeWidth={1.9} />
-                </span>
-                <div>
-                  <p className="text-[14.5px] font-bold text-[var(--ink)]">{tf(`groups.${area.id}.title`)}</p>
-                  <h2 className="text-[22px] leading-[1.3] font-extrabold tracking-[-0.02em] text-[var(--hp-t900)] [:lang(bn)_&]:font-bold [:lang(bn)_&]:tracking-normal">
-                    {tf(`groups.${area.id}.headline`)}
-                  </h2>
-                </div>
-              </div>
-              <p className="mt-4 text-base leading-[1.65] text-[oklch(0.42_0.03_190)]">{tf(`groups.${area.id}.body`)}</p>
-              <ul className="mt-4 grid gap-2.5 text-base text-[var(--hp-t900)]">
-                {area.items.map((item) => (
-                  <li key={item} className="flex items-start gap-2.5 leading-[1.45]">
-                    <Check aria-hidden className="mt-0.5 size-[18px] shrink-0 text-[var(--ink)]" strokeWidth={2.6} />
-                    {tf(item)}
-                  </li>
-                ))}
-              </ul>
-            </article>
+            <FeatureCard key={area.id} area={area} index={i} anchor />
           ))}
-        </div>
+        </RevealOnScroll>
         <p className={`${HP_PAGE} mt-8 text-center text-[15px] text-[oklch(0.45_0.03_190)]`}>{tf("foot")}</p>
       </section>
     </div>

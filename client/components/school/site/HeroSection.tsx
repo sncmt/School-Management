@@ -6,7 +6,7 @@ import { publicSchoolRoutes } from "@/lib/auth/routes";
 import { hasAbout, type SchoolSite } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { HeroStage } from "./HeroStage";
-import { siteFocus, splitName } from "./siteStyles";
+import { siteFocus } from "./siteStyles";
 
 // the hero's words rise in turn as the page opens (hp-rise in globals.css; none with less motion)
 // two steps in, so the header leads
@@ -31,7 +31,6 @@ export async function HeroSection({ school, name }: { school: SchoolSite; name: 
     .filter(Boolean);
   const openYear = school.admission.openYear.trim();
   const explore = hasAbout(school.about) ? "#about" : "#notices";
-  const [first, second] = splitName(name);
 
   // the slides, else the about photo, else up to three gallery photos
   const slides =
@@ -65,15 +64,9 @@ export async function HeroSection({ school, name }: { school: SchoolSite; name: 
         </div>
       )}
 
-      <h1 style={step(1)} className="hp-rise text-[32px] leading-[1.2] font-extrabold text-brand-ink sm:text-[42px] sm:leading-[1.2] lg:text-[42px] lg:leading-[0.9]">
-        {first}
-        {second && (
-          <>
-            <br />
-            {second}
-          </>
-        )}
-      </h1>
+      <h1 style={step(1)} className="hp-rise text-[26px] leading-[1.2] font-extrabold text-brand-ink sm:text-[34px] lg:text-[38px] lg:whitespace-nowrap">
+  {name}
+</h1>
 
       <p style={step(2)} className="hp-rise mt-4 text-base font-medium text-slate-700 sm:text-lg lg:mt-5 lg:text-[18px]">{school.about.tagline || t("tagline")}</p>
 

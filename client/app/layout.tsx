@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Inter, Tinos } from "next/font/google";
+import { Geist_Mono, Inter, Noto_Sans_Bengali, Tinos } from "next/font/google";
 import localFont from "next/font/local";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -31,6 +31,20 @@ const inter = Inter({
   subsets: ["latin"],
   display: "swap",
   preload: false,
+});
+
+// Bangla letters on the marketing site only (.hp-sans); dashboards and school sites keep Anek Bangla
+// Bangla letters on the marketing site only (.hp-sans); dashboards and school sites keep Anek Bangla
+const homeBangla = localFont({
+  src: "./fonts/NotoSansBengali-bengali.woff2",
+  variable: "--font-home-bangla",
+  weight: "100 900",
+  display: "swap",
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [
+    { prop: "unicode-range", value: "U+0951-0952, U+0964-0965, U+0980-09FE, U+200C-200D, U+25CC" },
+  ],
 });
 
 const geistMono = Geist_Mono({
@@ -71,7 +85,7 @@ export default async function RootLayout({
     <html
       lang={locale}
       suppressHydrationWarning
-      className={`${tinos.variable} ${inter.variable} ${geistMono.variable} ${bangla.variable} h-full antialiased`}
+      className={`${tinos.variable} ${inter.variable} ${geistMono.variable} ${bangla.variable} ${homeBangla.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <NextIntlClientProvider>

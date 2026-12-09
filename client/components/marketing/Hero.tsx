@@ -1,4 +1,11 @@
-import { ArrowRight, ChevronDown, Gift, Globe, School, type LucideIcon } from "lucide-react";
+import {
+  ArrowRight,
+  ChevronDown,
+  Gift,
+  Globe,
+  School,
+  type LucideIcon,
+} from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import type { CSSProperties } from "react";
@@ -7,13 +14,14 @@ import { HeroSlider } from "./HeroSlider";
 import { HP_PAGE } from "./MarketingHeader";
 import { ScrollDepth } from "./ScrollDepth";
 
-const FOCUS = "focus-visible:ring-2 focus-visible:ring-hp-brand focus-visible:ring-offset-2 focus-visible:outline-none";
+const FOCUS =
+  "focus-visible:ring-2 focus-visible:ring-hp-brand focus-visible:ring-offset-2 focus-visible:outline-none";
 
 // the entrance order: each step rises a little after the one before (globals.css, .hp-rise)
 const step = (d: number) => ({ "--d": d }) as CSSProperties;
 
 // the two facts, each with its own mark
-const FACTS: [("fact1" | "fact2"), LucideIcon][] = [
+const FACTS: ["fact1" | "fact2", LucideIcon][] = [
   ["fact1", Globe],
   ["fact2", Gift],
 ];
@@ -32,33 +40,45 @@ export async function Hero() {
   const t = await getTranslations("marketing.hero");
 
   return (
-    <section aria-labelledby="hero-title" className="hp-sans hp-hero relative overflow-hidden">
+    <section
+      aria-labelledby="hero-title"
+      className="hp-sans hp-hero relative overflow-hidden"
+    >
       <ScrollDepth />
       <div
         className={`${HP_PAGE} relative grid grid-cols-[minmax(0,1fr)] gap-10 pt-12 pb-14 lg:h-[calc(100svh-69px)] lg:min-h-[520px] lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.2fr)] lg:grid-rows-[minmax(0,1fr)] lg:items-center lg:gap-12 lg:py-[clamp(16px,5vh,64px)]`}
       >
         {/* the words: a size container, so the headline is sized by this column */}
-        <div className="@container">
+        <div className="@container lg:-translate-y-6">
           {/* who it is for: a white card with a teal school mark, so it reads before the headline */}
           <p
             style={step(0)}
-            className="hp-rise inline-flex max-w-full items-center gap-3 rounded-[14px] border border-hp-foam bg-white py-2 pr-4 pl-2 shadow-[0_12px_28px_-20px_rgb(11_53_50/0.55)]"
+            className="hp-rise inline-flex max-w-full items-center gap-2.5 rounded-full border border-hp-hair px-4 py-1.5"
           >
-            <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-[#0f766e] text-white">
-              <School className="size-5" strokeWidth={2} />
+            <span
+              aria-hidden
+              className="size-2 shrink-0 rounded-full bg-hp-brand"
+            />
+            <span className="min-w-0 text-[14px] leading-[1.5] whitespace-pre-line sm:text-[15px]">
+              {t("for")}
             </span>
-            <span className="min-w-0 text-[15px] leading-[1.5] font-semibold whitespace-pre-line text-hp-deep sm:text-[16px]">{t("for")}</span>
           </p>
 
           <h1
             id="hero-title"
-            className="relative z-0 my-[clamp(12px,2.6vh,22px)] text-[length:clamp(30px,min(9.2cqi,8vh),68px)] leading-[1.06] font-extrabold tracking-[-0.035em] text-balance text-hp-deep [:lang(bn)_&]:text-[length:clamp(26px,min(8.4cqi,8.4vh),66px)] [:lang(bn)_&]:leading-[1.18] [:lang(bn)_&]:font-bold [:lang(bn)_&]:tracking-normal"
+            className="relative z-0 my-[clamp(1px,2.6vh,22px)] text-[length:clamp(30px,min(9.2cqi,8vh),68px)] leading-[1.06] tracking-[-0.035em] text-balance text-hp-deep [:lang(bn)_&]:text-[length:clamp(26px,min(8.4cqi,8.4vh),66px)] [:lang(bn)_&]:leading-[1.18] [:lang(bn)_&]:tracking-normal"
           >
-            <span style={step(1)} className="hp-rise inline-block whitespace-nowrap">
+            <span
+              style={step(1)}
+              className="hp-rise inline-block whitespace-nowrap"
+            >
               {t("titleLine1")}
             </span>
             <br />
-            <span style={step(2)} className="hp-rise inline-block whitespace-nowrap">
+            <span
+              style={step(2)}
+              className="hp-rise inline-block whitespace-nowrap"
+            >
               {t.rich("titleLine2", {
                 // the promise in teal, on a gold underline that draws once the line is in
                 em: (chunks) => (
@@ -70,27 +90,36 @@ export async function Hero() {
             </span>
           </h1>
 
-          <p style={step(3)} className="hp-rise mb-[clamp(18px,3.8vh,32px)] max-w-[600px] text-lg leading-[1.55] text-hp-quiet lg:text-[length:clamp(18px,2.9vh,22px)] [:lang(bn)_&]:lg:text-[length:clamp(18px,3vh,23px)]">
+          <p
+            style={step(3)}
+            className="hp-rise mb-[clamp(18px,3.8vh,32px)] max-w-[600px] text-lg font-light leading-[1.55] lg:text-[length:clamp(18px,2.9vh,18px)] [:lang(bn)_&]:lg:text-[length:clamp(15px,2.8vh,18px)]"
+          >
             {t("lead")}
           </p>
 
-          <div style={step(4)} className="hp-rise mb-[clamp(16px,3.8vh,32px)] flex flex-wrap gap-3">
+          <div
+            style={step(4)}
+            className="hp-rise mb-[clamp(16px,3.8vh,32px)] flex flex-wrap gap-3"
+          >
             <Link
               href={contactHref()}
-              className={`inline-flex h-[58px] flex-1 items-center justify-center gap-2 rounded-xl bg-hp-brand px-7 text-lg font-semibold whitespace-nowrap text-white transition-colors hover:bg-hp-brand-ink sm:flex-none ${FOCUS}`}
+              className={`inline-flex h-[52px] flex-1 items-center justify-center gap-2 rounded-xl bg-hp-brand px-7 text-[18px] whitespace-nowrap text-white transition-colors hover:bg-hp-brand-ink sm:flex-none ${FOCUS}`}
             >
               {t("primary")}
               <ArrowRight className="size-[18px]" strokeWidth={2} />
             </Link>
             <a
               href="#pricing"
-              className={`inline-flex h-[58px] flex-1 items-center justify-center rounded-xl border border-hp-hair bg-white px-7 text-lg font-semibold whitespace-nowrap text-hp-ink transition-colors hover:border-[oklch(0.82_0.02_200)] sm:flex-none ${FOCUS}`}
+              className={`inline-flex h-[52px] flex-1 items-center justify-center rounded-xl border border-hp-hair bg-white px-7 text-[18px] whitespace-nowrap text-hp-ink transition-colors hover:border-[oklch(0.82_0.02_200)] sm:flex-none ${FOCUS}`}
             >
               {t("secondary")}
             </a>
           </div>
 
-          <ul style={step(5)} className="hp-rise flex flex-wrap gap-x-5 gap-y-2.5 text-[16.5px] font-medium text-hp-ink">
+          <ul
+            style={step(5)}
+            className="hp-rise flex flex-wrap gap-x-5 gap-y-2.5 text-[16.5px] text-hp-ink"
+          >
             {FACTS.map(([key, Icon]) => (
               <li key={key} className="flex items-center gap-2.5">
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-[9px] border border-hp-hair bg-white text-hp-brand shadow-[0_6px_14px_-10px_oklch(0.3_0.08_200/0.4)]">

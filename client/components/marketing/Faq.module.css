@@ -7,7 +7,7 @@
 
 .section {
   overflow-x: clip;
-  padding: clamp(64px, 9vw, 112px) 0;
+  padding: clamp(32px, 4.5vw, 56px) 0 clamp(64px, 9vw, 112px);
   background: #fff;
   scroll-margin-top: 68px;
 }
@@ -18,7 +18,7 @@
 }
 .head h2 {
   margin: 0 0 14px;
-  font-size: clamp(30px, 3.8vw, 48px);
+  font-size: clamp(28px, 3.5vw, 40px);
   line-height: 1.12;
   letter-spacing: -0.035em;
   font-weight: 800;
@@ -28,13 +28,14 @@
 :lang(bn) .head h2 {
   line-height: 1.3;
   letter-spacing: 0;
-  font-weight: 700;
+  font-weight: 400;
 }
 .head p {
   margin: 0;
-  font-size: clamp(17px, 1.5vw, 19px);
+  font-size: clamp(16px, 1.3vw, 17px);
   line-height: 1.65;
   color: oklch(0.42 0.03 190);
+  font-weight: 400;
 }
 /* the questions in one column in the middle */
 .grid {
@@ -102,7 +103,6 @@
   font: inherit;
   font-size: 18px;
   line-height: 1.4;
-  font-weight: 700;
   text-align: left;
   color: var(--hp-t900);
   cursor: pointer;

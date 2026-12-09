@@ -23,7 +23,7 @@ export async function MarketingHeader() {
     <StickyHeader>
       <div className={s.bar}>
         <Link href="/" className={s.brand}>
-          <Image src={logo} alt="" width={53} height={48} priority className={s.logo} />
+          <Image src={logo} alt="" width={60} height={48} priority className={s.logo} />
           <span className={cn(s.name, s.ent)} style={{ "--e": 0 } as CSSProperties}>
             {t("brand")}
           </span>

@@ -237,7 +237,7 @@ export function HeroSlider() {
 
         {/* a tab per slide (its line fills while it shows), pause, back and next */}
         <div className={s.ctrl}>
-          <div role="tablist" aria-label={t("label")} className={s.tabs} onKeyDown={onTabKey}>
+          {/* <div role="tablist" aria-label={t("label")} className={s.tabs} onKeyDown={onTabKey}>
             {SLIDES.map((slide, i) => (
               <button
                 key={slide.key}
@@ -252,7 +252,7 @@ export function HeroSlider() {
                 className={s.tab}
                 onClick={() => go(i, i > at.current ? 1 : -1)}
               >
-                <span className={s.tabText}>{t(`${slide.key}.tab`)}</span>
+                <span className="sr-only">{t(`${slide.key}.tab`)}</span>
                 <span
                   ref={(el) => {
                     fills.current[i] = el;
@@ -263,12 +263,13 @@ export function HeroSlider() {
                 />
               </button>
             ))}
-          </div>
-          <button type="button" className={s.round} onClick={toggle} aria-label={stopped ? t("play") : t("pause")}>
-            {stopped ? <Play aria-hidden strokeWidth={2} /> : <Pause aria-hidden strokeWidth={2} />}
-          </button>
+          </div> */}
+         
           <button type="button" className={cn(s.round, s.step)} onClick={() => go(at.current - 1, -1)} aria-label={t("prev")}>
             <ChevronLeft aria-hidden strokeWidth={2} />
+          </button>
+           <button type="button" className={s.round} onClick={toggle} aria-label={stopped ? t("play") : t("pause")}>
+            {stopped ? <Play aria-hidden strokeWidth={2} /> : <Pause aria-hidden strokeWidth={2} />}
           </button>
           <button type="button" className={cn(s.round, s.step)} onClick={() => go(at.current + 1, 1)} aria-label={t("next")}>
             <ChevronRight aria-hidden strokeWidth={2} />

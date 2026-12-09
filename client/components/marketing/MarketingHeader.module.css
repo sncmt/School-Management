@@ -209,13 +209,13 @@
   gap: 6px;
   padding: 8px 12px;
   border-radius: 10px;
-  color: var(--hp-quiet);
-  font-size: 18px;
-  font-weight: 500;
+  color: var(--hp-ink);
+  font-size: 16px;
+  font-weight: 400;
   transition: color 0.25s;
 }
 :global(:lang(bn)) .link {
-  font-size: 19px;
+  font-size: 18px;
 }
 .link:hover,
 .link[aria-current] {

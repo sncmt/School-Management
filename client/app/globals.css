@@ -529,7 +529,7 @@
  * packages on Mist, the FAQ on white and the footer on Night teal.
  */
 .hp-sans {
-  font-family: var(--font-inter), var(--font-bangla), system-ui, sans-serif;
+  font-family: var(--font-inter), var(--font-home-bangla), var(--font-bangla), system-ui, sans-serif;
 }
 .hp-hero {
   background: #fff;

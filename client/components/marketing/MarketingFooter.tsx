@@ -50,7 +50,7 @@ export async function MarketingFooter() {
         >
           <Link
             href="/"
-            className="inline-flex items-center gap-3 rounded-md text-[22px] leading-none font-extrabold tracking-[-0.02em] text-white focus-visible:ring-2 focus-visible:ring-[#99f6e4] focus-visible:outline-none"
+            className="inline-flex items-center gap-3 rounded-md text-[22px] leading-none tracking-[-0.02em] text-white focus-visible:ring-2 focus-visible:ring-[#99f6e4] focus-visible:outline-none"
           >
             <Image
               src={logo}
@@ -59,14 +59,14 @@ export async function MarketingFooter() {
               height={44}
               className="h-11 w-auto shrink-0"
             />
-            <span className="translate-y-[3px]">{brand}</span>
+            <span className="translate-y-[3px] font-bold">{brand}</span>
           </Link>
-          <p className="mt-4 max-w-md text-base leading-[1.65] text-[#cfe3df]">
+          <p className="mt-4 max-w-md text-[16px] leading-[1.65] text-[#cfe3df]">
             {t("about")}
           </p>
 
           <h2 className="sr-only">{t("contact")}</h2>
-          <ul className="mt-6 grid gap-3 text-base">
+          <ul className="mt-6 grid gap-3 text-[16px]">
             <Contact
               icon={<WhatsAppGlyph className="size-[18px] text-[#25D366]" />}
             >
@@ -107,7 +107,7 @@ export async function MarketingFooter() {
                     href='https://maps.app.goo.gl/nSrnGGZEUfHrWKh37'
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`${LINK} font-semibold whitespace-nowrap underline`}
+                    className={`${LINK} whitespace-nowrap underline`}
                   >
                     {t("viewMap")}
                   </a>
@@ -124,10 +124,10 @@ export async function MarketingFooter() {
           style={order(1)}
           className="hp-reveal"
         >
-          <h2 id="footer-links" className="mb-4 text-base font-bold text-white">
+          <h2 id="footer-links" className="mb-4 text-[16px] text-white">
             {t("links")}
           </h2>
-          <ul className="grid gap-2.5 text-base">
+          <ul className="grid gap-2.5 text-[16px]">
             {MARKETING_SECTIONS.map((section) => (
               <li key={section}>
                 <a href={sectionHref(section, false)} className={LINK}>
@@ -154,17 +154,17 @@ export async function MarketingFooter() {
 
         {/* institutions already with us */}
         <div data-reveal style={order(2)} className="hp-reveal">
-          <h2 className="mb-4 text-base font-bold text-white">
+          <h2 className="mb-4 text-[16px] text-white">
             {t("schools")}
           </h2>
-          <p className="max-w-xs text-base leading-[1.6] text-[#cfe3df]">
+          <p className="max-w-xs text-[16px] leading-[1.6] text-[#cfe3df]">
             {t("login")}
           </p>
           <SchoolLoginDialog
             trigger={
               <button
                 type="button"
-                className="mt-4 inline-flex h-[46px] items-center rounded-xl border-[1.5px] border-[#2c5f5a] bg-transparent px-5 text-base font-semibold text-white transition-colors hover:border-white hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-[#99f6e4] focus-visible:ring-offset-2 focus-visible:ring-offset-hp-night focus-visible:outline-none"
+                className="mt-4 inline-flex h-[46px] items-center rounded-xl border-[1.5px] border-[#2c5f5a] bg-transparent px-5 text-[16px] text-white transition-colors hover:border-white hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-[#99f6e4] focus-visible:ring-offset-2 focus-visible:ring-offset-hp-night focus-visible:outline-none"
               >
                 {t("loginButton")}
               </button>

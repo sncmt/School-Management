@@ -5431,119 +5431,158 @@
     },
     "features": {
       "title": "From admission to results, everything in your hand",
-      "subtitle": "From admissions, attendance, exams, results, fees and accounts to your website and mobile app, everything you need to run your institution comes in one connected system. Every part is linked to the others, which makes running it simpler and more effective.",
-      "details": "See the details",
-      "detailsAbout": "See the details: {area}",
+      "subtitle": "From attendance to results, from fees to the app: everything simple and in order.",
       "all": "See all features",
       "foot": "Every feature is in every package.",
       "groups": {
         "attendance": {
           "title": "Attendance",
           "headline": "A whole class's attendance in a moment",
-          "card": "Take attendance for students, teachers and staff with ease, on the mobile app or an attendance machine.",
-          "chips": {
-            "a": "A whole class in a moment",
-            "b": "Fingerprint and card machines",
-            "c": "Teacher and staff attendance",
-            "d": "Automatic attendance reports",
-            "e": "Absence SMS"
-          },
-          "body": "Taken in class on a phone, or by the machine at the gate.",
+          "body": "Easy attendance on a phone or a machine.",
           "items": {
-            "class": "Class attendance in a minute",
-            "devices": "Fingerprint and card machines",
-            "staff": "Teacher and staff attendance",
-            "sms": "Absence SMS to guardians"
+            "a": "Attendance in a minute",
+            "b": "Fingerprint and card",
+            "c": "Absence SMS"
           }
         },
         "fees": {
           "title": "Fees & accounts",
-          "headline": "From fees to income and expenses, every account in one place",
-          "card": "Collect students' fees, recover dues and keep the institution's income and expenses with ease. Every transaction and its receipt stays saved in the system.",
-          "chips": {
-            "a": "Class-wise fees and each student's dues",
-            "b": "Fees at the counter with an instant receipt",
-            "c": "Online payment by bKash, Nagad and card",
-            "d": "The institution's income, expenses and funds"
-          },
-          "body": "Every taka gets a receipt and lands in the books.",
+          "headline": "From fees to income and expenses, all in one place",
+          "body": "Every taka gets a receipt.",
           "items": {
-            "setup": "Fees set by class, with every student's dues",
-            "counter": "Counter payments with printed receipts",
-            "online": "Online by bKash, Nagad or card",
-            "accounts": "Income, expenses and funds"
+            "a": "Class-wise fees",
+            "b": "Printed receipts",
+            "c": "Online by bKash and Nagad"
           }
         },
         "exams": {
           "title": "Exams & results",
-          "headline": "Enter the marks, the results are made automatically",
-          "card": "From the exam routine and entering marks to publishing results, do it all on one platform. The system works out GPA, merit positions and results by itself.",
-          "chips": {
-            "a": "Exam routine, subjects and full marks",
-            "b": "Admit cards and exam seat plans",
-            "c": "Automatic GPA and merit positions, 4th subject included",
-            "d": "Result cards and tabulation sheets"
-          },
-          "body": "Teachers enter the marks; the system works out the rest.",
+          "headline": "Enter the marks, the results follow automatically",
+          "body": "Mark sheets are made by themselves.",
           "items": {
-            "routine": "Exam routines and full marks",
-            "admit": "Admit cards and seat plans",
-            "gpa": "GPA with the 4th subject, and positions",
-            "cards": "Result cards and tabulation sheets"
+            "a": "Mark entry",
+            "b": "GPA calculation",
+            "c": "Mark sheet printing"
           }
         },
         "students": {
           "title": "Students & classes",
           "headline": "From admission to promotion, all in the app",
-          "card": "From admitting students, building profiles and managing classes and sections to automatic promotion, do every task with ease in one app.",
-          "chips": {
-            "a": "Easy admission and complete student profiles",
-            "b": "Classes, sections and class routines",
-            "c": "Automatic promotion based on results",
-            "d": "Student ID cards in 5 designs to choose from"
-          },
-          "body": "Every student's record, from admission to promotion.",
+          "body": "Everything in one profile.",
           "items": {
-            "admission": "Admission and student profiles",
-            "classes": "Classes, sections and routines",
-            "promotion": "Promotion to the next year",
-            "idCards": "ID cards in five designs"
+            "a": "Online admission",
+            "b": "Classes and sections",
+            "c": "Promotion in one click"
           }
         },
-        "messages": {
-          "title": "Notices & messages",
-          "headline": "Get every piece of news to everyone",
-          "card": "Send notices, urgent messages and useful information to guardians, teachers or the students of one class with ease. Keep everyone up to date through the app and the website.",
-          "chips": {
-            "a": "Notices on the app and the website",
-            "b": "Messages from your own SMS account",
-            "c": "Homework from teachers, shared",
-            "d": "Instant notifications in the app"
-          },
-          "body": "Reach every guardian, the teachers or one class.",
+        "sms": {
+          "title": "SMS",
+          "headline": "Messages to guardians in a moment",
+          "body": "Send notices and reminders.",
           "items": {
-            "notices": "Notices in the app and on the website",
-            "sms": "SMS from your own account",
-            "homework": "Homework from the teachers",
-            "push": "App notifications"
+            "a": "Group SMS",
+            "b": "Fee reminders",
+            "c": "Your own sender name"
           }
         },
-        "online": {
-          "title": "Website & app",
-          "headline": "Your institution's own website, with an app for teachers and guardians",
-          "card": "Show everything people need on your institution's own website. Get admissions, notices, photos and news to everyone. Teachers and guardians get their own Android app.",
-          "chips": {
-            "a": "The institution's own website",
-            "b": "Online admission, notices and photos",
-            "c": "An Android app for teachers and guardians",
-            "d": "In both Bangla and English"
-          },
-          "body": "Your institution online, on its own address.",
+        "routine": {
+          "title": "Class routine",
+          "headline": "Make the routine, let the teachers know",
+          "body": "Class schedules made easy.",
           "items": {
-            "website": "Your own website",
-            "pages": "Admissions, notices and photos",
-            "app": "Android app for teachers and guardians",
-            "bangla": "Everything in Bangla and English"
+            "a": "Drag-and-drop routines",
+            "b": "Teacher assignment",
+            "c": "Print and share"
+          }
+        },
+        "calendar": {
+          "title": "Holidays & calendar",
+          "headline": "Holidays, events and exam dates",
+          "body": "Everyone sees one calendar.",
+          "items": {
+            "a": "Yearly calendar",
+            "b": "Holiday notices",
+            "c": "Event reminders"
+          }
+        },
+        "transport": {
+          "title": "Transport",
+          "headline": "Buses, routes and drivers",
+          "body": "Transport fees kept separately.",
+          "items": {
+            "a": "Route management",
+            "b": "Driver details",
+            "c": "Transport fees"
+          }
+        },
+        "library": {
+          "title": "Library",
+          "headline": "Books issued and returned, on record",
+          "body": "Know which book is with whom.",
+          "items": {
+            "a": "Book catalogue",
+            "b": "Issue and return",
+            "c": "Fine calculation"
+          }
+        },
+        "idCards": {
+          "title": "ID cards",
+          "headline": "Student ID cards, made for you",
+          "body": "Card designs with photos.",
+          "items": {
+            "a": "Design templates",
+            "b": "Batch printing",
+            "c": "QR code"
+          }
+        },
+        "reports": {
+          "title": "Reports",
+          "headline": "The whole school at a glance",
+          "body": "Decide with charts and reports.",
+          "items": {
+            "a": "Attendance reports",
+            "b": "Income and expense charts",
+            "c": "Result analysis"
+          }
+        },
+        "notices": {
+          "title": "Notice board",
+          "headline": "Digital notices, for everyone",
+          "body": "Notices in the app and on the website.",
+          "items": {
+            "a": "Publish notices",
+            "b": "Push notifications",
+            "c": "File attachments"
+          }
+        },
+        "app": {
+          "title": "Mobile app",
+          "headline": "An app for guardians and teachers",
+          "body": "Everything on the phone.",
+          "items": {
+            "a": "See results",
+            "b": "Pay fees",
+            "c": "Homework"
+          }
+        },
+        "security": {
+          "title": "Security",
+          "headline": "Your data safe, your backups sure",
+          "body": "Automatic backups every day.",
+          "items": {
+            "a": "User roles",
+            "b": "Data backup",
+            "c": "Activity log"
+          }
+        },
+        "website": {
+          "title": "Website",
+          "headline": "The school's own beautiful website",
+          "body": "A ready website with its own domain.",
+          "items": {
+            "a": "Your own domain",
+            "b": "Gallery and news",
+            "c": "Online admission form"
           }
         }
       }

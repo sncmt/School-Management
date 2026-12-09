@@ -1,0 +1,101 @@
+/*
+ * The feature cards: white, rounded, centred, with a soft teal shadow. Each card's colours come in as
+ * --tint (behind the icon) and --ink (the icon, the area's name and the ticks). The grid is three
+ * across, two on tablets, one on phones. Cards fade up as they come into view (RevealOnScroll).
+ */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 18px;
+  border-radius: 20px;
+  background: #fff;
+  text-align: center;
+  color: #2d4f4b;
+  box-shadow: 0 4px 16px rgb(15 74 69 / 0.09);
+  scroll-margin-top: 88px;
+}
+.card:target {
+  outline: 2px solid color-mix(in oklch, var(--ink) 45%, #fff);
+  outline-offset: 2px;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 8px;
+  border-radius: 14px;
+  background: var(--tint);
+  color: var(--ink);
+}
+.icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.tag {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink);
+}
+.card h3 {
+  margin: 2px 0 6px;
+  font-size: 17px;
+  line-height: 1.35;
+  font-weight: 400;
+  color: #0f4a45;
+  text-wrap: balance;
+}
+.body {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+.card ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card li {
+  padding: 3px 0;
+  font-size: 14px;
+}
+.card li::before {
+  content: "✓ ";
+  font-weight: 400;
+  color: var(--ink);
+}
+
+/* the entrance: hidden until revealed only where scripts run and motion is welcome */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .card {
+    transition:
+      opacity 0.45s ease-out,
+      translate 0.45s ease-out;
+    transition-delay: calc(var(--i) * 70ms);
+  }
+  .card:not([data-in]) {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
