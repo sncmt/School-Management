@@ -11,14 +11,17 @@ const text = (max: 20 | 100 | 200 | 300) =>
     .max(max, max <= 100 ? "validation.max100" : "validation.max300");
 
 // a required person's name
-const name = (message: string) => z.string().trim().min(2, message).max(150, "validation.max150");
+const name = (message: string) =>
+  z.string().trim().min(2, message).max(150, "validation.max150");
 
 // "" = not given; otherwise 01712345678, +8801712345678 or 8801712345678, in either digit set
 const optionalPhone = z
   .string()
   .trim()
   .transform((v) => toAsciiDigits(v).replace(/[\s-]/g, ""))
-  .pipe(z.string().regex(/^((\+?880|0)1[3-9]\d{8})?$/, "validation.phoneInvalid"));
+  .pipe(
+    z.string().regex(/^((\+?880|0)1[3-9]\d{8})?$/, "validation.phoneInvalid"),
+  );
 
 const rollNumber = z
   .string()
@@ -29,16 +32,31 @@ const rollNumber = z
 const profileFields = {
   nameEn: name("validation.englishNameRequired"),
   nameBn: name("validation.banglaNameRequired"),
-  gender: z.enum(["MALE", "FEMALE", "OTHER", ""]).refine((v) => v !== "", "validation.genderRequired"),
+  gender: z
+    .enum(["MALE", "FEMALE", "OTHER", ""])
+    .refine((v) => v !== "", "validation.genderRequired"),
   // optional; "" = not given
-  bloodGroup: z.enum(["A_POS", "A_NEG", "B_POS", "B_NEG", "AB_POS", "AB_NEG", "O_POS", "O_NEG", ""]),
+  bloodGroup: z.enum([
+    "A_POS",
+    "A_NEG",
+    "B_POS",
+    "B_NEG",
+    "AB_POS",
+    "AB_NEG",
+    "O_POS",
+    "O_NEG",
+    "",
+  ]),
   religion: z
     .enum(["ISLAM", "HINDUISM", "CHRISTIANITY", "BUDDHISM", "OTHER", ""])
     .refine((v) => v !== "", "validation.religionRequired"),
   dob: z
     .string()
     .regex(/^(\d{4}-\d{2}-\d{2})?$/)
-    .refine((v) => !v || new Date(v).getTime() < Date.now(), "validation.dobPast"),
+    .refine(
+      (v) => !v || new Date(v).getTime() < Date.now(),
+      "validation.dobPast",
+    ),
   // the parents' names in Bangla and in English, each optional
   fatherNameBn: text(100),
   fatherNameEn: text(100),
@@ -47,8 +65,15 @@ const profileFields = {
   guardianName: text(100),
   guardianPhone: optionalPhone,
   phone: optionalPhone,
-  email: z.string().trim().pipe(z.union([z.literal(""), z.email("validation.emailInvalid")])),
-  whatsApp: z.string().trim().transform(toAsciiDigits).pipe(z.string().max(20, "validation.max100")),
+  email: z
+    .string()
+    .trim()
+    .pipe(z.union([z.literal(""), z.email("validation.emailInvalid")])),
+  whatsApp: z
+    .string()
+    .trim()
+    .transform(toAsciiDigits)
+    .pipe(z.string().max(20, "validation.max100")),
   presentAddress: text(300),
   permanentAddress: text(300),
   // "" = the next number is given automatically (only when admitting)
@@ -72,7 +97,14 @@ export const studentFormSchema = z.object({
   admissionDate: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "validation.dateRequired")
-    .refine((v) => new Date(v).getTime() <= Date.now(), "validation.admissionFuture"),
+    .refine(
+      (v) =>
+        v <=
+        new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(
+          new Date(),
+        ),
+      "validation.admissionFuture",
+    ),
 });
 
 /**
@@ -80,12 +112,22 @@ export const studentFormSchema = z.object({
  * checks that, since it knows the class's sections.
  */
 export const admitStudentSchema = studentFormSchema.superRefine((v, ctx) => {
-  if (!v.classId) ctx.addIssue({ code: "custom", path: ["classId"], message: "validation.classRequired" });
+  if (!v.classId)
+    ctx.addIssue({
+      code: "custom",
+      path: ["classId"],
+      message: "validation.classRequired",
+    });
 });
 
 /** Editing: the placement is changed on its own, and the admission number can't be blank. */
 export const editStudentSchema = studentFormSchema.superRefine((v, ctx) => {
-  if (!v.admissionNo) ctx.addIssue({ code: "custom", path: ["admissionNo"], message: "validation.admissionNoRequired" });
+  if (!v.admissionNo)
+    ctx.addIssue({
+      code: "custom",
+      path: ["admissionNo"],
+      message: "validation.admissionNoRequired",
+    });
 });
 
 export type StudentFormInput = z.input<typeof studentFormSchema>;
