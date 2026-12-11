@@ -234,7 +234,7 @@
 
 @media (max-width: 640px) {
   .head {
-    text-align: left;
+    text-align: center;
   }
   .q {
     gap: 12px;

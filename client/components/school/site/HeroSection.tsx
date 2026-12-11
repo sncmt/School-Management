@@ -6,7 +6,7 @@ import { publicSchoolRoutes } from "@/lib/auth/routes";
 import { hasAbout, type SchoolSite } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { HeroStage } from "./HeroStage";
-import { siteFocus } from "./siteStyles";
+import { siteFocus, splitName } from "./siteStyles";
 
 // the hero's words rise in turn as the page opens (hp-rise in globals.css; none with less motion)
 // two steps in, so the header leads
@@ -20,7 +20,13 @@ const step = (d: number) => ({ "--d": d + 2 }) as CSSProperties;
  * "Explore our school", which goes to its about section (or its notices). Without slides the about
  * photo or the first gallery photos stand in.
  */
-export async function HeroSection({ school, name }: { school: SchoolSite; name: string }) {
+export async function HeroSection({
+  school,
+  name,
+}: {
+  school: SchoolSite;
+  name: string;
+}) {
   const t = await getTranslations("schoolHome.hero");
   // the school's line in its parts: a dot, bullet, middle dot or bar between spaces separates them
   // ("Learning . Discipline . Career"), so "St. Mary" stays whole
@@ -31,6 +37,7 @@ export async function HeroSection({ school, name }: { school: SchoolSite; name: 
     .filter(Boolean);
   const openYear = school.admission.openYear.trim();
   const explore = hasAbout(school.about) ? "#about" : "#notices";
+  const [first, second] = splitName(name);
 
   // the slides, else the about photo, else up to three gallery photos
   const slides =
@@ -44,7 +51,10 @@ export async function HeroSection({ school, name }: { school: SchoolSite; name: 
     <HeroStage slides={slides} name={name}>
       {heroLine.length > 0 && (
         <div className="hp-rise mb-4 flex items-center gap-3" style={step(0)}>
-          <span aria-hidden className="inline-block h-0.5 w-12 shrink-0 bg-site-gold lg:w-[42px]" />
+          <span
+            aria-hidden
+            className="inline-block h-0.5 w-12 shrink-0 bg-site-gold lg:w-[42px]"
+          />
           <span className="text-[11px] font-medium tracking-[0.2em] text-brand-ink uppercase sm:text-[12px] [html[lang=bn]_&]:text-[14px] [html[lang=bn]_&]:tracking-normal sm:[html[lang=bn]_&]:text-[18px]">
             {heroLine.map((part, i) => (
               <Fragment key={i}>
@@ -64,13 +74,30 @@ export async function HeroSection({ school, name }: { school: SchoolSite; name: 
         </div>
       )}
 
-      <h1 style={step(1)} className="hp-rise text-[26px] leading-[1.2] font-extrabold text-brand-ink sm:text-[28px] lg:text-[28px] [&:lang(bn)]:text-[34px] lg:whitespace-nowrap">
-  {name}
-</h1>
+      <h1
+        style={step(1)}
+        className="hp-rise text-[32px] leading-[1.2] font-extrabold text-brand-ink sm:text-[42px] sm:leading-[1.2] lg:text-[42px] lg:leading-[1.2]"
+      >
+        {first}
+        {second && (
+          <>
+            <br />
+            {second}
+          </>
+        )}
+      </h1>
 
-      <p style={step(2)} className="hp-rise mt-4 text-base font-light text-slate-700 sm:text-lg lg:mt-5 lg:text-[18px] [&:lang(bn)]:text-[20px]">{school.about.tagline || t("tagline")}</p>
+      <p
+        style={step(2)}
+        className="hp-rise mt-4 text-base font-light text-slate-700 sm:text-lg lg:mt-3 lg:text-[18px] [&:lang(bn)]:text-[20px]"
+      >
+        {school.about.tagline || t("tagline")}
+      </p>
 
-      <div style={step(3)} className="hp-rise mt-7 flex flex-wrap items-center gap-4 sm:gap-6 lg:mt-[34px]">
+      <div
+        style={step(3)}
+        className="hp-rise mt-7 flex flex-wrap items-center gap-4 sm:gap-6 lg:mt-[34px]"
+      >
         {openYear && (
           <Link
             href={publicSchoolRoutes.apply}

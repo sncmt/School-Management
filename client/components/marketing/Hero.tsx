@@ -53,20 +53,22 @@ export async function Hero() {
           {/* who it is for: a white card with a teal school mark, so it reads before the headline */}
           {/* who it is for: a white card with a teal school mark, so it reads before the headline */}
           {/* who it is for: a one-line pill with a gold dot */}
-        <p
-  style={step(0)}
-  className="hp-rise inline-flex max-w-full items-center gap-2.5 rounded-full border border-hp-foam bg-white py-2 pr-5 pl-4 shadow-[0_8px_20px_-14px_rgb(11_53_50/0.5)]"
->
-  <span aria-hidden className="relative flex size-2.5 shrink-0">
-    <span className="absolute inline-flex size-full animate-ping rounded-full bg-mk-gold opacity-70 motion-reduce:animate-none" />
-    <span className="relative inline-flex size-2.5 rounded-full bg-mk-gold" />
-  </span>
-  <span className="min-w-0 text-[15px] leading-[1.4] font-semibold text-hp-deep sm:text-[16px]">{t("for")}</span>
-</p>
+          <p
+            style={step(0)}
+            className="hp-rise inline-flex max-w-full items-center gap-2.5 rounded-full border border-hp-foam bg-white py-2 pr-5 pl-4 shadow-[0_8px_20px_-14px_rgb(11_53_50/0.5)]"
+          >
+            <span aria-hidden className="relative flex size-2.5 shrink-0">
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-mk-gold opacity-70 motion-reduce:animate-none" />
+              <span className="relative inline-flex size-2.5 rounded-full bg-mk-gold" />
+            </span>
+            <span className="min-w-0 text-[15px] leading-[1.4] font-semibold text-hp-deep sm:text-[16px]">
+              {t("for")}
+            </span>
+          </p>
 
           <h1
             id="hero-title"
-            className="relative z-0 my-[clamp(1px,2.6vh,22px)] text-[length:clamp(30px,min(9.2cqi,8vh),68px)] leading-[1.06] tracking-[-0.035em] text-balance text-hp-deep [:lang(bn)_&]:text-[length:clamp(26px,min(8.4cqi,8.4vh),66px)] [:lang(bn)_&]:leading-[1.18] [:lang(bn)_&]:font-bold [:lang(bn)_&]:tracking-normal"
+            className="relative z-0 my-[clamp(20px,4vh,36px)] text-[length:clamp(30px,min(9.2cqi,8vh),68px)] leading-[1.06] tracking-[-0.035em] text-balance text-hp-deep [:lang(bn)_&]:text-[length:clamp(26px,min(8.4cqi,8.4vh),66px)] [:lang(bn)_&]:leading-[1.18] [:lang(bn)_&]:font-bold [:lang(bn)_&]:tracking-normal  max-sm:text-[length:clamp(28px,8.2cqi,30px)] max-sm:[:lang(bn)_&]:text-[length:clamp(26px,7.2cqi,28px)]"
           >
             <span
               style={step(1)}
@@ -92,14 +94,14 @@ export async function Hero() {
 
           <p
             style={step(3)}
-            className="hp-rise mb-[clamp(18px,3.8vh,32px)] max-w-[600px] text-lg font-light leading-[1.55] lg:text-[length:clamp(18px,2.9vh,18px)] [:lang(bn)_&]:lg:text-[length:clamp(12px,2.8vh,16px)]"
+            className="hp-rise mb-[clamp(26px,5vh,44px)] max-w-[600px] text-lg font-light leading-[1.55] lg:text-[length:clamp(18px,2.9vh,18px)] [:lang(bn)_&]:lg:text-[length:clamp(12px,2.8vh,16px)]"
           >
             {t("lead")}
           </p>
 
           <ul
             style={step(5)}
-            className="hp-rise mb-[clamp(16px,3.8vh,32px)] flex flex-wrap gap-x-5 gap-y-2.5 text-[16.5px] text-hp-ink"
+            className="hp-rise mb-[clamp(24px,5vh,44px)] flex flex-wrap gap-x-5 gap-y-2.5 text-[16.5px] text-hp-ink"
           >
             {FACTS.map(([key, Icon]) => (
               <li key={key} className="flex items-center gap-2.5">
