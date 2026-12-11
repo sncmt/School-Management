@@ -45,7 +45,7 @@ export async function HeroSection({ school, name }: { school: SchoolSite; name: 
       {heroLine.length > 0 && (
         <div className="hp-rise mb-4 flex items-center gap-3" style={step(0)}>
           <span aria-hidden className="inline-block h-0.5 w-12 shrink-0 bg-site-gold lg:w-[42px]" />
-          <span className="text-[11px] font-bold tracking-[0.2em] text-brand-ink uppercase sm:text-[12px] [html[lang=bn]_&]:text-[13px] [html[lang=bn]_&]:tracking-normal sm:[html[lang=bn]_&]:text-[16px]">
+          <span className="text-[11px] font-medium tracking-[0.2em] text-brand-ink uppercase sm:text-[12px] [html[lang=bn]_&]:text-[14px] [html[lang=bn]_&]:tracking-normal sm:[html[lang=bn]_&]:text-[18px]">
             {heroLine.map((part, i) => (
               <Fragment key={i}>
                 {/* between the parts, a heavy dot set as text, with room either side */}
@@ -64,11 +64,11 @@ export async function HeroSection({ school, name }: { school: SchoolSite; name: 
         </div>
       )}
 
-      <h1 style={step(1)} className="hp-rise text-[26px] leading-[1.2] font-extrabold text-brand-ink sm:text-[34px] lg:text-[38px] lg:whitespace-nowrap">
+      <h1 style={step(1)} className="hp-rise text-[26px] leading-[1.2] font-extrabold text-brand-ink sm:text-[28px] lg:text-[28px] [&:lang(bn)]:text-[34px] lg:whitespace-nowrap">
   {name}
 </h1>
 
-      <p style={step(2)} className="hp-rise mt-4 text-base font-medium text-slate-700 sm:text-lg lg:mt-5 lg:text-[18px]">{school.about.tagline || t("tagline")}</p>
+      <p style={step(2)} className="hp-rise mt-4 text-base font-light text-slate-700 sm:text-lg lg:mt-5 lg:text-[18px] [&:lang(bn)]:text-[20px]">{school.about.tagline || t("tagline")}</p>
 
       <div style={step(3)} className="hp-rise mt-7 flex flex-wrap items-center gap-4 sm:gap-6 lg:mt-[34px]">
         {openYear && (

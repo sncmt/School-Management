@@ -5608,6 +5608,16 @@
         "address": "Your address: yourschool.sncmt.com",
         "setup": "We help you set it up"
       },
+      "packFeatures": {
+  "all": "All features (25+)",
+  "attendance": "Digital & fingerprint attendance",
+  "accounting": "Full accounting & payroll",
+  "exams": "Exam & result management",
+  "fees": "Online fee collection",
+  "website": "Free dynamic website",
+  "email": "Free unlimited email sending",
+  "support": "24/7 free support"
+},
       "custom": {
         "flag": "One-time",
         "name": "Custom",

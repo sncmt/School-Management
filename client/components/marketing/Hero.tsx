@@ -51,22 +51,22 @@ export async function Hero() {
         {/* the words: a size container, so the headline is sized by this column */}
         <div className="@container lg:-translate-y-6">
           {/* who it is for: a white card with a teal school mark, so it reads before the headline */}
-          <p
-            style={step(0)}
-            className="hp-rise inline-flex max-w-full items-center gap-2.5 rounded-full border border-hp-hair px-4 py-1.5"
-          >
-            <span
-              aria-hidden
-              className="size-2 shrink-0 rounded-full bg-hp-brand"
-            />
-            <span className="min-w-0 text-[14px] leading-[1.5] whitespace-pre-line sm:text-[15px]">
-              {t("for")}
-            </span>
-          </p>
+          {/* who it is for: a white card with a teal school mark, so it reads before the headline */}
+          {/* who it is for: a one-line pill with a gold dot */}
+        <p
+  style={step(0)}
+  className="hp-rise inline-flex max-w-full items-center gap-2.5 rounded-full border border-hp-foam bg-white py-2 pr-5 pl-4 shadow-[0_8px_20px_-14px_rgb(11_53_50/0.5)]"
+>
+  <span aria-hidden className="relative flex size-2.5 shrink-0">
+    <span className="absolute inline-flex size-full animate-ping rounded-full bg-mk-gold opacity-70 motion-reduce:animate-none" />
+    <span className="relative inline-flex size-2.5 rounded-full bg-mk-gold" />
+  </span>
+  <span className="min-w-0 text-[15px] leading-[1.4] font-semibold text-hp-deep sm:text-[16px]">{t("for")}</span>
+</p>
 
           <h1
             id="hero-title"
-            className="relative z-0 my-[clamp(1px,2.6vh,22px)] text-[length:clamp(30px,min(9.2cqi,8vh),68px)] leading-[1.06] tracking-[-0.035em] text-balance text-hp-deep [:lang(bn)_&]:text-[length:clamp(26px,min(8.4cqi,8.4vh),66px)] [:lang(bn)_&]:leading-[1.18] [:lang(bn)_&]:tracking-normal"
+            className="relative z-0 my-[clamp(1px,2.6vh,22px)] text-[length:clamp(30px,min(9.2cqi,8vh),68px)] leading-[1.06] tracking-[-0.035em] text-balance text-hp-deep [:lang(bn)_&]:text-[length:clamp(26px,min(8.4cqi,8.4vh),66px)] [:lang(bn)_&]:leading-[1.18] [:lang(bn)_&]:font-bold [:lang(bn)_&]:tracking-normal"
           >
             <span
               style={step(1)}
@@ -92,10 +92,24 @@ export async function Hero() {
 
           <p
             style={step(3)}
-            className="hp-rise mb-[clamp(18px,3.8vh,32px)] max-w-[600px] text-lg font-light leading-[1.55] lg:text-[length:clamp(18px,2.9vh,18px)] [:lang(bn)_&]:lg:text-[length:clamp(15px,2.8vh,18px)]"
+            className="hp-rise mb-[clamp(18px,3.8vh,32px)] max-w-[600px] text-lg font-light leading-[1.55] lg:text-[length:clamp(18px,2.9vh,18px)] [:lang(bn)_&]:lg:text-[length:clamp(12px,2.8vh,16px)]"
           >
             {t("lead")}
           </p>
+
+          <ul
+            style={step(5)}
+            className="hp-rise mb-[clamp(16px,3.8vh,32px)] flex flex-wrap gap-x-5 gap-y-2.5 text-[16.5px] text-hp-ink"
+          >
+            {FACTS.map(([key, Icon]) => (
+              <li key={key} className="flex items-center gap-2.5">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-[9px] border border-hp-hair bg-white text-hp-brand shadow-[0_6px_14px_-10px_oklch(0.3_0.08_200/0.4)]">
+                  <Icon aria-hidden className="size-[17px]" strokeWidth={1.9} />
+                </span>
+                {t(key)}
+              </li>
+            ))}
+          </ul>
 
           <div
             style={step(4)}
@@ -115,20 +129,6 @@ export async function Hero() {
               {t("secondary")}
             </a>
           </div>
-
-          <ul
-            style={step(5)}
-            className="hp-rise flex flex-wrap gap-x-5 gap-y-2.5 text-[16.5px] text-hp-ink"
-          >
-            {FACTS.map(([key, Icon]) => (
-              <li key={key} className="flex items-center gap-2.5">
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-[9px] border border-hp-hair bg-white text-hp-brand shadow-[0_6px_14px_-10px_oklch(0.3_0.08_200/0.4)]">
-                  <Icon aria-hidden className="size-[17px]" strokeWidth={1.9} />
-                </span>
-                {t(key)}
-              </li>
-            ))}
-          </ul>
         </div>
 
         <HeroSlider />

@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowRight, ArrowUpRight, Building2, Check, Rocket, School, Sparkles, Sprout, type LucideIcon } from "lucide-react";
+//import { ArrowRight, ArrowUpRight, Building2, Check, Rocket, School, Sparkles, Sprout, type LucideIcon } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Building2, Calculator, Check, ClipboardCheck, CreditCard, Fingerprint, Globe, Headset, Mail, Rocket, School, Sparkles, Sprout, Star, type LucideIcon } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState, type CSSProperties } from "react";
@@ -33,6 +34,33 @@ const colours = (look: { tint: string; ink: string }, i: number) => ({ "--tint":
  * every package includes. Without packages (the server can't be reached) it asks visitors to get in
  * touch and still offers Custom. Styles and motion: Pricing.module.css.
  */
+
+// the same list in every package card
+const PACK_FEATURES = [
+  { key: "all", Icon: Star },
+  { key: "attendance", Icon: Fingerprint },
+  { key: "accounting", Icon: Calculator },
+  { key: "exams", Icon: ClipboardCheck },
+  { key: "fees", Icon: CreditCard },
+  { key: "website", Icon: Globe },
+  { key: "email", Icon: Mail },
+  { key: "support", Icon: Headset },
+] as const;
+
+function PackFeatures() {
+  const t = useTranslations("marketing.pricing.packFeatures");
+  return (
+    <ul className={s.points}>
+      {PACK_FEATURES.map(({ key, Icon }) => (
+        <li key={key}>
+          <Icon aria-hidden strokeWidth={2} />
+          {t(key)}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function Pricing({ packages }: { packages: PublicPackage[] }) {
   const t = useTranslations("marketing.pricing");
   const format = useFormatter();
@@ -103,14 +131,7 @@ export function Pricing({ packages }: { packages: PublicPackage[] }) {
                       t("billedYearly")
                     )}
                   </p>
-                  <ul className={s.points}>
-                    {(["features", "address", "setup"] as const).map((key) => (
-                      <li key={key}>
-                        <Check aria-hidden strokeWidth={2.6} />
-                        {t(`points.${key}`)}
-                      </li>
-                    ))}
-                  </ul>
+                  <PackFeatures />
                   <Link href={contactHref(pkg.code, billing)} className={s.btn}>
                     {t("choose", { name: pkg.name })}
                     <ArrowRight aria-hidden strokeWidth={2.2} />
@@ -122,7 +143,7 @@ export function Pricing({ packages }: { packages: PublicPackage[] }) {
           <CustomCard index={packages.length} />
         </RevealOnScroll>
 
-        <RevealOnScroll>
+        {/* <RevealOnScroll>
           <div data-reveal className={s.inc}>
             <h3>{t("includedTitle")}</h3>
             <ul className={s.included}>
@@ -135,7 +156,7 @@ export function Pricing({ packages }: { packages: PublicPackage[] }) {
             </ul>
             <p className={s.note}>{t("note")}</p>
           </div>
-        </RevealOnScroll>
+        </RevealOnScroll> */}
       </div>
     </section>
   );
@@ -161,14 +182,7 @@ function CustomCard({ index }: { index: number }) {
           <span className={s.amount}>{t("price")}</span>
         </p>
         <p className={s.when}>{t("priceNote")}</p>
-        <ul className={s.points}>
-          {(["features", "domain", "plan"] as const).map((key) => (
-            <li key={key}>
-              <Check aria-hidden strokeWidth={2.6} />
-              {t(`points.${key}`)}
-            </li>
-          ))}
-        </ul>
+        <PackFeatures />
         <Link href={contactHref(CUSTOM_PACKAGE.code)} className={s.btn}>
           {t("cta")}
           <ArrowRight aria-hidden strokeWidth={2.2} />
