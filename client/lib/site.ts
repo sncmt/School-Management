@@ -57,6 +57,8 @@ export type About = {
   facts: { label: string; value: string }[];
   // the short line above the school's name at the top of the homepage ("Learning • Discipline • Success"); "" = none
   heroLine: string;
+  // the link to the video behind the top of the homepage; "" or null = the animation
+  heroVideoUrl: string | null;
   // the homepage's line under the school's name, and its footer line; "" = the default lines
   tagline: string;
   footerNote: string;

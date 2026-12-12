@@ -13,11 +13,9 @@ import { siteContainer, siteFocus } from "./siteStyles";
 export type SiteLink = { href: string; label: string; section: string; children?: SiteLink[] };
 
 /*
- * The menu of the header's white bar, as in the mockup: from 1024px the links in a row at its right
- * (14px semibold in the school's deep accent, turning gold on hover), the one in view a box filled
- * with the deep accent in white with 6px corners; every item carries a small down arrow (one with
- * children opens them). In the phone panel each row ends in a small right arrow. Below 1024px a button opens them as a panel under the bar, with the way in. On the
- * homepage a link scrolls to its section; on another page of the site it goes to the homepage's.
+ * The header's menu: from 1280px the links in a row (the one in view in the school's deep accent),
+ * with the way in last; a link with children opens them. Below 1280px a button opens them all as a
+ * panel under the bar. On the homepage a link scrolls to its section; elsewhere it goes there.
  */
 export function SiteNav({
   links,
@@ -53,15 +51,14 @@ export function SiteNav({
 
   const item = (current: boolean) =>
     cn(
-      // a little tighter from 1024px to 1280px, so the school's name keeps its room beside a full menu
-      "flex items-center gap-1 rounded-[6px] px-2.5 py-2 whitespace-nowrap transition xl:px-3.5",
+      "flex items-center gap-1 rounded-sm px-1 py-2 whitespace-nowrap transition-colors hover:text-brand-ink",
       siteFocus,
-      current ? "bg-brand-ink text-white shadow-sm" : "hover:text-site-gold",
+      current && "font-semibold text-brand-ink",
     );
 
   return (
     <>
-      <nav aria-label={labels.nav} className="hidden items-center gap-1 text-sm font-semibold text-brand-ink lg:flex">
+            <nav aria-label={labels.nav} className="hidden items-center gap-4 text-[15px] font-medium text-slate-600 xl:flex">
         {/* the items drop in one after another as the page opens, after the logo (site-drop) */}
         {links.map((link, i) =>
           link.children ? (
@@ -90,11 +87,12 @@ export function SiteNav({
               style={{ "--d": 2 + i } as CSSProperties}
             >
               {link.label}
-              {/* every item carries the small arrow, as the ones that open a menu do */}
-              <ChevronDown aria-hidden className="size-3" />
             </Link>
           ),
         )}
+        <Link href={account.href} className={cn("site-drop", item(false))} style={{ "--d": 2 + links.length } as CSSProperties}>
+          {account.label}
+        </Link>
       </nav>
 
       <button
@@ -103,14 +101,14 @@ export function SiteNav({
         aria-expanded={open}
         aria-controls="site-menu"
         aria-label={open ? labels.close : labels.menu}
-        className={cn("site-drop rounded-[6px] p-2 text-brand-ink hover:bg-site-ice lg:hidden", siteFocus)}
+        className={cn("site-drop order-last rounded-[6px] p-2 text-brand-ink hover:bg-site-ice xl:hidden", siteFocus)}
         style={{ "--d": 2 } as CSSProperties}
       >
         {open ? <X className="size-5" /> : <Menu className="size-5" />}
       </button>
 
       {open && (
-        <div id="site-menu" className="absolute inset-x-0 top-full border-t border-slate-100 bg-white shadow-lg lg:hidden">
+        <div id="site-menu" className="absolute inset-x-0 top-full border-t border-slate-100 bg-white shadow-lg xl:hidden">
           <nav aria-label={labels.nav} className={cn(siteContainer, "space-y-2 pt-2 pb-4 text-sm font-semibold text-brand-ink")}>
             {all
               .filter((link) => !link.children)

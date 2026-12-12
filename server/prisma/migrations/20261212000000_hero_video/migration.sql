@@ -1,0 +1,1 @@
+ALTER TABLE "SchoolAbout" ADD COLUMN "heroVideoUrl" TEXT NOT NULL DEFAULT '';

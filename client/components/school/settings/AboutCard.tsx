@@ -19,6 +19,7 @@ import {
   useUploadPrincipalPhoto,
 } from "@/lib/school/settings";
 import { SOCIAL_KEYS, type About, type SocialKey } from "@/lib/site";
+import { HeroVideoField } from "./HeroVideoField";
 
 const MAX_BODY = 3000;
 // the same limits as the server
@@ -55,6 +56,7 @@ export function AboutCard() {
         ) : (
           <>
             <AboutPicture image={about.data.image} />
+            <HeroVideoField video={about.data.heroVideoUrl} />
             {/* keyed by the saved words, so a save (or another tab's) starts the form afresh */}
             <AboutForm
               key={JSON.stringify([

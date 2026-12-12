@@ -418,6 +418,8 @@ model SchoolAbout {
 
   // the short line above the school's name at the top of the homepage ("Learning • Discipline • Success"); "" = none
   heroLine   String @default("")
+    // a direct link to the short video behind the top of the homepage; "" = the animation
+  heroVideoUrl String @default("")
   // the line under the school's name at the top of the homepage; "" = the app's default line
   tagline    String @default("")
   // the line in the homepage's footer; "" = the app's default line

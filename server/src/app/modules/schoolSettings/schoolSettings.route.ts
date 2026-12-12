@@ -12,6 +12,7 @@ import sendResponse from "../../shared/sendResponse";
 import { SchoolService } from "../school/school.service";
 import { SITE_FACILITIES } from "../../shared/siteFacilities";
 import { deleteFile, fileKey, putFile, withFileUrls } from "../../shared/storage";
+import { videoUploadMiddleware } from "../../shared/videoUpload";
 
 /*
  * A school's own settings, for its super admin: its logo and favicon, the accent colour and the
@@ -257,6 +258,7 @@ const aboutSelect = {
   image: true,
   facts: true,
   heroLine: true,
+  heroVideoUrl: true,
   tagline: true,
   footerNote: true,
   principalMessage: true,
@@ -273,6 +275,7 @@ const NO_ABOUT = {
   image: null,
   facts: [],
   heroLine: "",
+  heroVideoUrl: "",
   tagline: "",
   footerNote: "",
   principalMessage: "",
@@ -287,7 +290,7 @@ const NO_ABOUT = {
 
 const readAbout = async (schoolId: string) => {
   const about = await prisma.schoolAbout.findUnique({ where: { schoolId }, select: aboutSelect });
-  return about ? withFileUrls(about, ["image", "principalPhoto"]) : NO_ABOUT;
+    return about ? withFileUrls(about, ["image", "principalPhoto", "heroVideoUrl"]) : NO_ABOUT;
 };
 
 router.get(
@@ -322,6 +325,34 @@ router.put(
     const { facilities } = req.body as z.infer<typeof facilitiesBody>;
     await prisma.schoolAbout.upsert({ where: { schoolId }, create: { schoolId, facilities }, update: { facilities } });
     sendResponse(res, { statusCode: httpStatus.OK, success: true, message: "Facilities saved", data: await readAbout(schoolId) });
+  }),
+);
+
+// the homepage's video; heroVideoUrl holds its storage key (or a link pasted before uploads)
+router.put(
+  "/about/hero-video",
+  videoUploadMiddleware,
+  catchAsync(async (req: Request, res: Response) => {
+    const schoolId = req.auth!.schoolId!;
+    const key = fileKey(`schools/${schoolId}/hero`, "video", "mp4", { public: true });
+    await putFile(key, req.file!.buffer, "video/mp4");
+    const old = await prisma.schoolAbout.findUnique({ where: { schoolId }, select: { heroVideoUrl: true } });
+    await prisma.schoolAbout.upsert({ where: { schoolId }, create: { schoolId, heroVideoUrl: key }, update: { heroVideoUrl: key } });
+    if (old?.heroVideoUrl) await deleteFile(old.heroVideoUrl);
+    sendResponse(res, { statusCode: httpStatus.OK, success: true, message: "Video saved", data: await readAbout(schoolId) });
+  }),
+);
+
+router.delete(
+  "/about/hero-video",
+  catchAsync(async (req: Request, res: Response) => {
+    const schoolId = req.auth!.schoolId!;
+    const old = await prisma.schoolAbout.findUnique({ where: { schoolId }, select: { heroVideoUrl: true } });
+    if (old?.heroVideoUrl) {
+      await prisma.schoolAbout.update({ where: { schoolId }, data: { heroVideoUrl: "" } });
+      await deleteFile(old.heroVideoUrl);
+    }
+    sendResponse(res, { statusCode: httpStatus.OK, success: true, message: "Video removed", data: await readAbout(schoolId) });
   }),
 );
 

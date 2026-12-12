@@ -3941,7 +3941,17 @@
         "principalMessagePlaceholder": "A few words to students and guardians…",
         "heroLine": "Line above the school's name",
         "heroLinePlaceholder": "e.g. Learning • Discipline • Success",
-        "heroLineHint": "A few words at the top of the homepage, after a gold line. Put a dot between words with spaces around it (Learning . Discipline . Success) and it shows as a large bold dot. Leave it empty to show none."
+        "heroLineHint": "A few words at the top of the homepage, in a small label. Put a dot between words with spaces around it (Learning . Discipline . Success) and it shows as a large bold dot. Leave it empty to show none.",
+        "heroVideo": "Homepage video",
+                "heroVideoHint": "An MP4 of up to 20 seconds and 10 MB, landscape, shown behind the school's name. It starts muted; visitors can turn the sound on. Without a video, the animation shows.",
+        "heroVideoAdd": "Upload video",
+        "heroVideoChange": "Change video",
+        "heroVideoRemove": "Remove",
+        "heroVideoSaved": "Video saved",
+        "heroVideoRemoved": "Video removed",
+        "heroVideoType": "Choose an MP4 (H.264) video",
+        "heroVideoTooBig": "The video is larger than 10 MB",
+        "heroVideoTooLong": "The video is longer than 20 seconds"
       },
       "siteTeachers": {
         "title": "Teachers on the homepage",
@@ -6028,7 +6038,11 @@
       "address": "Find us",
       "latestNotice": "Latest notice",
       "admissionOpen": "Admission Open {year}",
-      "explore": "Explore Our School"
+      "explore": "Explore Our School",
+      "pause": "Pause background motion",
+      "play": "Play background motion",
+      "soundOn": "Turn sound on",
+      "soundOff": "Turn sound off"
     },
     "footer": {
       "about": "Learning, discipline and care, together. Visit us, call us, or follow our notices to stay up to date.",

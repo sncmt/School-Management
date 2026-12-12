@@ -117,7 +117,7 @@ const useAboutMutation = <T,>(request: (body: T) => Promise<About>) => {
 // the words (facts are no longer typed: the homepage counts students and teachers itself)
 export const useSaveAbout = () =>
   useAboutMutation(
-    async (body: Pick<About, "body" | "facts" | "heroLine" | "tagline" | "footerNote" | "principalMessage" | "principalName" | "principalTitle" | SocialKey>) =>
+           async (body: Pick<About, "body" | "facts" | "heroLine" | "tagline" | "footerNote" | "principalMessage" | "principalName" | "principalTitle" | SocialKey>) =>
       (await httpClient.put<ApiResponse<About>>("/school-settings/about", body)).data.data,
   );
 
@@ -138,6 +138,14 @@ export const useUploadAboutImage = () =>
 export const useRemoveAboutImage = () =>
   useAboutMutation(async () => (await httpClient.delete<ApiResponse<About>>("/school-settings/about/image")).data.data);
 
+// the homepage's video (one MP4)
+export const useUploadHeroVideo = () =>
+  useAboutMutation(({ file, onProgress }: { file: File; onProgress?: (percent: number) => void }) =>
+    uploadFile<About>("/school-settings/about/hero-video", file, onProgress),
+  );
+
+export const useRemoveHeroVideo = () =>
+  useAboutMutation(async () => (await httpClient.delete<ApiResponse<About>>("/school-settings/about/hero-video")).data.data);
 // the principal's photo (a square, cropped to the face)
 export const useUploadPrincipalPhoto = () =>
   useAboutMutation(async (file: File) => {

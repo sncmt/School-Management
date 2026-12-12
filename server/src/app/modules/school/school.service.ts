@@ -292,6 +292,7 @@ const getPublicSite = async (subdomain: string) => {
           image: true,
           facts: true,
           heroLine: true,
+          heroVideoUrl: true,
           tagline: true,
           footerNote: true,
           principalMessage: true,
@@ -328,7 +329,7 @@ const getPublicSite = async (subdomain: string) => {
   const [withUrls, signedSlides, signedAbout, signedGallery, signedTeachers] = await Promise.all([
     withFileUrls({ ...site, publicEmail: site.publicEmail ?? email }, ["logo", "favicon"]),
     Promise.all(slides.map((slide) => withFileUrls(slide, ["image"]))),
-    about ? withFileUrls(about, ["image", "principalPhoto"]) : null,
+    about ? withFileUrls(about, ["image", "principalPhoto", "heroVideoUrl"]) : null,
     Promise.all(galleryPhotos.map((photo) => withFileUrls(photo, ["image"]))),
     Promise.all(teacherProfiles.map((teacher) => withFileUrls(teacher, ["photo"]))),
   ]);
@@ -344,6 +345,7 @@ const getPublicSite = async (subdomain: string) => {
       image: null,
       facts: [],
       heroLine: "",
+      heroVideoUrl: "",
       tagline: "",
       footerNote: "",
       principalMessage: "",
