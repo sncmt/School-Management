@@ -3,6 +3,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import type { CSSProperties } from "react";
 import type { SchoolSite } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { aboutDisplay } from "./aboutFont";
 import styles from "./AboutSection.module.css";
 import { AboutStage } from "./AboutStage";
 import { AboutMore } from "./AboutText";
@@ -62,7 +63,7 @@ export async function AboutSection({ school, name }: { school: SchoolSite; name:
           </dl>
 
           <div className={styles.copy}>
-              <h2 id="about-title" className={styles.headline}>
+              <h2 id="about-title" className={styles.headline} style={aboutDisplay}>
               {[t("headline1"), t("headline2")].map((line, i) => (
                 <span key={i} className={styles.line}>
                   <span style={delay(2.15 + i * 0.1)}>{line}</span>{" "}
