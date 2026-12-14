@@ -1,90 +1,119 @@
-import { Quote } from "lucide-react";
-import { getTranslations } from "next-intl/server";
-import type { About } from "@/lib/site";
+import { BookOpen, GraduationCap, HeartHandshake, Landmark, Lightbulb, Trophy, Users, type LucideIcon } from "lucide-react";
+import { getFormatter, getTranslations } from "next-intl/server";
+import type { CSSProperties } from "react";
+import type { SchoolSite } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import styles from "./AboutSection.module.css";
+import { AboutStage } from "./AboutStage";
 import { AboutMore } from "./AboutText";
-import { SiteLabel } from "./SiteLabel";
-import { reveal, siteContainer, siteScrollMargin } from "./siteStyles";
+import { CountUp } from "./CountUp";
+import { siteScrollMargin } from "./siteStyles";
+
+// the three cards are the same for every school
+const VALUES: { key: "academic" | "moral" | "creative"; icon: LucideIcon }[] = [
+  { key: "academic", icon: BookOpen },
+  { key: "moral", icon: HeartHandshake },
+  { key: "creative", icon: Lightbulb },
+];
+
+// each part arrives in turn once the book has opened
+const delay = (seconds: number) => ({ "--d": `${seconds}s` }) as CSSProperties;
 
 /*
- * The homepage's about section, as in the mockup: from 1024px one row of up to three even columns,
- * centred on each other: its picture (256px tall, 16px corners, a soft shadow); its orange label,
- * the heading, the start of its words and a small "Learn more" pill (the whole story, and the
- * principal's whole message, open in a window); and its principal's message on a card in the pale
- * tint, with a gold quote mark and their round photo. Parts the school left empty drop out.
+ * The homepage's about section: a rail of figures, then the headline, the start of the school's
+ * words, three values and "Discover our school" (the whole story in a window), then two photos
+ * (the school's about picture and one from its gallery). Colours are the school's accent.
  */
-export async function AboutSection({ about }: { about: About }) {
-  const t = await getTranslations("schoolHome.about");
+export async function AboutSection({ school, name }: { school: SchoolSite; name: string }) {
+  const [t, stat, format] = await Promise.all([getTranslations("schoolHome.about"), getTranslations("schoolHome.stats"), getFormatter()]);
+  const { about, stats } = school;
+
   const paragraphs = about.body
     .split(/\n\s*\n/)
     .map((p) => p.trim())
     .filter(Boolean);
   const message = about.principalMessage.trim();
   const title = about.principalTitle.trim() || t("principalTitle");
-  const name = about.principalName.trim();
-  const heading = t("principalHeading", { title });
-  const columns = [!!about.image, true, !!message].filter(Boolean).length;
-  const span = columns === 3 ? "lg:col-span-4" : columns === 2 ? "lg:col-span-6" : "lg:col-span-8";
+  const principalName = about.principalName.trim();
+
+  const figures: { icon: LucideIcon; value: string; label: string }[] = [
+    ...(stats.students > 0 ? [{ icon: GraduationCap, value: format.number(stats.students), label: stat("students") }] : []),
+    ...(stats.teachers > 0 ? [{ icon: Users, value: format.number(stats.teachers), label: stat("teachers") }] : []),
+    { icon: Trophy, value: stat("qualityValue"), label: stat("quality") },
+    { icon: Landmark, value: stat("commitmentValue"), label: stat("commitment") },
+  ];
+
+  const [big, small] = [about.image, ...school.gallery.map((photo) => photo.image)].filter((src): src is string => !!src);
 
   return (
-    <section id="about" aria-labelledby="about-title" className={cn(siteScrollMargin, "bg-white py-12 lg:py-16")}>
-      <div className={siteContainer}>
-        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-          {/* the picture, the words, then the principal's card, one after another */}
-          {about.image && (
-            <div {...reveal(0)} className={span}>
-              <div className="overflow-hidden rounded-[16px] border border-slate-100 shadow-md">
-                {/* eslint-disable-next-line @next/next/no-img-element -- signed links to private storage */}
-                <img src={about.image} alt="" loading="lazy" decoding="async" className="h-64 w-full object-cover transition duration-500 hover:scale-105" />
+       <section id="about" aria-labelledby="about-title" className={cn(siteScrollMargin, styles.section)}>
+      <AboutStage cover={name}>
+        <div className={cn(styles.canvas, !big && styles.noPhotos)}>
+          <dl className={styles.rail}>
+            {figures.map(({ icon: Icon, value, label }) => (
+              <div key={label}>
+                <Icon aria-hidden strokeWidth={1.6} />
+                <dt>{label}</dt>
+                <dd>
+                  <CountUp text={value} />
+                </dd>
               </div>
-            </div>
-          )}
+            ))}
+          </dl>
 
-          <div {...reveal(1)} className={span}>
-            <SiteLabel>{t("label")}</SiteLabel>
-            <h2 id="about-title" className="mt-1.5 text-2xl font-bold text-brand-ink sm:text-[26px]">
-              {t("title")}
+          <div className={styles.copy}>
+              <h2 id="about-title" className={styles.headline}>
+              {[t("headline1"), t("headline2")].map((line, i) => (
+                <span key={i} className={styles.line}>
+                  <span style={delay(2.15 + i * 0.1)}>{line}</span>{" "}
+                </span>
+              ))}
             </h2>
-            {paragraphs.length > 0 && <p className="mt-4 line-clamp-5 text-sm leading-relaxed text-slate-600">{paragraphs[0]}</p>}
-            {/* the whole story and the whole message, whichever the school wrote */}
-            <div className="mt-4 pt-1">
-              <AboutMore
-                label={t("learnMore")}
-                title={t("title")}
-                paragraphs={paragraphs}
-                principal={message ? { heading, message, name, title, photo: about.principalPhoto } : null}
-              />
-            </div>
+            <p className={styles.lead}>{paragraphs[0] ?? t("lead", { name })}</p>
+            <ul className={styles.values}>
+              {VALUES.map(({ key, icon: Icon }, i) => (
+                <li key={key} style={delay(2.55 + i * 0.15)}>
+                  <Icon aria-hidden strokeWidth={1.5} />
+                  <h3>{t(`values.${key}.title`)}</h3>
+                  <p>{t(`values.${key}.text`)}</p>
+                </li>
+              ))}
+            </ul>
+            {(paragraphs.length > 0 || message) && (
+              <div className={styles.more}>
+                <AboutMore
+                  className={styles.discover}
+                  label={t("discover")}
+                  title={t("title")}
+                  paragraphs={paragraphs}
+                  principal={
+                    message
+                      ? { heading: t("principalHeading", { title }), message, name: principalName, title, photo: about.principalPhoto }
+                      : null
+                  }
+                />
+              </div>
+            )}
           </div>
 
-          {message && (
-            <div {...reveal(2)} className={span}>
-              <figure className="rounded-[16px] border border-site-line/70 bg-site-ice p-6 shadow-sm sm:p-7">
-                <figcaption className="mb-3 flex items-center gap-2.5">
-                  <Quote aria-hidden className="size-6 shrink-0 fill-site-gold text-site-gold" strokeWidth={0} />
-                  <span className="site-serif text-lg font-bold text-brand-ink">{heading}</span>
-                </figcaption>
-                <div className="flex items-center gap-4">
-                  <div className="min-w-0 flex-1">
-                    {/* the start of the message; the whole of it is behind "Learn more" */}
-                    <blockquote className="mb-3 line-clamp-5 text-xs leading-relaxed text-slate-600 sm:text-[13px]">{message}</blockquote>
-                    <p className="text-xs font-bold text-brand-ink sm:text-sm">
-                      &mdash; {name || title}
-                      {name && <span className="ml-1.5 font-normal text-slate-500">{title}</span>}
-                    </p>
-                  </div>
-                  {about.principalPhoto && (
-                    <div className="size-20 shrink-0 overflow-hidden rounded-full border-2 border-white bg-slate-200 shadow-md">
-                      {/* eslint-disable-next-line @next/next/no-img-element -- signed links to private storage */}
-                      <img src={about.principalPhoto} alt={name || title} loading="lazy" decoding="async" className="size-full object-cover" />
-                    </div>
-                  )}
-                </div>
+          {big && (
+            <div className={styles.photos}>
+              <i aria-hidden className={styles.discTop} />
+              <i aria-hidden className={styles.discBottom} />
+              <figure className={styles.big}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- signed or public storage links */}
+                <img src={big} alt="" loading="lazy" decoding="async" />
               </figure>
+              {small && (
+                <figure className={styles.small}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- signed or public storage links */}
+                  <img src={small} alt="" loading="lazy" decoding="async" />
+                </figure>
+              )}
             </div>
           )}
         </div>
-      </div>
+      </AboutStage>
     </section>
   );
 }

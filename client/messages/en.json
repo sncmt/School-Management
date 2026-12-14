@@ -6058,8 +6058,30 @@
       "title": "About Our School",
       "principalHeading": "Message from {title}",
       "principalTitle": "Principal",
-      "learnMore": "Learn more",
-      "label": "Who We Are"
+      "learnMore": "Learn more about us",
+      "label": "Who We Are",
+      "headline1": "Learning goes",
+      "headline2": "beyond textbooks.",
+      "lead": "At {name}, every child is encouraged to discover their true potential.",
+      "picture": "An open book with science, music, travel, art, sport and the world rising from its pages",
+      "replay": "Replay",
+      "pause": "Pause motion",
+            "play": "Play motion",
+      "discover": "Discover Our School",
+      "values": {
+        "academic": {
+          "title": "Academic Excellence",
+          "text": "Building knowledge and curiosity."
+        },
+        "moral": {
+          "title": "Moral Values",
+          "text": "Developing responsibility and respect."
+        },
+        "creative": {
+          "title": "Creative Thinking",
+          "text": "Encouraging independent thinking."
+        }
+      }
     },
     "teachers": {
       "title": "Our Teachers",

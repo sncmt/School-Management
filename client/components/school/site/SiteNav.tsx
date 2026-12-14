@@ -58,7 +58,7 @@ export function SiteNav({
 
   return (
     <>
-            <nav aria-label={labels.nav} className="hidden items-center gap-4 text-[15px] font-medium text-slate-600 xl:flex">
+      <nav aria-label={labels.nav} className="ml-auto hidden items-center gap-[22px] text-[length:var(--st-nav)] font-medium text-slate-600 xl:flex">
         {/* the items drop in one after another as the page opens, after the logo (site-drop) */}
         {links.map((link, i) =>
           link.children ? (

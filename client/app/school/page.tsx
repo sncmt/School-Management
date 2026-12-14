@@ -56,9 +56,10 @@ export default async function SchoolHomePage() {
       <main className="flex-1">
         <HeroSection school={school} name={name} />
 
-        {chapters.includes("about") && <AboutSection about={school.about} />}
+        {chapters.includes("about") && <AboutSection school={school} name={name} />}
 
-        <FactsStrip stats={school.stats} />
+                {/* the about section carries the figures in its own rail */}
+        {!chapters.includes("about") && <FactsStrip stats={school.stats} />}
 
         {chapters.includes("teachers") && <TeachersSection teachers={school.teachers} />}
 

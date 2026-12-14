@@ -5,7 +5,6 @@ import { publicSchoolRoutes } from "@/lib/auth/routes";
 import { hasAbout, type SchoolSite } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { HeroBackdrop } from "./HeroBackdrop";
-import { heroSerif } from "./heroFont";
 
 // the hero's words rise in turn as the page opens (hp-rise in globals.css; none with less motion)
 const step = (d: number) => ({ "--d": d + 2 }) as CSSProperties;
@@ -53,13 +52,13 @@ export async function HeroSection({ school, name }: { school: SchoolSite; name: 
         )}
 
         <h1
-          style={{ ...step(1), ...heroSerif }}
-          className="hp-rise text-[clamp(38px,5.8vw,64px)] leading-[1.12] font-bold text-balance drop-shadow-[0_8px_24px_rgb(0_0_0/0.4)] [&:lang(bn)]:leading-[1.3]"
+          style={step(1)}
+          className="hp-rise text-[clamp(32px,5vw,58px)] leading-[1.12] font-bold text-balance drop-shadow-[0_8px_24px_rgb(0_0_0/0.4)] [&:lang(bn)]:leading-[1.1]"
         >
           {name}
         </h1>
 
-        <p style={step(2)} className="hp-rise mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-white/90 sm:text-lg [&:lang(bn)]:text-xl">
+        <p style={step(2)} className="hp-rise mx-auto mt-4 [&:lang(bn)]:mt-8 max-w-xl text-[15px] leading-relaxed text-white/90 sm:text-lg [&:lang(bn)]:text-lg">
           {school.about.tagline || t("tagline")}
         </p>
 
