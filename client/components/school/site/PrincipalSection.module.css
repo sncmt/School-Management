@@ -111,13 +111,11 @@
   transform-origin: left;
 }
 .quote {
-  max-width: 34em;
+  max-width: 28em;
   margin-top: 4px;
   font-size: var(--st-principal-quote);
-  font-style: italic;
   line-height: 1.45;
   color: #15201f;
-  text-wrap: pretty;
 }
 /* Anek Bangla has no italic: a slanted Bangla letter is a distortion, so Bangla stays upright */
 .quote:lang(bn) {
