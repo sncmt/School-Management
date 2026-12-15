@@ -6,7 +6,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { authRoutes, publicSchoolRoutes, sessionFlagCookie } from "@/lib/auth/routes";
 import { pickName } from "@/lib/i18n/names";
-import { siteChapters, type SchoolSite } from "@/lib/site";
+import { siteChapters, type SchoolSite, type SiteChapter } from "@/lib/site";
 import { SiteLanguageMenu } from "./SiteLanguageMenu";
 import { SiteNav, type SiteLink } from "./SiteNav";
 import { siteFocus } from "./siteStyles";
@@ -30,16 +30,14 @@ export async function SchoolSiteHeader({ school, onHome = true }: { school: Scho
     label: t(`nav.${id}`),
     section: id,
   });
-  // the menu: Home, then the homepage's parts in page order; the teachers sit under About
+  // the menu: Home, then the homepage's parts in page order; the principal's message and the
+  // teachers sit under About (a principal's message always comes with an About chapter)
+  const underAbout: SiteChapter[] = chapters.filter((id) => id === "principal" || id === "teachers");
   const links: SiteLink[] = [
     { href: publicSchoolRoutes.home, label: t("nav.home"), section: "top" },
     ...chapters
-      .filter((id) => id !== "teachers" || !chapters.includes("about"))
-      .map((id) =>
-        id === "about" && chapters.includes("teachers")
-          ? { ...link(id), children: [link("about"), link("teachers")] }
-          : link(id),
-      ),
+      .filter((id) => !underAbout.includes(id) || !chapters.includes("about"))
+      .map((id) => (id === "about" && underAbout.length > 0 ? { ...link(id), children: [link("about"), ...underAbout.map(link)] } : link(id))),
   ];
 
   return (

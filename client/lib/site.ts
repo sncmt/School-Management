@@ -84,7 +84,10 @@ export type SocialKey = (typeof SOCIAL_KEYS)[number];
 // slides it opens the homepage instead)
 export const hasAbout = (a: About) => a.body.trim().length > 0 || a.principalMessage.trim().length > 0;
 
-export type SiteChapter = "about" | "teachers" | "notices" | "facilities" | "admission" | "gallery" | "contact";
+// the principal's own section (the quote under About) needs the message: no message, no section
+export const hasPrincipal = (a: About) => a.principalMessage.trim().length > 0;
+
+export type SiteChapter = "about" | "principal" | "teachers" | "notices" | "facilities" | "admission" | "gallery" | "contact";
 
 /**
  * The homepage's chapters in page order, leaving out those the school hasn't filled in (notices
@@ -92,6 +95,7 @@ export type SiteChapter = "about" | "teachers" | "notices" | "facilities" | "adm
  */
 export const siteChapters = (school: Pick<SchoolSite, "about" | "admission" | "gallery" | "teachers">): SiteChapter[] => [
   ...(hasAbout(school.about) ? (["about"] as const) : []),
+  ...(hasPrincipal(school.about) ? (["principal"] as const) : []),
   ...(school.teachers.length > 0 ? (["teachers"] as const) : []),
   "notices",
   ...(school.about.facilities.length > 0 ? (["facilities"] as const) : []),

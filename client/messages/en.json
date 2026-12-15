@@ -5994,7 +5994,8 @@
       "teachers": "Teachers",
       "gallery": "Gallery",
       "label": "Homepage sections",
-      "facilities": "Facilities"
+      "facilities": "Facilities",
+      "principal": "Principal's Message"
     },
     "slider": {
       "label": "Pictures of {name}",
@@ -6053,6 +6054,16 @@
       "facebookUrl": "Facebook",
       "youtubeUrl": "YouTube",
       "instagramUrl": "Instagram"
+    },
+    "principal": {
+      "pill": "Leadership & Vision",
+      "headline1": "Together for a",
+      "headline2": "brighter tomorrow",
+      "role": "{title}, {school}",
+      "tag1": "Leading with Purpose",
+      "tag2": "Inspiring Excellence",
+      "readMore": "Read the full message",
+      "photoAlt": "{name}, {title}"
     },
     "about": {
       "title": "About Our School",

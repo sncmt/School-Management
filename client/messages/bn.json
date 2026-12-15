@@ -5994,7 +5994,8 @@
       "teachers": "শিক্ষকবৃন্দ",
       "gallery": "গ্যালারি",
       "label": "হোমপেজের অংশ",
-      "facilities": "সুবিধাসমূহ"
+      "facilities": "সুবিধাসমূহ",
+      "principal": "অধ্যক্ষের বাণী"
     },
     "slider": {
       "label": "{name}-এর ছবি",
@@ -6053,6 +6054,16 @@
       "facebookUrl": "ফেসবুক",
       "youtubeUrl": "ইউটিউব",
       "instagramUrl": "ইনস্টাগ্রাম"
+    },
+    "principal": {
+      "pill": "নেতৃত্ব ও দূরদৃষ্টি",
+      "headline1": "সবাই মিলে গড়ি",
+      "headline2": "উজ্জ্বল আগামী",
+      "role": "{title}, {school}",
+      "tag1": "উদ্দেশ্য নিয়ে নেতৃত্ব",
+      "tag2": "শ্রেষ্ঠত্বে অনুপ্রেরণা",
+      "readMore": "পুরো বাণী পড়ুন",
+      "photoAlt": "{name}, {title}"
     },
     "about": {
       "title": "আমাদের প্রতিষ্ঠান সম্পর্কে",

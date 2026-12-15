@@ -7,6 +7,7 @@ import { FactsStrip } from "@/components/school/site/FactsStrip";
 import { GallerySection } from "@/components/school/site/GallerySection";
 import { HeroSection } from "@/components/school/site/HeroSection";
 import { NoticesSection } from "@/components/school/site/NoticesSection";
+import { PrincipalSection } from "@/components/school/site/PrincipalSection";
 import { SchoolSiteHeader } from "@/components/school/site/SchoolSiteHeader";
 import { SiteFonts } from "@/components/school/site/SiteFonts";
 import { SiteFooter } from "@/components/school/site/SiteFooter";
@@ -32,7 +33,8 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * A school's public homepage (no login), laid out as the agreed mockup on white: the header, the
  * hero (its photos under a white veil, with its name, lines and the way to admission beside them),
- * then a part per menu item: about (with its facts as a strip under it), the teachers row, the
+ * then a part per menu item: about (with its facts as a strip under it), the principal's message,
+ * the teachers row, the
  * notice cards, the facilities, admission and the gallery (those the school left empty are
  * skipped), and the footer, which is the contact part. The menu scrolls to them.
  */
@@ -57,6 +59,8 @@ export default async function SchoolHomePage() {
         <HeroSection school={school} name={name} />
 
         {chapters.includes("about") && <AboutSection school={school} name={name} />}
+
+        {chapters.includes("principal") && <PrincipalSection school={school} name={name} />}
 
                 {/* the about section carries the figures in its own rail */}
         {!chapters.includes("about") && <FactsStrip stats={school.stats} />}
