@@ -8,7 +8,7 @@
 :root {
   /* header */
   --st-brand: clamp(14px, 4.5vw, 16px); /* school name */
-  --st-nav: 15px; /* menu links, desktop */
+  --st-nav: 14px; /* menu links, desktop */
   --st-menu: 14px; /* menu links, phone */
   --st-language: 12px;
   --st-admission: 12.5px; /* "Admission open" button */

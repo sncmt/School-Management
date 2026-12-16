@@ -58,7 +58,7 @@ export function SiteNav({
 
   return (
     <>
-           <nav aria-label={labels.nav} className="site-drop ml-auto hidden items-center gap-[22px] text-[length:var(--st-nav)] font-medium text-slate-600 xl:flex" style={{ "--d": 2 } as CSSProperties}>
+           <nav aria-label={labels.nav} className="site-drop ml-auto hidden items-center gap-[18px] text-[length:var(--st-nav)] font-medium text-slate-600 xl:flex" style={{ "--d": 2 } as CSSProperties}>
         {/* the whole menu drops in together as the page opens, after the logo (site-drop) */}
         {/* the items drop in one after another as the page opens, after the logo (site-drop) */}
         {links.map((link, i) =>

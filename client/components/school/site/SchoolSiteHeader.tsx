@@ -42,7 +42,7 @@ export async function SchoolSiteHeader({ school, onHome = true }: { school: Scho
 
   return (
     <header className="no-print sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md">
-            <div className="mx-auto flex h-[66px] w-full max-w-[1180px] items-center gap-4 px-6">
+            <div className="mx-auto flex h-[60px] w-full max-w-[1180px] items-center gap-4">
         <Link href={publicSchoolRoutes.home} style={drop(0)} className={`site-drop flex min-w-0 items-center gap-2.5 rounded-sm ${siteFocus}`}>
           <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full text-brand-ink">
             {school.logo ? (
@@ -66,9 +66,9 @@ export async function SchoolSiteHeader({ school, onHome = true }: { school: Scho
           labels={{ menu: t("nav.menu"), close: t("nav.closeMenu"), nav: t("nav.label") }}
           onHome={onHome}
         />
-        {/* <div className="site-drop ml-auto shrink-0 xl:ml-0" style={drop(2)}>
+        <div className="site-drop ml-auto shrink-0 xl:ml-0" style={drop(2)}>
           <SiteLanguageMenu />
-        </div> */}
+        </div>
       </div>
     </header>
   );

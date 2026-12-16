@@ -60,7 +60,7 @@
 .grid {
   box-sizing: border-box;
   display: grid;
-  grid-template-columns: 1.35fr 1fr 1.25fr auto;
+  grid-template-columns: auto auto auto auto;   /* was: 1.35fr 1fr 1.25fr auto */
   gap: 3vw;
   max-width: 1900px;
   margin: 0 auto;
@@ -124,7 +124,6 @@
   max-width: 24em;
   margin-top: 18px;
   font-size: var(--st-footer-tag);
-  font-style: italic;
   line-height: 1.6;
   white-space: pre-line;
   color: color-mix(in oklab, var(--brand-ink) 80%, white);
