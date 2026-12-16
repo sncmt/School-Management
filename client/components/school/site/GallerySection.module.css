@@ -1,0 +1,419 @@
+/*
+ * The gallery section. Every colour is a mix of --brand-ink, the school's accent.
+ * Text sizes are in siteText.css (--st-gallery-*), English and Bangla apart.
+ * GalleryBoard sets data-state on .stage: "waiting" holds the section back, "play" runs it in.
+ */
+.section {
+  --line: color-mix(in oklab, var(--brand-ink) 22%, white);
+  --tint: color-mix(in oklab, var(--brand-ink) 9%, white);
+  --body: color-mix(in oklab, var(--brand-ink) 35%, #24344d);
+  --spring: cubic-bezier(0.2, 1.35, 0.35, 1);
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+  border-top: 1px solid var(--line);
+}
+
+/* the two quarter-circles in the corners */
+.arc {
+  position: absolute;
+  background: color-mix(in oklab, var(--brand-ink) 7%, white);
+  pointer-events: none;
+}
+.arcTop {
+  top: 0;
+  left: 0;
+  width: min(27vw, 520px);
+  height: min(17vw, 330px);
+  border-radius: 0 0 100% 0;
+}
+.arcBottom {
+  right: 0;
+  bottom: 0;
+  width: min(22.6vw, 430px);
+  height: min(9vw, 170px);
+  border-radius: 100% 0 0 0;
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  min-height: calc(100vh - 66px);
+  min-height: calc(100svh - 66px);
+  padding: 28px 0;
+}
+.canvas {
+  position: relative;
+  width: 100%;
+  max-width: 1850px;
+  margin: 0 auto;
+  padding: 0 clamp(12px, 2.2vw, 40px);
+}
+
+/* the heading */
+.head {
+  text-align: center;
+  margin-bottom: 20px;
+}
+.crest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(20px, 3vw, 56px);
+  height: clamp(36px, min(3.3vw, 6.4vh), 62px);
+}
+.crest i,
+.viewAll i {
+  width: clamp(60px, 9vw, 170px);
+  height: 2px;
+  background: color-mix(in oklab, var(--brand-ink) 85%, white);
+}
+.crest i:first-child,
+.viewAll i:first-child {
+  transform-origin: right;
+}
+.crest i:last-child,
+.viewAll i:last-child {
+  transform-origin: left;
+}
+.crest svg {
+  height: 100%;
+  aspect-ratio: 90 / 62;
+  fill: none;
+  stroke: var(--brand-ink);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sun {
+  fill: none;
+}
+.head h2 {
+  font-size: var(--st-gallery-title);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--brand-ink);
+}
+.head h2:lang(bn) {
+  line-height: 1.3;
+}
+.head p {
+  margin-top: 10px;
+  font-size: var(--st-gallery-sub);
+  line-height: 1.3;
+  color: var(--body);
+}
+
+/* a picture: its shutter, the corner marks and the caption that appear on hover or focus */
+.item {
+  position: relative;
+  margin: 0;
+  list-style: none;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--tint);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--brand-ink) 18%, transparent);
+}
+.item button {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+.item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.item b {
+  --c: linear-gradient(#fff, #fff);
+  position: absolute;
+  inset: 4%;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    inset 0.35s var(--spring),
+    opacity 0.25s;
+  background:
+    var(--c) 0 0 / 24px 3px,
+    var(--c) 0 0 / 3px 24px,
+    var(--c) 100% 0 / 24px 3px,
+    var(--c) 100% 0 / 3px 24px,
+    var(--c) 0 100% / 24px 3px,
+    var(--c) 0 100% / 3px 24px,
+    var(--c) 100% 100% / 24px 3px,
+    var(--c) 100% 100% / 3px 24px;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 3px rgb(0 0 0 / 0.5));
+}
+.item span {
+  position: absolute;
+  left: 50%;
+  bottom: 11%;
+  max-width: 84%;
+  translate: -50% 8px;
+  opacity: 0;
+  padding: 7px 14px;
+  border-radius: 99px;
+  background: #fff;
+  font-size: var(--st-gallery-caption);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--brand-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  transition:
+    translate 0.3s,
+    opacity 0.3s;
+}
+.item button:hover img,
+.item button:focus-visible img {
+  scale: 1.07;
+}
+.item button:hover b,
+.item button:focus-visible b {
+  inset: 14px;
+  opacity: 1;
+}
+.item button:hover span,
+.item button:focus-visible span {
+  translate: -50% 0;
+  opacity: 1;
+}
+.item button:focus-visible {
+  outline: 3px solid var(--brand-ink);
+  outline-offset: -3px;
+}
+
+/* the mosaic: positions as parts of its width and height, by how many pictures there are */
+.mosaic {
+  margin-top: clamp(18px, 4vh, 44px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* the pictures after the sixth, once "View all photos" is pressed */
+.more {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(10px, 1.2vw, 20px);
+  margin-top: clamp(10px, 1.2vw, 20px);
+}
+.more .item {
+  aspect-ratio: 4 / 3;
+}
+
+.viewAll {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 1.6vw, 30px);
+  margin-top: clamp(18px, 3.6vh, 40px);
+}
+.viewAll i {
+  width: clamp(40px, 15vw, 290px);
+}
+.viewAll button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.3vw, 24px);
+  min-width: clamp(200px, 20vw, 386px);
+  height: clamp(44px, min(3.6vw, 7.2vh), 68px);
+  padding: 0 28px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--brand-ink);
+  font-size: var(--st-gallery-button);
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  cursor: pointer;
+}
+.viewAll button span {
+  display: inline-flex;
+  transition: translate 0.3s var(--spring);
+}
+.viewAll button:hover span {
+  translate: 8px 0;
+}
+.viewAll button:focus-visible {
+  outline: 3px solid var(--brand-ink);
+  outline-offset: 3px;
+}
+
+@media (min-width: 640px) {
+  .more {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .more {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  /* two columns: the first picture across, and the last too when that leaves none alone */
+  .mosaic .item {
+    height: 140px;
+    border-radius: 14px;
+  }
+  .mosaic .item:first-child {
+    grid-column: 1 / -1;
+    height: 220px;
+  }
+  .mosaic .item:last-child:nth-child(even) {
+    grid-column: 1 / -1;
+  }
+  .stage {
+    min-height: 0;
+  }
+  .canvas {
+    max-width: 640px;
+    padding-bottom: 12px;
+  }
+  .arcTop {
+    width: 160px;
+    height: 100px;
+  }
+  .arcBottom {
+    display: none;
+  }
+  .crest {
+    height: 42px;
+    gap: 18px;
+  }
+  .crest i {
+    width: 60px;
+  }
+}
+
+/* wide enough for the mosaic: each picture placed as in the design */
+@media (min-width: 901px) {
+  .mosaic {
+    display: block;
+    position: relative;
+    aspect-ratio: 1770 / 470;
+  }
+  .mosaic .item {
+    position: absolute;
+    border-radius: clamp(12px, 1vw, 18px);
+  }
+  /* six or more: the full design */
+  .g0 { left: 0; width: 31.51%; top: 0; height: 100%; }
+  .g1 { left: 32.72%; width: 20.58%; top: 0; height: 47.9%; }
+  .g2 { left: 54.51%; width: 22.43%; top: 0; height: 47.9%; }
+  .g3 { left: 78.14%; width: 21.86%; top: 0; height: 47.9%; }
+  .g4 { left: 32.72%; width: 32.02%; top: 52.8%; height: 47.2%; }
+  .g5 { left: 65.95%; width: 34.05%; top: 52.8%; height: 47.2%; }
+
+  .mosaic[data-count="5"] .g1 { width: 33.4%; }
+  .mosaic[data-count="5"] .g2 { left: 67.3%; width: 32.7%; }
+  .mosaic[data-count="5"] .g3 { left: 32.72%; width: 32.02%; top: 52.8%; height: 47.2%; }
+  .mosaic[data-count="5"] .g4 { left: 65.95%; width: 34.05%; }
+
+  .mosaic[data-count="4"] .g1 { width: 67.28%; }
+  .mosaic[data-count="4"] .g2 { left: 32.72%; width: 32.02%; top: 52.8%; height: 47.2%; }
+  .mosaic[data-count="4"] .g3 { left: 65.95%; width: 34.05%; top: 52.8%; height: 47.2%; }
+
+  .mosaic[data-count="3"] .g0 { width: 49.36%; }
+  .mosaic[data-count="3"] .g1 { left: 50.64%; width: 49.36%; }
+  .mosaic[data-count="3"] .g2 { left: 50.64%; width: 49.36%; top: 52.8%; height: 47.2%; }
+
+  .mosaic[data-count="2"] .g0 { width: 49.36%; }
+  .mosaic[data-count="2"] .g1 { left: 50.64%; width: 49.36%; top: 0; height: 100%; }
+
+  .mosaic[data-count="1"] .g0 { left: 20.14%; width: 59.72%; }
+}
+
+/* ---- the opening, once ---- */
+.stage[data-state="waiting"] .canvas {
+  visibility: hidden;
+}
+.stage[data-state="play"] .crest i,
+.stage[data-state="play"] .viewAll i {
+  animation: grow 0.7s 0.1s cubic-bezier(0.6, 0, 0.2, 1) backwards;
+}
+.stage[data-state="play"] .draw {
+  animation: draw 1s 0.15s ease-in-out backwards;
+}
+.stage[data-state="play"] .sun {
+  animation: sun 0.9s 0.6s var(--spring) backwards;
+}
+.stage[data-state="play"] .head h2,
+.stage[data-state="play"] .head p {
+  animation: up 0.6s 0.35s ease-out backwards;
+}
+.stage[data-state="play"] .item {
+  animation: shutter 0.75s calc(0.95s + var(--i) * 0.17s) cubic-bezier(0.7, 0, 0.2, 1) backwards;
+}
+.stage[data-state="play"] .item img {
+  animation: develop 1.3s calc(1.15s + var(--i) * 0.17s) ease-out backwards;
+}
+.stage[data-state="play"] .more .item {
+  animation-delay: calc(var(--i) * 0.1s);
+}
+.stage[data-state="play"] .more .item img {
+  animation-delay: calc(0.2s + var(--i) * 0.1s);
+}
+.stage[data-state="play"] .viewAll button {
+  animation: up 0.6s calc(1.1s + var(--n) * 0.17s) ease-out backwards;
+}
+
+@keyframes grow {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes sun {
+  from {
+    opacity: 0;
+    translate: 0 20px;
+  }
+}
+@keyframes up {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+@keyframes shutter {
+  from {
+    clip-path: inset(50% 0 50% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes develop {
+  from {
+    filter: brightness(2.3) saturate(0) contrast(0.6);
+    scale: 1.18;
+  }
+  55% {
+    filter: brightness(1.25) saturate(0.45);
+  }
+  to {
+    filter: none;
+  }
+}

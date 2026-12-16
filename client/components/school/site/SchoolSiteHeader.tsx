@@ -66,9 +66,9 @@ export async function SchoolSiteHeader({ school, onHome = true }: { school: Scho
           labels={{ menu: t("nav.menu"), close: t("nav.closeMenu"), nav: t("nav.label") }}
           onHome={onHome}
         />
-        <div className="site-drop ml-auto shrink-0 xl:ml-0" style={drop(2)}>
+        {/* <div className="site-drop ml-auto shrink-0 xl:ml-0" style={drop(2)}>
           <SiteLanguageMenu />
-        </div>
+        </div> */}
       </div>
     </header>
   );

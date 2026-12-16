@@ -1,26 +1,28 @@
-import { ChevronRight, Globe, Mail, MapPin, Phone, School, type LucideIcon } from "lucide-react";
+import { Globe, Mail, MapPin, Phone, School, type LucideIcon } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { authRoutes, publicSchoolRoutes, sessionFlagCookie } from "@/lib/auth/routes";
 import { pickName } from "@/lib/i18n/names";
 import { localPhone } from "@/lib/marketing/company";
 import { siteChapters, SOCIAL_KEYS, type SchoolSite } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { FooterStage } from "./FooterStage";
+import styles from "./SiteFooter.module.css";
 import { SOCIAL_GLYPHS } from "./SocialGlyphs";
-import { reveal, siteContainer, siteFocus, siteScrollMargin, splitName } from "./siteStyles";
+import { reveal, siteScrollMargin, splitName } from "./siteStyles";
 
 /*
- * The homepage's footer, as in the mockup, and the place the menu's "Contact" goes to: on white,
- * a hairline above, in four columns from 1024px (each as wide as its content, with the same space
- * between any two; two from 640px, stacked on phones), their lists in rows of the same height:
- *   - the school: its 64px round logo, its name over two lines in the deep accent, and its line
- *     (its footer line, or the default one) in italic;
- *   - quick links: the homepage's parts, then the login (or the dashboard, once logged in);
- *   - contact us: phone, email, address (opening Google Maps) and website, each after a small icon;
- *   - follow us: the school's pages elsewhere as round marks in the deep accent (gold on hover),
- *     only those it filled in.
- * Under them, over a soft wave in the pale tint with a gold stroke, the copyright line.
+ * The homepage's footer, as in the mockup, and the place the menu's "Contact" goes to: a line
+ * drawing of the school's skyline (it draws itself when the footer comes into view), then four
+ * columns (two on a tablet, stacked on a phone):
+ *   - the school: its round logo, its name over two lines and its line (its footer line, or the
+ *     default one) in italic;
+ *   - quick links: the homepage's parts, then the login (or the dashboard, once logged in), in
+ *     two columns;
+ *   - contact us: phone, email, address (opening Google Maps) and website, each after an icon;
+ *   - follow us: the school's pages elsewhere as round marks, only those it filled in.
+ * Under them a wave into a band in the school's accent with the copyright line and "Back to top".
  */
 export async function SiteFooter({ school }: { school: SchoolSite }) {
   const [t, tNav, tHome, locale, jar] = await Promise.all([
@@ -46,102 +48,100 @@ export async function SiteFooter({ school }: { school: SchoolSite }) {
     : null;
 
   return (
-    <footer id="contact" aria-label={t("contact")} className={cn(siteScrollMargin, "relative overflow-hidden border-t border-slate-100 bg-white pt-14")}>
-      <div className={cn(siteContainer, "relative z-10 pb-12")}>
-        {/* from 1024px: each column as wide as its content (the school at most 352px, its line wraps), the
-            space left over shared out evenly, so the white between any two columns is the same */}
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:flex lg:justify-between lg:gap-12">
+    <footer id="contact" aria-label={t("contact")} className={cn(siteScrollMargin, styles.foot)}>
+      <FooterStage>
+        <svg className={styles.sky} viewBox="0 -14 1440 86" preserveAspectRatio="xMidYMax meet" aria-hidden>
+          <path
+            pathLength={1}
+            d="M0 70H470V46H505V70H520V34L560 16L600 34V70H612V40H668V18L720 2L772 18V40H828V70H840V34L880 16L920 34V70H935V46H970V70H1440"
+          />
+          <path pathLength={1} d="M720 2V-12h22v8h-22M706 70V52q14-16 28 0v18M630 52h22M788 52h22M542 50h36M862 50h36" />
+          <circle cx="720" cy="30" r="7" />
+        </svg>
+
+        <div className={cn(styles.grid, social.length === 0 && styles.noSocial)}>
           {/* the school */}
-          <div {...reveal(0)} className="space-y-4 lg:max-w-88">
-            <div className="flex items-center gap-3.5">
-              <span className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-brand-ink">
+          <div {...reveal(0)} className={styles.brand}>
+            <div className={styles.name}>
+              <span className={styles.logo}>
                 {school.logo ? (
                   // eslint-disable-next-line @next/next/no-img-element -- school logos can be on any host
-                  <img src={school.logo} alt="" className="size-full object-contain" />
+                  <img src={school.logo} alt="" />
                 ) : (
-                  <School className="size-7" />
+                  <School aria-hidden />
                 )}
               </span>
-              <span className="site-serif min-w-0 font-bold text-brand-ink">
-                <span className="block text-base leading-tight">{first}</span>
-                {second && <span className="block text-sm leading-tight">{second}</span>}
+              <span>
+                {first}
+                {second && (
+                  <>
+                    <br />
+                    {second}
+                  </>
+                )}
               </span>
             </div>
-            <p className="site-serif text-sm whitespace-pre-line text-brand-ink/80 italic">{school.about.footerNote || t("about")}</p>
+            <p>{school.about.footerNote || t("about")}</p>
           </div>
 
-          {/* quick links */}
-          <nav {...reveal(1)} aria-label={t("links")}>
-            <Heading>{t("links")}</Heading>
-            {/* the same 20px rows, 10px apart, as the contacts beside them, so the two lists line up */}
-            <ul className="space-y-2.5 text-xs font-medium text-slate-600">
+          {/* quick links, two columns filled down */}
+          <nav {...reveal(1)} aria-label={t("links")} className={styles.links}>
+            <h2>{t("links")}</h2>
+            <ul style={{ gridTemplateRows: `repeat(${Math.ceil(links.length / 2)}, auto)` } as CSSProperties}>
               {links.map((l) => (
-                <li key={l.href} className="flex min-h-5 items-center">
-                  <a href={l.href} className={cn("flex items-center gap-2.5 rounded-sm leading-5 hover:text-brand-ink", siteFocus)}>
-                    <ChevronRight aria-hidden className="size-3.5 shrink-0 text-brand-ink" />
-                    {l.label}
-                  </a>
+                <li key={l.href}>
+                  <a href={l.href}>{l.label}</a>
                 </li>
               ))}
             </ul>
           </nav>
 
           {/* contact us */}
-          <div {...reveal(2)}>
-            <Heading>{t("contact")}</Heading>
+          <div {...reveal(2)} className={styles.contact}>
+            <h2>{t("contact")}</h2>
             {school.phone || school.publicEmail || school.address || school.website ? (
-              <ul className="space-y-2.5 text-xs font-medium text-slate-600">
+              <ul>
                 {school.phone && (
                   <Contact icon={Phone}>
-                    <a href={`tel:${school.phone}`} className={cn("rounded-sm tabular-nums hover:text-brand-ink", siteFocus)}>
-                      {localPhone(school.phone)}
-                    </a>
+                    <a href={`tel:${school.phone}`}>{localPhone(school.phone)}</a>
                   </Contact>
                 )}
                 {school.publicEmail && (
                   <Contact icon={Mail}>
-                    <a href={`mailto:${school.publicEmail}`} className={cn("rounded-sm [overflow-wrap:anywhere] hover:text-brand-ink", siteFocus)}>
-                      {school.publicEmail}
-                    </a>
+                    <a href={`mailto:${school.publicEmail}`}>{school.publicEmail}</a>
                   </Contact>
                 )}
                 {school.address && mapHref && (
                   <Contact icon={MapPin}>
-                    <a href={mapHref} target="_blank" rel="noreferrer" className={cn("rounded-sm whitespace-pre-line hover:text-brand-ink", siteFocus)}>
+                    <a href={mapHref} target="_blank" rel="noreferrer">
                       {school.address}
                     </a>
                   </Contact>
                 )}
                 {school.website && (
                   <Contact icon={Globe}>
-                    <a href={school.website} target="_blank" rel="noreferrer" className={cn("rounded-sm [overflow-wrap:anywhere] hover:text-brand-ink", siteFocus)}>
+                    <a href={school.website} target="_blank" rel="noreferrer">
                       {school.website.replace(/^https?:\/\//, "")}
                     </a>
                   </Contact>
                 )}
               </ul>
             ) : (
-              <p className="text-xs text-slate-500">{tHome("contact.none")}</p>
+              <p>{tHome("contact.none")}</p>
             )}
           </div>
 
           {/* follow us */}
           {social.length > 0 && (
-            <div {...reveal(3)}>
-              <Heading>{t("follow")}</Heading>
-              <ul className="flex items-center gap-2.5">
+            <div {...reveal(3)} className={styles.social}>
+              <h2>{t("follow")}</h2>
+              <ul>
                 {social.map((key) => {
                   const Glyph = SOCIAL_GLYPHS[key];
                   return (
                     <li key={key}>
-                      <a
-                        href={school.about[key]}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={t(key)}
-                        className={cn("flex size-8 items-center justify-center rounded-full bg-brand-ink text-white transition hover:bg-site-gold", siteFocus)}
-                      >
-                        <Glyph className="size-3.5" />
+                      <a href={school.about[key]} target="_blank" rel="noopener noreferrer" aria-label={t(key)}>
+                        <Glyph />
                       </a>
                     </li>
                   );
@@ -150,37 +150,28 @@ export async function SiteFooter({ school }: { school: SchoolSite }) {
             </div>
           )}
         </div>
-      </div>
 
-      {/* a soft wave in the pale tint with a gold stroke, and the copyright line over it */}
-      <div className="relative border-t border-slate-100 pt-6 pb-5">
-        <svg
-          aria-hidden
-          viewBox="0 0 1440 120"
-          fill="none"
-          preserveAspectRatio="none"
-          className="pointer-events-none absolute right-0 bottom-0 h-28 w-full opacity-60"
-        >
-          <path d="M500,120 C850,40 1150,90 1440,10 L1440,120 Z" fill="var(--color-site-line)" />
-          <path d="M900,120 C1120,70 1280,50 1440,0" stroke="var(--color-site-gold)" strokeWidth="5" fill="none" />
-        </svg>
-        <div className={cn(siteContainer, "relative z-10")}>
-          <p className="text-[11px] text-slate-600">{t("rights", { year: new Date().getFullYear(), name })}</p>
+        {/* a wave into the band in the accent, with the copyright line and the way back up */}
+        <div className={styles.base}>
+          <svg viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden>
+            <path fill="var(--brand-ink)" d="M0 40V26C420 26 1000 34 1440 4V40Z" />
+            <path fill="none" stroke="var(--color-site-gold, #f9a90c)" strokeWidth="4" vectorEffect="non-scaling-stroke" d="M0 26C420 26 1000 34 1440 4" />
+          </svg>
+          <div>
+            <span>{t("rights", { year: new Date().getFullYear(), name })}</span>
+            <a href="#">{t("top")} ↑</a>
+          </div>
         </div>
-      </div>
+      </FooterStage>
     </footer>
   );
 }
 
-function Heading({ children }: { children: ReactNode }) {
-  return <h2 className="mb-4 text-sm font-bold text-brand-ink">{children}</h2>;
-}
-
-// one contact: a small icon in the deep accent, then the words
+// one contact: an icon in the accent, then the words
 function Contact({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
   return (
-    <li className="flex min-h-5 items-start gap-2.5 leading-5">
-      <Icon aria-hidden className="mt-[3px] size-3.5 shrink-0 text-brand-ink" />
+    <li>
+      <Icon aria-hidden strokeWidth={1.8} />
       <span className="min-w-0">{children}</span>
     </li>
   );

@@ -36,6 +36,21 @@
   --st-principal-name: clamp(19px, min(1.7vw, 3.4vh), 26px);
   --st-principal-role: clamp(14px, min(1.2vw, 2.4vh), 18px);
   --st-principal-tag: clamp(12px, min(1.15vw, 2.2vh), 17px);
+
+  
+  /* footer */
+  --st-footer-name: clamp(20px, 1.9vw, 24px); /* school name */
+  --st-footer-tag: clamp(15px, 1.3vw, 18px); /* the italic line under it */
+  --st-footer-heading: clamp(18px, 1.5vw, 21px); /* Quick Links, Contact Us, Follow Us */
+  --st-footer-text: clamp(14px, 1.2vw, 16px); /* links and contacts */
+  --st-footer-base: 14px; /* copyright line */
+
+  
+  /* gallery */
+  --st-gallery-title: clamp(30px, min(4.2vw, 8.5vh), 76px);
+  --st-gallery-sub: clamp(14px, min(1.45vw, 2.8vh), 26px);
+  --st-gallery-button: clamp(14px, min(1.4vw, 2.7vh), 25px);
+  --st-gallery-caption: 13px; /* caption shown on a picture */
 }
 
 /* ---------- Bangla ---------- */
@@ -63,11 +78,26 @@
   --st-about-button: clamp(14px, min(1.25vw, 2.4vh), 21px);
   --st-about-cover: clamp(34px, 5vw, 76px); /* school name on the book's cover */
 
+  
+  /* footer (a step larger than English) */
+  --st-footer-name: clamp(21px, 2vw, 25px);
+  --st-footer-tag: clamp(16px, 1.4vw, 19px);
+  --st-footer-heading: clamp(19px, 1.6vw, 22px);
+  --st-footer-text: clamp(15px, 1.3vw, 17px);
+  --st-footer-base: 15px;
+
   /* principal's message (a step larger than English) */
-  --st-principal-pill: clamp(13px, min(1.2vw, 2.3vh), 16px);
+  --st-principal-pill: clamp(15px, min(1.45vw, 2.8vh), 19px);
   --st-principal-headline: clamp(32px, min(4.2vw, 8.4vh), 64px);
   --st-principal-quote: clamp(18px, min(2vw, 4.1vh), 32px);
   --st-principal-name: clamp(20px, min(1.8vw, 3.6vh), 27px);
   --st-principal-role: clamp(15px, min(1.3vw, 2.6vh), 19px);
   --st-principal-tag: clamp(13px, min(1.25vw, 2.4vh), 18px);
+
+  
+  /* gallery (a step larger than English) */
+  --st-gallery-title: clamp(32px, min(4.3vw, 8.7vh), 78px);
+  --st-gallery-sub: clamp(15px, min(1.5vw, 2.9vh), 27px);
+  --st-gallery-button: clamp(15px, min(1.45vw, 2.8vh), 26px);
+  --st-gallery-caption: 14px;
 }

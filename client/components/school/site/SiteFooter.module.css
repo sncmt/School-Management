@@ -1,0 +1,264 @@
+/*
+ * The footer. Every colour is a mix of --brand-ink (the school's accent) or the homepage's gold.
+ * Text sizes are in siteText.css (--st-footer-*), English and Bangla apart.
+ */
+.foot {
+  --line: color-mix(in oklab, var(--brand-ink) 22%, white);
+  --body: color-mix(in oklab, var(--brand-ink) 30%, #33475b);
+  --gold: var(--color-site-gold, #f9a90c);
+  --gold-soft: color-mix(in oklab, var(--gold) 70%, white);
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+  color: var(--brand-ink);
+  line-height: 1.45;
+}
+.foot a {
+  color: inherit;
+  text-decoration: none;
+}
+.foot a:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* the skyline: a line drawing of the school over the whole width, with a gold sun */
+.sky {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 96px;
+  margin-top: 18px;
+  fill: none;
+  stroke: var(--brand-ink);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+.sky circle {
+  stroke: var(--gold);
+  stroke-width: 2.5;
+}
+.sky path {
+  stroke-dasharray: 1;
+}
+.stage[data-state="waiting"] .sky path {
+  stroke-dashoffset: 1;
+}
+.stage[data-state="play"] .sky path {
+  animation: draw 1.1s ease-out backwards;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.grid {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1.25fr auto;
+  gap: 3vw;
+  max-width: 1900px;
+  margin: 0 auto;
+  padding: 36px 3vw 26px;
+}
+/* no social links: three columns */
+.noSocial {
+  grid-template-columns: 1.35fr 1fr 1.25fr;
+}
+
+.foot h2 {
+  margin-bottom: 16px;
+  font-size: var(--st-footer-heading);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--brand-ink);
+}
+.foot h2::after {
+  content: "";
+  display: block;
+  width: 36px;
+  height: 3px;
+  margin-top: 7px;
+  background: var(--gold);
+}
+.foot ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* the school */
+.name {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: var(--st-footer-name);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.logo {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 84px;
+  height: 84px;
+  overflow: hidden;
+  border-radius: 50%;
+}
+.logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.logo svg {
+  width: 44px;
+  height: 44px;
+}
+.brand p {
+  max-width: 24em;
+  margin-top: 18px;
+  font-size: var(--st-footer-tag);
+  font-style: italic;
+  line-height: 1.6;
+  white-space: pre-line;
+  color: color-mix(in oklab, var(--brand-ink) 80%, white);
+}
+
+/* quick links: two columns, filled down */
+.links ul {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-auto-flow: column;
+  justify-content: start;
+  column-gap: 44px;
+  row-gap: 10px;
+}
+.links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: var(--st-footer-text);
+  color: var(--body);
+  transition:
+    color 0.2s,
+    translate 0.2s;
+}
+.links a::before {
+  content: "›";
+  font-size: 1.25em;
+  line-height: 1;
+  color: var(--brand-ink);
+}
+.links a:hover {
+  color: var(--brand-ink);
+  translate: 5px 0;
+}
+
+/* contact */
+.contact li + li {
+  margin-top: 12px;
+}
+.contact li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: var(--st-footer-text);
+  color: var(--body);
+}
+.contact svg {
+  flex: none;
+  width: 21px;
+  height: 21px;
+  margin-top: 1px;
+  color: var(--brand-ink);
+}
+.contact a {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.contact a:hover {
+  color: var(--brand-ink);
+  text-decoration: underline;
+}
+
+/* follow us */
+.social ul {
+  display: flex;
+  gap: 12px;
+}
+.social a {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--brand-ink);
+  color: #fff;
+  transition:
+    translate 0.2s,
+    background-color 0.2s,
+    color 0.2s;
+}
+.social a:hover {
+  translate: 0 -5px;
+  background: var(--gold-soft);
+  color: var(--brand-ink);
+}
+.social svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* the base: a wave into a band in the accent, with the copyright and the way back up */
+.base > svg {
+  display: block;
+  width: 100%;
+  height: 40px;
+}
+.base > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: -1px;
+  padding: 6px 3vw 18px;
+  background: var(--brand-ink);
+  font-size: var(--st-footer-base);
+  color: #fff;
+}
+.base a:hover {
+  color: var(--gold-soft);
+}
+
+@media (max-width: 900px) {
+  .grid,
+  .noSocial {
+    grid-template-columns: 1fr 1fr;
+    gap: 30px 18px;
+    padding: 28px 20px 20px;
+  }
+  .brand,
+  .contact,
+  .social {
+    grid-column: 1 / -1;
+  }
+  .sky {
+    margin-top: 10px;
+  }
+  .base > div {
+    justify-content: center;
+    padding-inline: 16px;
+    text-align: center;
+  }
+}
+@media (max-width: 520px) {
+  .links {
+    grid-column: 1 / -1;
+  }
+}

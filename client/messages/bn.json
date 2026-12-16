@@ -6053,7 +6053,8 @@
       "follow": "আমাদের অনুসরণ করুন",
       "facebookUrl": "ফেসবুক",
       "youtubeUrl": "ইউটিউব",
-      "instagramUrl": "ইনস্টাগ্রাম"
+      "instagramUrl": "ইনস্টাগ্রাম",
+      "top": "উপরে ফিরে যান"
     },
     "principal": {
       "pill": "নেতৃত্ব ও দূরদৃষ্টি",
@@ -6102,14 +6103,16 @@
       "label": "শিক্ষকমণ্ডলী"
     },
     "gallery": {
-      "title": "আমাদের স্কুলের দিনগুলো",
+      "title": "আমাদের গ্যালারি",
+      "subtitle": "আমাদের প্রাণবন্ত ক্যাম্পাস জীবন ও কার্যক্রমের এক ঝলক।",
       "open": "{number} নম্বর ছবি খুলুন",
       "openNamed": "ছবি খুলুন: {caption}",
       "counter": "{total}টির মধ্যে {current}",
       "previous": "আগের ছবি",
       "next": "পরের ছবি",
       "close": "বন্ধ করুন",
-      "showAll": "সব {count, number}টি ছবি দেখুন",
+      "viewAll": "সব ছবি দেখুন",
+      "viewFewer": "কম ছবি দেখুন",
       "label": "ক্যাম্পাস জীবন"
     },
     "facilities": {

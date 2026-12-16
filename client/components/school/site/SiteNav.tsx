@@ -58,12 +58,13 @@ export function SiteNav({
 
   return (
     <>
-      <nav aria-label={labels.nav} className="ml-auto hidden items-center gap-[22px] text-[length:var(--st-nav)] font-medium text-slate-600 xl:flex">
+           <nav aria-label={labels.nav} className="site-drop ml-auto hidden items-center gap-[22px] text-[length:var(--st-nav)] font-medium text-slate-600 xl:flex" style={{ "--d": 2 } as CSSProperties}>
+        {/* the whole menu drops in together as the page opens, after the logo (site-drop) */}
         {/* the items drop in one after another as the page opens, after the logo (site-drop) */}
         {links.map((link, i) =>
           link.children ? (
             <DropdownMenu key={link.section} modal={false}>
-              <DropdownMenuTrigger className={cn("site-drop", item(isCurrent(link)))} style={{ "--d": 2 + i } as CSSProperties}>
+                            <DropdownMenuTrigger className={item(isCurrent(link))}>
                 {link.label}
                 <ChevronDown aria-hidden className="size-3" />
               </DropdownMenuTrigger>
@@ -83,14 +84,13 @@ export function SiteNav({
               href={link.href}
               onClick={(e) => jump(e, link)}
               aria-current={active === link.section ? "location" : undefined}
-              className={cn("site-drop", item(active === link.section))}
-              style={{ "--d": 2 + i } as CSSProperties}
+                            className={item(active === link.section)}
             >
               {link.label}
             </Link>
           ),
         )}
-        <Link href={account.href} className={cn("site-drop", item(false))} style={{ "--d": 2 + links.length } as CSSProperties}>
+               <Link href={account.href} className={item(false)}>
           {account.label}
         </Link>
       </nav>

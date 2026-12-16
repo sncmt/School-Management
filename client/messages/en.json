@@ -6053,7 +6053,8 @@
       "follow": "Follow Us",
       "facebookUrl": "Facebook",
       "youtubeUrl": "YouTube",
-      "instagramUrl": "Instagram"
+      "instagramUrl": "Instagram",
+      "top": "Back to top"
     },
     "principal": {
       "pill": "Leadership & Vision",
@@ -6102,14 +6103,16 @@
       "label": "Our Faculty"
     },
     "gallery": {
-      "title": "Life at Our School",
+      "title": "Our Gallery",
+      "subtitle": "A glimpse of our vibrant campus life and activities.",
       "open": "Open picture {number}",
       "openNamed": "Open picture: {caption}",
       "counter": "{current} of {total}",
       "previous": "Previous picture",
       "next": "Next picture",
       "close": "Close",
-      "showAll": "Show all {count, number} pictures",
+      "viewAll": "View All Photos",
+      "viewFewer": "Show Fewer Photos",
       "label": "Campus Life"
     },
     "facilities": {

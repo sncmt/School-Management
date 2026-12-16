@@ -65,7 +65,8 @@
   color: var(--brand-ink);
 }
 .pill:lang(bn) {
-  letter-spacing: 0;
+  letter-spacing: 0.08em;
+  padding: 7px 24px
 }
 .headline {
   margin-top: 16px;
