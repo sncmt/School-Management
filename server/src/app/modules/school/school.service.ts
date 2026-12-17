@@ -310,7 +310,7 @@ const getPublicSite = async (subdomain: string) => {
       teacherProfiles: {
         where: { siteOrder: { not: null }, status: { in: ["ACTIVE", "ON_LEAVE"] } },
         orderBy: { siteOrder: "asc" },
-        select: { id: true, nameEn: true, nameBn: true, designation: true, photo: true },
+                select: { id: true, nameEn: true, nameBn: true, designation: true, specialization: true, qualification: true, joiningDate: true, photo: true },
       },
       // the homepage's figures: its active students and its working teachers
       _count: {
@@ -359,7 +359,11 @@ const getPublicSite = async (subdomain: string) => {
     },
     gallery: signedGallery.filter((photo) => photo.image),
     // a teacher without a photo still shows (with a drawn silhouette)
-    teachers: signedTeachers,
+        // the joining date becomes whole years of experience (the date itself isn't public)
+    teachers: signedTeachers.map(({ joiningDate, ...teacher }) => ({
+      ...teacher,
+      experienceYears: joiningDate ? Math.max(0, Math.floor((Date.now() - joiningDate.getTime()) / (365.25 * 24 * 3600 * 1000))) : null,
+    })),
     stats: { students: _count.students, teachers: _count.teacherProfiles },
   };
 };

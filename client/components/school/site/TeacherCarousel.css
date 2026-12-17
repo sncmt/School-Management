@@ -1,0 +1,735 @@
+/*
+ * The "Our teachers" section: photo cards that fall into place, open on hover into a page of
+ * details, and turn over on a phone. Everything is scoped under .tc, and every colour is a mix of
+ * --brand-ink (the school's accent) or the homepage's gold. Text sizes are in siteText.css
+ * (--st-teachers-*), English and Bangla apart. TeacherCarousel.tsx adds the classes js (scripts are
+ * running), in (the section came into view) and, on each card, open, squeezed, landed, hop...
+ */
+.tc {
+  --navy: color-mix(in oklab, var(--brand-ink) 80%, black);
+  --teal: var(--brand-ink);
+  --ink: color-mix(in oklab, var(--brand-ink) 55%, black);
+  --btn: var(--color-site-gold, #f9a90c);
+  --line: color-mix(in oklab, var(--brand-ink) 14%, white);
+  --page: color-mix(in oklab, var(--brand-ink) 82%, black);
+  --mint: color-mix(in oklab, var(--brand-ink) 28%, white);
+  --mint-text: color-mix(in oklab, var(--brand-ink) 35%, white);
+  --ring: color-mix(in oklab, var(--brand-ink) 78%, white);
+  --paper: color-mix(in oklab, var(--brand-ink) 7%, white);
+  --T: 2.4s;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: 10px clamp(14px, 3vw, 48px);
+  display: flex;
+  align-items: center;
+  gap: calc(44px * var(--k, 1));
+  color: var(--ink);
+  line-height: normal;
+}
+.tc *,
+.tc *::before,
+.tc *::after {
+  box-sizing: border-box;
+}
+.tc :where(h2, h3, p, ul) {
+  margin: 0;
+}
+
+/* LEFT: simple fast appear */
+.tc .col {
+  flex: 0 0 clamp(350px, 38%, 560px);
+  display: flex;
+  flex-direction: column;
+}
+.tc .pill {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 0.8em;
+  color: var(--teal);
+  font-weight: 600;
+  font-size: calc(var(--st-teachers-pill) * var(--k, 1));
+}
+.tc .pill svg {
+  width: 2.1em;
+  height: auto;
+  fill: var(--teal);
+}
+.tc .vsep {
+  width: 2px;
+  height: 1.7em;
+  border-radius: 2px;
+  background: var(--teal);
+}
+.tc h2 {
+  margin-top: calc(22px * var(--k, 1));
+  font-size: var(--st-teachers-title);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.tc h2:lang(bn) {
+  line-height: 1.1;
+  letter-spacing: 0;
+}
+.tc h2 em {
+  font-style: normal;
+  color: var(--teal);
+}
+.tc .ln {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+.tc .ln > span {
+  display: block;
+}
+.tc .desc {
+  max-width: 30em;
+  margin-top: calc(22px * var(--k, 1));
+  font-size: var(--st-teachers-desc);
+  line-height: 1.65;
+  color: color-mix(in oklab, var(--brand-ink) 28%, #45545a);
+}
+
+/* loading effects: icon pop, divider draw, label wipe, title line reveal, focus-in */
+.tc.js .fx {
+  opacity: 0;
+}
+.tc.js .ln > span {
+  transform: translateY(110%);
+}
+.tc.in .fx {
+  opacity: 1;
+}
+.tc.in .pill svg {
+  animation: tc-pop 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) 0.1s backwards;
+}
+.tc.in .vsep {
+  animation: tc-draw 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.4s backwards;
+}
+.tc.in .label {
+  animation: tc-wipe 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.55s backwards;
+}
+.tc.in .ln > span {
+  transform: none;
+  animation: tc-lineup 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.65s backwards;
+}
+.tc.in .ln + .ln > span {
+  animation-delay: 0.8s;
+}
+.tc.in .desc {
+  animation: tc-focusin 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 1.1s backwards;
+}
+@keyframes tc-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.2) rotate(-25deg);
+  }
+}
+@keyframes tc-draw {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes tc-wipe {
+  from {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+    transform: translateX(-10px);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes tc-lineup {
+  from {
+    transform: translateY(110%);
+  }
+}
+@keyframes tc-focusin {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(16px);
+  }
+}
+@keyframes tc-shine {
+  to {
+    transform: translateX(330%) skewX(-18deg);
+  }
+}
+
+/* RIGHT: photo cards with gravity drop, impact and hover */
+.tc .gallery {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+.tc .rw {
+  position: relative;
+  flex: none;
+}
+.tc .row {
+  position: relative;
+  touch-action: pan-y;
+  transition: height 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.tc .arrow {
+  position: absolute;
+  top: calc(var(--ch, 400px) / 2);
+  z-index: 5;
+  width: max(34px, calc(52px * var(--k, 1)));
+  height: max(34px, calc(52px * var(--k, 1)));
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--ring);
+  background: #fff;
+  color: var(--navy);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--navy) 14%, transparent);
+  transition:
+    background 0.2s,
+    color 0.2s,
+    opacity 0.4s,
+    box-shadow 0.2s;
+}
+.tc .arrow.prev {
+  left: 0;
+  transform: translate(-50%, -50%);
+}
+.tc .arrow.next {
+  right: 0;
+  transform: translate(50%, -50%);
+}
+.tc .arrow:hover {
+  background: var(--navy);
+  color: #fff;
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--navy) 28%, transparent);
+}
+.tc .arrow:focus-visible {
+  outline: 3px solid var(--navy);
+  outline-offset: 3px;
+}
+.tc .arrow svg {
+  width: 42%;
+  height: 42%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tc .rw:not(.ready) .arrow {
+  opacity: 0.3;
+  pointer-events: none;
+}
+.tc .rw.hovering .arrow {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tc .card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--w);
+  color: inherit;
+  cursor: pointer;
+  transform-origin: 50% 45%;
+  outline: 0;
+}
+.tc .card:focus-visible .drop {
+  outline: 3px solid var(--navy);
+  outline-offset: 3px;
+}
+.tc .drop {
+  position: relative;
+  height: var(--chh);
+  background: #fff;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  box-shadow:
+    0 14px 26px -6px color-mix(in srgb, var(--navy) 24%, transparent),
+    0 4px 10px color-mix(in srgb, var(--navy) 12%, transparent);
+  transform-origin: 50% 100%;
+  will-change: transform;
+  isolation: isolate;
+  transition: box-shadow 0.4s;
+}
+/* the whole photo is always visible; a soft blurred copy fills any spare space */
+.tc .drop img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+    object-fit: cover;
+    filter: brightness(1.18) contrast(1.12);
+  -webkit-mask-image: radial-gradient(ellipse 66% 74% at 50% 52%, #000 60%, transparent 100%);
+  mask-image: radial-gradient(ellipse 66% 74% at 50% 52%, #000 60%, transparent 100%);
+}
+
+/* a teacher with no photo: a silhouette in the accent's tint */
+.tc .drop .ph {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.tc .drop .ph svg {
+  width: 72%;
+  height: auto;
+  fill: color-mix(in oklab, var(--brand-ink) 20%, white);
+}
+/* a faint grey shade over the top of the photo, so a white background isn't flat */
+
+.tc .drop::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.55), transparent);
+  transform: translateX(-130%) skewX(-16deg);
+  pointer-events: none;
+}
+.tc .card.open .drop::after {
+  animation: tc-shine 0.9s ease-in-out 0.25s;
+}
+.tc .card.open .drop {
+  border-radius: 16px 0 0 16px;
+  box-shadow: 0 22px 44px -8px color-mix(in srgb, var(--page) 38%, transparent);
+}
+.tc .card.squeezed .drop {
+  filter: saturate(0.55) brightness(0.93);
+}
+
+/* the page that opens beside the photo */
+.tc .info {
+  position: absolute;
+  left: var(--pw);
+  top: 0;
+  width: var(--iw);
+  height: var(--ih);
+  background: var(--page);
+  color: #fff;
+  border-radius: 0 16px 16px 0;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  overflow: auto;
+  transform-origin: 0 50%;
+  transform: perspective(900px) rotateY(-95deg);
+  opacity: 0;
+  visibility: hidden;
+  box-shadow: 0 22px 44px -8px color-mix(in srgb, var(--page) 38%, transparent);
+  cursor: default;
+  text-align: left;
+}
+.tc .card.open .info {
+  transform: perspective(900px) rotateY(0);
+  opacity: 1;
+  visibility: visible;
+  transition:
+    transform 0.65s cubic-bezier(0.2, 0.9, 0.25, 1.08) 0.1s,
+    opacity 0.3s 0.1s;
+}
+/* on a phone the card turns over in place, the same size, to show the page on its back */
+.tc .flip .drop,
+.tc .flip .info {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.tc .flip .info {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  padding: 18px;
+  gap: 10px;
+  transform-origin: 50% 50%;
+  transform: perspective(900px) rotateY(-180deg);
+  opacity: 1;
+  visibility: hidden;
+  transition:
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.25, 1),
+    visibility 0s 0.7s;
+}
+.tc .flip .card.open .info {
+  transform: perspective(900px) rotateY(0);
+  visibility: visible;
+  transition:
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.25, 1),
+    visibility 0s;
+}
+.tc .flip .card.open .drop {
+  transform: perspective(900px) rotateY(180deg);
+  border-radius: 14px;
+  box-shadow: none;
+}
+.tc .flip .info .close {
+  top: 10px;
+  right: 10px;
+}
+.tc .info h3 {
+  padding-right: 30px;
+  font-size: var(--st-teachers-name);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.tc .tag {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 16px 6px 12px;
+  border-radius: 999px;
+  background: var(--mint);
+  color: var(--page);
+  font-size: var(--st-teachers-detail);
+  font-weight: 600;
+}
+.tc .tag svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.tc .tag i {
+  width: 1.5px;
+  height: 18px;
+  background: var(--page);
+  opacity: 0.55;
+}
+.tc .info hr {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid rgb(255 255 255 / 0.22);
+}
+.tc .fact {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: var(--st-teachers-detail);
+  line-height: 1.35;
+}
+.tc .fact > span:first-child {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--mint);
+  color: var(--page);
+}
+.tc .fact svg {
+  width: 19px;
+  height: 19px;
+  fill: currentColor;
+}
+.tc .fact b {
+  display: block;
+  color: var(--mint-text);
+}
+.tc .info > * {
+  opacity: 0;
+  transform: translateY(12px);
+}
+.tc .card.open .info > * {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.4s,
+    transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.tc .card.open .info > :nth-child(2) { transition-delay: 0.3s; }
+.tc .card.open .info > :nth-child(3) { transition-delay: 0.36s; }
+.tc .card.open .info > :nth-child(4) { transition-delay: 0.42s; }
+.tc .card.open .info > :nth-child(5) { transition-delay: 0.48s; }
+.tc .card.open .info > :nth-child(6) { transition-delay: 0.54s; }
+.tc .card.open .info > :nth-child(7) { transition-delay: 0.6s; }
+.tc .info .close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--page);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.tc .info .close svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+
+/* thin light separators between neighbouring cards */
+.tc .seps {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.tc .rw.ready .seps {
+  opacity: 1;
+}
+.tc .rw.hovering .seps {
+  opacity: 0;
+}
+.tc .sep {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  background: color-mix(in oklab, var(--brand-ink) 12%, #d9e0e2);
+}
+
+/* name chip stamps in after landing */
+.tc .chip {
+  position: absolute;
+  left: 7%;
+  bottom: 5%;
+  z-index: 1;
+  display: block;
+  max-width: 90%;
+  padding: 0.5em 0.85em;
+  border-radius: calc(var(--w) * 0.05);
+  background: var(--navy);
+  color: #fff;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--navy) 16%, transparent);
+  font-size: calc(var(--w) * 0.058);
+  line-height: 1.25;
+  transform: rotate(-2deg);
+  transition: opacity 0.3s ease;
+}
+.tc .chip b {
+  display: block;
+  font-weight: 700;
+  color: #fff;
+}
+.tc .chip span {
+  display: block;
+  font-size: 0.9em;
+  font-weight: 500;
+  color: #fff;
+}
+.tc .card.squeezed .chip,
+.tc .card.open .chip {
+  opacity: 0;
+}
+
+/* ground contact */
+.tc .card::before,
+.tc .card::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: var(--chh);
+  pointer-events: none;
+  border-radius: 50%;
+  opacity: 0;
+}
+.tc .card::before {
+  margin-top: -4px;
+  width: 80%;
+  height: 16px;
+  margin-left: -40%;
+  background: var(--ink);
+  filter: blur(8px);
+}
+.tc .card::after {
+  margin-top: -10px;
+  width: 96%;
+  height: 20px;
+  margin-left: -48%;
+  border: 2px solid var(--ring);
+}
+.tc .card.open::before,
+.tc .card.squeezed::before {
+  visibility: hidden;
+}
+.tc.js .drop,
+.tc.js .chip {
+  opacity: 0;
+}
+
+/* LOAD: fall from each corner, hit the ground, bounce */
+.tc.in .drop {
+  opacity: 1;
+  animation:
+    tc-fall var(--T) both,
+    tc-slidex calc(var(--T) * 0.5) both;
+  animation-delay: var(--d);
+}
+.tc .card.in::before {
+  opacity: 0.28;
+  animation: tc-shadow var(--T) backwards;
+  animation-delay: var(--d);
+}
+.tc .card.in::after {
+  animation: tc-ring 1.2s ease-out both;
+  animation-delay: calc(var(--d) + var(--T) * 0.5);
+}
+.tc.in .chip {
+  opacity: 1;
+  animation: tc-stamp 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) backwards;
+  animation-delay: calc(var(--d) + var(--T) * 0.95);
+}
+/* cards added by the carousel skip the fall */
+.tc .card.in.fresh::before,
+.tc .card.in.fresh::after {
+  animation: none;
+}
+.tc .card.in.fresh .chip {
+  animation-delay: 0.7s;
+}
+/* landed: lift on hover, idle hop */
+.tc.in .drop.landed {
+  animation: none;
+  box-shadow: none;
+  transition:
+    height 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.4s,
+    filter 0.4s;
+}
+.tc.in .drop.landed.hop {
+  animation: tc-hop 1s both;
+}
+.tc.in .card.open .drop.landed {
+  box-shadow: 0 22px 44px -8px color-mix(in srgb, var(--page) 38%, transparent);
+}
+.tc .card.in.rest::before {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+/* the opened card turns in place */
+.tc .flip .drop.landed {
+  transform-origin: 50% 50%;
+  transition:
+    height 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.25, 1),
+    box-shadow 0.4s,
+    filter 0.4s;
+}
+.tc.in .flip .card.open .drop.landed {
+  box-shadow: none;
+}
+
+@keyframes tc-fall {
+  0% { transform: translateY(var(--sy)) rotate(var(--r)); animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.5); }
+  50% { transform: translateY(0) rotate(0) scale(1, 1); animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1); }
+  55% { transform: translateY(0) scale(1.08, 0.87); animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); }
+  70% { transform: translateY(-34px) scale(0.98, 1.04); animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.5); }
+  82% { transform: translateY(0) scale(1.03, 0.96); animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); }
+  90% { transform: translateY(-7px) scale(1); animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.5); }
+  100% { transform: none; }
+}
+@keyframes tc-slidex {
+  from { translate: var(--sx) 0; animation-timing-function: cubic-bezier(0.3, 0.4, 0.55, 1); }
+  to { translate: 0 0; }
+}
+@keyframes tc-shadow {
+  0% { opacity: 0; transform: scale(0.2); }
+  50% { opacity: 0.32; transform: scale(1); }
+  55% { opacity: 0.42; transform: scale(1.12); }
+  70% { opacity: 0.16; transform: scale(0.8); }
+  82% { opacity: 0.36; transform: scale(1.05); }
+  90% { opacity: 0.22; transform: scale(0.92); }
+  100% { opacity: 0.3; transform: scale(1); }
+}
+@keyframes tc-ring {
+  0% { opacity: 0.7; transform: scale(0.5, 0.4); }
+  100% { opacity: 0; transform: scale(1.5, 1.1); }
+}
+@keyframes tc-stamp {
+  0% { opacity: 0; transform: scale(1.7) rotate(-9deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-2deg); }
+}
+@keyframes tc-hop {
+  0% { transform: none; animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); }
+  35% { transform: translateY(-18px) scale(0.98, 1.03); animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.5); }
+  60% { transform: translateY(0) scale(1.04, 0.93); animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); }
+  78% { transform: translateY(-4px) scale(1); animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.5); }
+  100% { transform: none; }
+}
+
+@media (max-width: 900px) {
+  .tc {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 24px;
+    padding-top: 28px;
+    padding-bottom: 28px;
+  }
+  .tc .col {
+    display: block;
+    flex: none;
+  }
+  .tc .left {
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  .tc .desc {
+    max-width: none;
+  }
+  .tc .gallery {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tc .arrow,
+  .tc .seps,
+  .tc .row,
+  .tc .card,
+  .tc .drop,
+  .tc .info,
+  .tc .info > * {
+    transition: none !important;
+  }
+  .tc .card.open .drop::after {
+    animation: none !important;
+  }
+  .tc.in .drop,
+  .tc .card.in::before,
+  .tc .card.in::after,
+  .tc.in .chip,
+  .tc.in .fx,
+  .tc.in .pill svg,
+  .tc.in .vsep,
+  .tc.in .label,
+  .tc.in .ln > span,
+  .tc.in .drop.landed.hop {
+    animation: none !important;
+  }
+  .tc.js .ln > span {
+    transform: none;
+  }
+  .tc.js .drop,
+  .tc.js .chip,
+  .tc.js .fx {
+    opacity: 1;
+  }
+}

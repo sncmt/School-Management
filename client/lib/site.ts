@@ -38,7 +38,17 @@ export type SchoolSite = {
 };
 
 // a teacher the school put on its homepage (photo: a signed link, or null)
-export type SiteTeacher = { id: string; nameEn: string; nameBn: string; designation: string | null; photo: string | null };
+export type SiteTeacher = {
+  id: string;
+  nameEn: string;
+  nameBn: string;
+  designation: string | null;
+  // what they teach, their qualification and the whole years since they joined: each null when not filled in
+  specialization: string | null;
+  qualification: string | null;
+  experienceYears: number | null;
+  photo: string | null;
+};
 
 export type Admission = {
   requirements: string[];

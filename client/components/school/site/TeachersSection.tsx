@@ -2,33 +2,47 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { pickName } from "@/lib/i18n/names";
 import type { SiteTeacher } from "@/lib/site";
 import { cn } from "@/lib/utils";
-import { TeacherSlider } from "./TeacherSlider";
-import { reveal, siteContainer, siteScrollMargin } from "./siteStyles";
+import { TeacherCarousel } from "./TeacherCarousel";
+import { siteScrollMargin } from "./siteStyles";
 
 /*
- * The homepage's "Our teachers", right after About: the teachers the
- * school picked in its settings, in its order, as a row of cards that slides (TeacherSlider).
+ * The homepage's "Our teachers", right after About: the school's words beside the teachers it
+ * picked in its settings, in its order, as photo cards that fall into place and open on hover
+ * (TeacherCarousel). A teacher's card shows the name and designation; the page it opens shows the
+ * specialisation (or the designation), the qualification and the years since they joined, each
+ * only when the school has filled it in.
  */
 export async function TeachersSection({ teachers }: { teachers: SiteTeacher[] }) {
   const [t, locale] = await Promise.all([getTranslations("schoolHome.teachers"), getLocale()]);
 
   return (
-    <section id="teachers" aria-labelledby="teachers-title" className={cn(siteScrollMargin, "bg-white py-12")}>
-      {/* the row slides sideways, so it comes in as one */}
-      <div {...reveal()} className={siteContainer}>
-        <TeacherSlider
-          label={t("label")}
-          heading={t("title")}
-          headingId="teachers-title"
-          labels={{ previous: t("previous"), next: t("next"), page: t.raw("page") as string }}
-          teachers={teachers.map((teacher) => ({
+    <section id="teachers" aria-labelledby="teachers-title" className={cn(siteScrollMargin, "grid min-h-[calc(100svh-66px)] place-items-center bg-white")}>
+      <TeacherCarousel
+        label={t("label")}
+        headingLines={[t("heading1"), t("heading2")]}
+        description={t("description")}
+        labels={{
+          previous: t("previousTeacher"),
+          next: t("nextTeacher"),
+          close: t("close"),
+          degree: t("degree"),
+          experience: t("experience"),
+          carousel: t("title"),
+        }}
+        teachers={teachers.map((teacher) => {
+          const designation = teacher.designation?.trim() || null;
+          const specialization = teacher.specialization?.trim() || null;
+          return {
             id: teacher.id,
             name: pickName(teacher, locale),
-            designation: teacher.designation?.trim() || null,
+            role: designation ?? specialization,
+            tag: specialization ?? designation,
+            degree: teacher.qualification?.trim() || null,
+            experience: teacher.experienceYears && teacher.experienceYears >= 1 ? t("years", { count: teacher.experienceYears }) : null,
             photo: teacher.photo,
-          }))}
-        />
-      </div>
+          };
+        })}
+      />
     </section>
   );
 }

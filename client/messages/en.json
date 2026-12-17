@@ -6099,8 +6099,16 @@
       "title": "Our Teachers",
       "previous": "Previous teachers",
       "next": "More teachers",
-      "page": "Page {n}",
-      "label": "Our Faculty"
+            "label": "Our Teachers",
+      "heading1": "Experienced &",
+      "heading2": "Dedicated Teachers",
+      "description": "Our teachers bring experience, dedication, and care to the classroom every day. They guide students through their lessons, encourage questions, and give each child the support they need to learn, grow, and become more confident.",
+      "previousTeacher": "Previous teacher",
+      "nextTeacher": "Next teacher",
+      "close": "Close",
+      "degree": "Degree:",
+      "experience": "Experience:",
+      "years": "{count}+ Years"
     },
     "gallery": {
       "title": "Our Gallery",
