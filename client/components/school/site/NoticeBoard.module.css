@@ -1,0 +1,752 @@
+/*
+ * The notice board. Every colour is a mix of --brand-ink (the school's accent) or the homepage's gold.
+ * Distances are in --u (set by NoticesSection: one design pixel, 1px on a phone); text sizes are in
+ * siteText.css (--st-notices-*), English and Bangla apart.
+ * data-state: "waiting" holds the board back, "play" runs it in.
+ */
+.canvas {
+  --line: color-mix(in oklab, var(--brand-ink) 22%, white);
+  --tint: color-mix(in oklab, var(--brand-ink) 9%, white);
+  --body: color-mix(in oklab, var(--brand-ink) 35%, #24344d);
+  --gold: var(--color-site-gold, #f9a90c);
+  --gold-soft: color-mix(in oklab, var(--gold) 28%, white);
+  --spring: cubic-bezier(0.2, 1.35, 0.35, 1);
+  position: relative;
+  isolation: isolate;
+  width: min(100% - 8px, calc(var(--u) * 2100));
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 26);
+  padding: calc(var(--u) * 8) clamp(12px, 2.2vw, 40px);
+}
+
+/* the heading: a megaphone between two rules, the title, a line, a gold rule */
+.head {
+  text-align: center;
+}
+.crest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 54);
+  height: calc(var(--u) * 96);
+}
+.crest svg {
+  height: 100%;
+  width: calc(var(--u) * 124);
+  overflow: visible;
+  fill: var(--brand-ink);
+}
+.crest i {
+  width: calc(var(--u) * 210);
+  height: max(1.5px, calc(var(--u) * 3));
+  margin-top: calc(var(--u) * 6);
+  background: color-mix(in oklab, var(--brand-ink) 85%, white);
+}
+.crest i:first-child,
+.all i:first-child {
+  transform-origin: right;
+}
+.crest i:last-child,
+.all i:last-child {
+  transform-origin: left;
+}
+.horn {
+  transform-origin: 40px 56px;
+}
+.rays path {
+  stroke: var(--gold);
+  stroke-width: 7;
+  stroke-linecap: round;
+  transform-origin: 70px 46px;
+}
+.wave {
+  fill: none;
+  stroke: var(--brand-ink);
+  stroke-width: 2;
+  opacity: 0;
+  transform-origin: 56px 50px;
+}
+.head h2 {
+  margin: calc(var(--u) * -4) 0 0;
+  font-size: var(--st-notices-title);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--brand-ink);
+}
+.head h2:lang(bn) {
+  line-height: 1.3;
+}
+.head p {
+  margin: calc(var(--u) * 12) auto 0;
+  max-width: 44em;
+  font-size: var(--st-notices-sub);
+  line-height: 1.3;
+  color: var(--body);
+}
+.head u {
+  display: block;
+  margin: calc(var(--u) * 16) auto 0;
+  width: calc(var(--u) * 234);
+  height: max(2px, calc(var(--u) * 4));
+  background: var(--gold);
+}
+
+/* the rows (left) and the featured notice (right) */
+.main {
+  display: grid;
+  grid-template-columns: 56.6fr 43.4fr;
+  gap: calc(var(--u) * 40);
+  align-items: stretch;
+}
+.solo {
+  grid-template-columns: minmax(0, 1fr);
+  width: min(100%, calc(var(--u) * 1000));
+  margin-inline: auto;
+}
+.list {
+  display: grid;
+  grid-auto-rows: minmax(calc(var(--u) * 140), 1fr);
+  align-content: center;
+  gap: calc(var(--u) * 15);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list li {
+  display: flex;
+  min-width: 0;
+  max-height: calc(var(--u) * 190);
+}
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: calc(var(--u) * 142) minmax(0, 1fr) calc(var(--u) * 50);
+  grid-template-areas:
+    "date tag go"
+    "date title go"
+    "date desc go";
+  grid-template-rows: auto auto auto;
+  align-content: center;
+  align-items: center;
+  justify-items: start;
+  column-gap: calc(var(--u) * 29);
+  row-gap: calc(var(--u) * 6);
+  width: 100%;
+  padding: calc(var(--u) * 14) calc(var(--u) * 30) calc(var(--u) * 14) 0;
+  border: 0;
+  border-radius: calc(var(--u) * 26);
+  background: #fff;
+  box-shadow: 0 calc(var(--u) * 7) calc(var(--u) * 28) color-mix(in srgb, var(--brand-ink) 11%, transparent);
+  text-align: left;
+  color: var(--brand-ink);
+  cursor: pointer;
+  transition:
+    translate 0.3s ease,
+    box-shadow 0.3s ease;
+}
+.row time {
+  grid-area: date;
+  position: relative;
+  align-self: stretch;
+  justify-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 2);
+  perspective: 400px;
+}
+.row time::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: calc(var(--u) * 17);
+  bottom: calc(var(--u) * 17);
+  width: max(2px, calc(var(--u) * 3));
+  background: var(--gold);
+  transition: width 0.3s;
+}
+.row time span {
+  font-size: var(--st-notices-date-small);
+  font-weight: 600;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.row time span:first-child {
+  font-weight: 700;
+  color: color-mix(in oklab, var(--gold) 85%, #7a4a00);
+}
+.row time b {
+  font-size: var(--st-notices-date-day);
+  font-weight: 700;
+  line-height: 1;
+}
+.tag {
+  grid-area: tag;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 10);
+  max-width: 100%;
+  height: calc(var(--u) * 36);
+  padding: 0 calc(var(--u) * 14);
+  border-radius: 99px;
+  background: var(--gold-soft);
+  font-size: var(--st-notices-tag);
+  font-weight: 600;
+  line-height: 1;
+  color: color-mix(in oklab, var(--brand-ink) 60%, black);
+  white-space: nowrap;
+}
+.tag svg {
+  flex: none;
+  width: calc(var(--u) * 25);
+  height: calc(var(--u) * 25);
+  min-width: 13px;
+  min-height: 13px;
+}
+.row strong {
+  grid-area: title;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--st-notices-row-title);
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.desc {
+  grid-area: desc;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--st-notices-row-text);
+  line-height: 1.35;
+  color: var(--body);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.go {
+  grid-area: go;
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 50);
+  height: calc(var(--u) * 50);
+  min-width: 30px;
+  min-height: 30px;
+  border-radius: 50%;
+  background: var(--tint);
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    translate 0.3s var(--spring);
+}
+.go svg {
+  width: 56%;
+  height: 56%;
+  stroke-width: 2.6;
+}
+.row:hover,
+.row:focus-visible {
+  translate: 0 calc(var(--u) * -5);
+  box-shadow: 0 calc(var(--u) * 14) calc(var(--u) * 34) color-mix(in srgb, var(--brand-ink) 18%, transparent);
+}
+.row:hover time::after {
+  width: max(4px, calc(var(--u) * 7));
+}
+.row:hover .go {
+  background: var(--brand-ink);
+  color: #fff;
+  translate: calc(var(--u) * 7) 0;
+}
+
+/* the featured notice */
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: calc(var(--u) * 12) calc(var(--u) * 34) calc(var(--u) * 34);
+  overflow: hidden;
+  border-radius: calc(var(--u) * 30);
+  background: linear-gradient(130deg, #fff 55%, var(--tint));
+  box-shadow: 0 calc(var(--u) * 9) calc(var(--u) * 34) color-mix(in srgb, var(--brand-ink) 14%, transparent);
+}
+.hero > * {
+  position: relative;
+  margin: 0;
+}
+.swoosh {
+  position: absolute !important;
+  right: 0;
+  bottom: 0;
+  width: calc(var(--u) * 400);
+  height: calc(var(--u) * 176);
+}
+.swooshGold {
+  fill: color-mix(in oklab, var(--gold) 85%, white);
+}
+.swooshAccent {
+  fill: var(--brand-ink);
+}
+.imp {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 11);
+  height: calc(var(--u) * 58);
+  margin-left: calc(var(--u) * 1) !important;
+  padding: 0 calc(var(--u) * 23);
+  border-radius: calc(var(--u) * 13);
+  background: color-mix(in oklab, var(--gold) 80%, white);
+  font-size: var(--st-notices-chip);
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+  color: #16231f;
+}
+.imp svg {
+  width: calc(var(--u) * 34);
+  height: calc(var(--u) * 34);
+  min-width: 16px;
+  min-height: 16px;
+}
+.event {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 14);
+  height: calc(var(--u) * 46);
+  margin-top: calc(var(--u) * 20) !important;
+  padding: 0 calc(var(--u) * 22);
+  border-radius: 99px;
+  background: var(--brand-ink);
+  font-size: var(--st-notices-chip);
+  font-weight: 500;
+  line-height: 1;
+  color: #fff;
+}
+.event svg {
+  width: calc(var(--u) * 30);
+  height: calc(var(--u) * 30);
+  min-width: 15px;
+  min-height: 15px;
+}
+.hero h3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin-top: calc(var(--u) * 16) !important;
+  /* leaves the calendar its corner */
+  max-width: calc(100% - var(--u) * 200);
+  font-size: var(--st-notices-hero-title);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--brand-ink);
+}
+.text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  margin-top: calc(var(--u) * 14) !important;
+  max-width: 24em;
+  font-size: var(--st-notices-hero-text);
+  line-height: 1.45;
+  color: var(--body);
+}
+.read,
+.all button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 99px;
+  background: var(--brand-ink);
+  color: #fff;
+  cursor: pointer;
+}
+.read {
+  gap: calc(var(--u) * 18);
+  min-width: calc(var(--u) * 244);
+  height: calc(var(--u) * 58);
+  min-height: 40px;
+  margin-top: calc(var(--u) * 20) !important;
+  padding: 0 calc(var(--u) * 28);
+  font-size: var(--st-notices-button);
+  font-weight: 700;
+  line-height: 1;
+}
+.read svg,
+.all button svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+.cal {
+  position: absolute !important;
+  right: calc(var(--u) * 28);
+  top: calc(var(--u) * 32);
+  width: calc(var(--u) * 172);
+  height: calc(var(--u) * 182);
+  overflow: visible;
+}
+.calLine {
+  fill: none;
+  stroke: var(--brand-ink);
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.calFill {
+  fill: var(--brand-ink);
+}
+.clockFace {
+  fill: #fff;
+  stroke: var(--brand-ink);
+  stroke-width: 10;
+}
+.hands path {
+  stroke: var(--brand-ink);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+.min,
+.hour {
+  transform-origin: 128px 134px;
+}
+.hour {
+  transform: rotate(300deg);
+}
+.hero:hover .min {
+  animation: turn 1s ease-in-out;
+}
+
+/* View all notices, between two rules */
+.all {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 30);
+  height: calc(var(--u) * 66);
+}
+.all i {
+  width: calc(var(--u) * 274);
+  height: max(1.5px, calc(var(--u) * 3));
+  background: color-mix(in oklab, var(--brand-ink) 85%, white);
+}
+.all button {
+  gap: calc(var(--u) * 24);
+  min-width: calc(var(--u) * 340);
+  height: 100%;
+  min-height: 42px;
+  padding: 0 calc(var(--u) * 30);
+  font-size: var(--st-notices-button);
+  font-weight: 700;
+  line-height: 1;
+}
+.read span,
+.all button span {
+  display: inline-flex;
+  transition: translate 0.3s var(--spring);
+}
+.read:hover span,
+.all button:hover span {
+  translate: calc(var(--u) * 9) 0;
+}
+.row:focus-visible,
+.read:focus-visible,
+.all button:focus-visible {
+  outline: 3px solid var(--brand-ink);
+  outline-offset: 4px;
+}
+
+.empty {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(100%, 560px);
+  margin: 0 auto;
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: var(--tint);
+  font-size: var(--st-notices-row-text);
+  color: var(--body);
+}
+.empty svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--brand-ink);
+}
+
+/* ---- the first showing ---- */
+.canvas[data-state="waiting"] {
+  visibility: hidden;
+}
+.canvas[data-state="play"] .crest i,
+.canvas[data-state="play"] .all i {
+  animation: grow 0.7s 0.1s cubic-bezier(0.6, 0, 0.2, 1) backwards;
+}
+.canvas[data-state="play"] .horn {
+  animation: toot 0.9s 0.25s ease-out;
+}
+.canvas[data-state="play"] .rays path {
+  animation: ray 0.45s 0.5s var(--spring) backwards;
+}
+.canvas[data-state="play"] .rays path:nth-child(2) {
+  animation-delay: 0.6s;
+}
+.canvas[data-state="play"] .rays path:nth-child(3) {
+  animation-delay: 0.7s;
+}
+.canvas[data-state="play"] .wave {
+  animation: wave 1.2s 0.5s ease-out;
+}
+.canvas[data-state="play"] .waveTwo {
+  animation-delay: 0.85s;
+}
+.canvas[data-state="play"] .head h2 {
+  animation: up 0.6s 0.35s ease-out backwards;
+}
+.canvas[data-state="play"] .head p,
+.canvas[data-state="play"] .head u {
+  animation: up 0.6s 0.55s ease-out backwards;
+}
+.canvas[data-state="play"] .list li {
+  animation: slide-in 0.6s calc(0.8s + var(--i) * 0.28s) cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+.canvas[data-state="play"] .row time b {
+  animation: flip 0.65s calc(1.05s + var(--i, 0) * 0.28s) var(--spring) backwards;
+  transform-origin: top;
+}
+.canvas[data-state="play"] .list li:nth-child(2) time b {
+  animation-delay: 1.33s;
+}
+.canvas[data-state="play"] .list li:nth-child(3) time b {
+  animation-delay: 1.61s;
+}
+.canvas[data-state="play"] .hero {
+  animation: up 0.7s 1.1s ease-out backwards;
+}
+.canvas[data-state="play"] .imp {
+  animation: stamp 0.45s 1.75s cubic-bezier(0.5, 0, 0.4, 1.4) backwards;
+}
+.canvas[data-state="play"] .swoosh {
+  animation: write 1s 1.3s cubic-bezier(0.5, 0, 0.2, 1) backwards;
+}
+.canvas[data-state="play"] .calLine path {
+  stroke-dasharray: 1;
+  animation: trace 1s 1.4s ease-in-out backwards;
+}
+.canvas[data-state="play"] .min {
+  animation: min 1.8s 2s cubic-bezier(0.45, 0, 0.2, 1) backwards;
+}
+.canvas[data-state="play"] .hour {
+  animation: hour 1.8s 2s cubic-bezier(0.45, 0, 0.2, 1) backwards;
+}
+.canvas[data-state="play"] .all button {
+  animation: up 0.6s 1.9s ease-out backwards;
+}
+
+@keyframes grow {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes up {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+@keyframes toot {
+  15% {
+    rotate: -14deg;
+    scale: 1.12;
+  }
+  35% {
+    rotate: 6deg;
+  }
+  55% {
+    rotate: -9deg;
+    scale: 1.08;
+  }
+  75% {
+    rotate: 3deg;
+  }
+}
+@keyframes ray {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+@keyframes wave {
+  0% {
+    opacity: 0.5;
+    scale: 0.5;
+  }
+  100% {
+    opacity: 0;
+    scale: 2;
+  }
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    translate: calc(var(--u) * 90) 0;
+    scale: 0.96;
+  }
+}
+@keyframes flip {
+  from {
+    opacity: 0;
+    transform: rotateX(-100deg);
+  }
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    scale: 1.7;
+    rotate: -9deg;
+  }
+}
+@keyframes write {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+@keyframes trace {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes min {
+  from {
+    rotate: -720deg;
+  }
+}
+@keyframes hour {
+  from {
+    transform: rotate(0deg);
+  }
+}
+@keyframes turn {
+  from {
+    rotate: -360deg;
+  }
+}
+
+/* ---- a phone: the pieces stack ---- */
+@media (max-width: 900px) {
+  .canvas {
+    max-width: 600px;
+    gap: 16px;
+    padding: 26px 16px 36px;
+  }
+  .crest {
+    height: 58px;
+    gap: 20px;
+  }
+  .crest svg {
+    width: 74px;
+  }
+  .crest i {
+    width: 56px;
+  }
+  .head u {
+    margin-top: 14px;
+    width: 140px;
+  }
+  .main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .list {
+    grid-auto-rows: auto;
+    gap: 12px;
+  }
+  .list li {
+    max-height: none;
+  }
+  .row {
+    grid-template-columns: 68px minmax(0, 1fr) 34px;
+    column-gap: 12px;
+    padding: 14px 12px 14px 0;
+    border-radius: 18px;
+  }
+  .row time::after {
+    top: 4px;
+    bottom: 4px;
+  }
+  .tag {
+    height: 26px;
+    padding: 0 10px;
+    gap: 6px;
+  }
+  .row strong {
+    margin-top: 6px;
+  }
+  .go {
+    width: 32px;
+    height: 32px;
+  }
+  .hero {
+    padding: 8px 20px 26px;
+    border-radius: 22px;
+  }
+  .imp {
+    height: 44px;
+    padding: 0 16px;
+    gap: 8px;
+  }
+  .event {
+    height: 34px;
+    padding: 0 16px;
+    gap: 8px;
+    margin-top: 14px !important;
+  }
+  .hero h3 {
+    margin-top: 12px !important;
+    max-width: none;
+  }
+  .text {
+    margin-top: 10px !important;
+    z-index: 1;
+  }
+  .read {
+    min-width: 160px;
+    height: 44px;
+    gap: 10px;
+    margin-top: 18px !important;
+    z-index: 1;
+  }
+  .cal {
+    right: 16px;
+    top: 16px;
+    width: 74px;
+    height: 78px;
+  }
+  .swoosh {
+    width: 190px;
+    height: 84px;
+  }
+  .all {
+    height: 54px;
+    gap: 0;
+  }
+  .all i {
+    display: none;
+  }
+  .all button {
+    min-width: 230px;
+    gap: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .canvas[data-state] * {
+    animation: none !important;
+  }
+}

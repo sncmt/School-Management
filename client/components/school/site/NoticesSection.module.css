@@ -1,0 +1,54 @@
+.section {
+  --u: min(calc(100vw / 1730), calc((100svh - 66px) / 900));
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: max(500px, calc(100svh - 66px));
+  overflow: hidden;
+  background: #fff;
+  border-top: 1px solid color-mix(in oklab, var(--brand-ink) 22%, white);
+}
+/* the two quarter-circles in the corners and the soft disc behind the right side */
+.arc,
+.orb {
+  position: absolute;
+  background: color-mix(in oklab, var(--brand-ink) 7%, white);
+  pointer-events: none;
+}
+.arcTop {
+  top: 0;
+  left: 0;
+  width: min(27vw, 520px);
+  height: min(17vw, 330px);
+  border-radius: 0 0 100% 0;
+}
+.arcBottom {
+  right: 0;
+  bottom: 0;
+  width: min(22.6vw, 430px);
+  height: min(9vw, 170px);
+  border-radius: 100% 0 0 0;
+}
+.orb {
+  right: calc(50% - var(--u) * 930);
+  top: calc(var(--u) * 230);
+  width: calc(var(--u) * 400);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  opacity: 0.6;
+}
+@media (max-width: 900px) {
+  .section {
+    --u: 1px;
+    display: block;
+    min-height: 0;
+  }
+  .arcTop {
+    width: 160px;
+    height: 100px;
+  }
+  .arcBottom,
+  .orb {
+    display: none;
+  }
+}

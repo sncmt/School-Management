@@ -1,9 +1,9 @@
 "use client";
 
 import type { LucideIcon } from "lucide-react";
-import { ArrowRight, CalendarDays, ChevronDown, ChevronRight, ClipboardList, Eye, Megaphone, Paperclip, PartyPopper, Pin, ReceiptText, TriangleAlert } from "lucide-react";
+import { ArrowRight, CalendarDays, ChevronDown, ChevronRight, ClipboardList, Megaphone, Paperclip, PartyPopper, Pin, ReceiptText, TriangleAlert } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { NoticeText } from "@/components/school/notices/NoticeText";
 import { AttachmentList, CategoryBadge } from "@/components/school/notices/shared";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { publicSchoolRoutes } from "@/lib/auth/routes";
 import { fetchPublicNotice, fetchPublicNotices, type PublicNotice, type PublicNoticeItem, type PublicNoticePage } from "@/lib/publicNotices";
 import type { NoticeCategory } from "@/lib/school/noticeKinds";
-import { SiteHeader } from "./SiteSection";
+import { cn } from "@/lib/utils";
+import styles from "./NoticeBoard.module.css";
 
 type Opened = { id: string; preview?: PublicNoticeItem };
 
@@ -33,8 +34,8 @@ export function OpenNoticeButton({ notice, className, children }: { notice: Publ
   );
 }
 
-// cards on the page; the rest are behind "View all notices"
-const CARDS = 3;
+// the notices on the board besides the featured one
+const ROWS = 3;
 
 const CATEGORY_ICONS: Record<NoticeCategory, LucideIcon> = {
   GENERAL: Megaphone,
@@ -46,36 +47,63 @@ const CATEGORY_ICONS: Record<NoticeCategory, LucideIcon> = {
 };
 
 /*
- * The homepage's notices: a small orange label and the heading with "View all notices" across from it,
- * then the newest three as cards (the date in a box of the accent's tint, the title, the start of
- * the text, "View", and the category's icon). "View" opens the notice in full in a dialog; "View all
- * notices" lists them all in another, a page at a time ("Show more"). The open notice is in the
+ * The homepage's notice board, as in the mockup: a megaphone and the heading, then on the left the
+ * newest notices as rows (a date block whose day flips down, the category as a small label, the
+ * title and the start of the text, and an arrow), and on the right one featured notice as a larger
+ * card: the pinned (or urgent) one, else the newest, with an "Important" stamp when it is pinned
+ * or urgent, a calendar and a clock. "Read more" and the rows open the notice in full in a dialog;
+ * "View all notices" lists them all in another, a page at a time. The open notice is in the
  * address ("/?notice=<id>"), so it can be shared and old notice board links (sent here by the
- * middleware) open it.
+ * middleware) open it. The first time the board comes into view the megaphone sounds, the rows
+ * slide in, the days flip and the clock's hands run round (the CSS holds the timing).
  */
 export function NoticeBoard({
   subdomain,
   first,
-  label,
   heading,
+  subtitle,
   headingId,
 }: {
   subdomain: string;
   first: PublicNoticePage | null;
-  // the small orange label above the heading
-  label: string;
   heading: string;
+  subtitle: string;
   headingId: string;
 }) {
   const t = useTranslations("schoolHome.notices");
+  const tCategory = useTranslations("school.notices.categories");
   const [items, setItems] = useState(first?.items ?? []);
   const [page, setPage] = useState(1);
   const [loadingMore, setLoadingMore] = useState(false);
   const [moreFailed, setMoreFailed] = useState(false);
   const [opened, setOpened] = useState<Opened | null>(null);
   const [listOpen, setListOpen] = useState(false);
+  const [state, setState] = useState<"static" | "waiting" | "play">("static");
+  const root = useRef<HTMLDivElement>(null);
   const totalPages = first?.meta.totalPages ?? 0;
   const total = first?.meta.total ?? 0;
+
+  // the featured notice: the pinned one, else an urgent one, else the newest; the rows are the next newest
+  const featured = items.find((n) => n.pinned) ?? items.find((n) => n.category === "URGENT") ?? items[0];
+  const rows = items.filter((n) => n !== featured).slice(0, ROWS);
+
+  // the board's own first showing
+  useEffect(() => {
+    const box = root.current;
+    if (!box || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (box.getBoundingClientRect().bottom < 0) return;
+    setState("waiting");
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        setState("play");
+      },
+      { threshold: 0.2 },
+    );
+    io.observe(box);
+    return () => io.disconnect();
+  }, []);
 
   // a notice named in the address opens on arrival
   useEffect(() => {
@@ -114,41 +142,114 @@ export function NoticeBoard({
     }
   };
 
-  return (
-    <>
-      <SiteHeader
-        label={label}
-        title={heading}
-        headingId={headingId}
-        action={
-          total > 0 && (
-            <button
-              type="button"
-              onClick={() => setListOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-sm text-xs font-bold text-brand-ink transition hover:text-site-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink"
-            >
-              {t("viewAll")}
-              <ArrowRight className="size-3.5" />
-            </button>
-          )
-        }
-      />
+  const FeaturedIcon = featured ? CATEGORY_ICONS[featured.category] : Megaphone;
+  const important = !!featured && (featured.pinned || featured.category === "URGENT");
 
-      {items.length === 0 ? (
-        <p className="flex items-center gap-3 rounded-[12px] border border-slate-200/80 bg-white p-5 text-sm text-slate-600 shadow-sm">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-site-ice text-brand-ink">
-            <Megaphone className="size-4" />
-          </span>
+  return (
+    <div ref={root} className={styles.canvas} data-state={state}>
+      <header className={styles.head}>
+        <div className={styles.crest} aria-hidden>
+          <i />
+          <svg viewBox="0 0 124 96">
+            <circle className={styles.wave} cx="56" cy="50" r="44" />
+            <circle className={cn(styles.wave, styles.waveTwo)} cx="56" cy="50" r="44" />
+            <g className={styles.horn}>
+              <path d="M8 48 30 40 60 14Q66 10 68 17L80 68Q81 76 74 74L38 66 18 72Q11 74 9 67L5 57Q3 50 8 48Z" />
+              <path d="M24 73 39 69 47 90Q49 95 43 96L37 97Q32 98 31 93Z" />
+              <circle cx="76" cy="40" r="9" />
+              <path d="M31 42 38 68" stroke="#fff" strokeWidth="4" />
+            </g>
+            <g className={styles.rays}>
+              <path d="M87 26 99 10" />
+              <path d="M93 42 117 33" />
+              <path d="M94 60 112 71" />
+            </g>
+          </svg>
+          <i />
+        </div>
+        <h2 id={headingId}>{heading}</h2>
+        <p>{subtitle}</p>
+        <u aria-hidden />
+      </header>
+
+      {!featured ? (
+        <p className={styles.empty}>
+          <Megaphone aria-hidden />
           {t("empty")}
         </p>
       ) : (
-        <ul className="grid grid-cols-1 gap-6 md:grid-cols-3">
-          {items.slice(0, CARDS).map((n) => (
-            <li key={n.id} className="min-w-0">
-              <NoticeCard notice={n} onOpen={() => open(n)} />
-            </li>
-          ))}
-        </ul>
+        <div className={cn(styles.main, rows.length === 0 && styles.solo)}>
+          {rows.length > 0 && (
+            <ul className={styles.list}>
+              {rows.map((n, i) => (
+                <li key={n.id} style={{ "--i": i } as CSSProperties}>
+                  <NoticeCard notice={n} onOpen={() => open(n)} />
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <article className={styles.hero}>
+            <svg className={styles.swoosh} viewBox="0 0 400 180" preserveAspectRatio="none" aria-hidden>
+              <path className={styles.swooshGold} d="M0 180C160 150 290 90 400 0V70L150 180Z" />
+              <path className={styles.swooshAccent} d="M55 180C200 150 320 95 400 30V180Z" />
+            </svg>
+            {important && (
+              <p className={styles.imp}>
+                <Megaphone aria-hidden />
+                {t("important")}
+              </p>
+            )}
+            <p className={styles.event}>
+              <FeaturedIcon aria-hidden />
+              {tCategory(featured.category)}
+            </p>
+            <h3>{featured.title}</h3>
+            {featured.excerpt && <p className={styles.text}>{featured.excerpt}</p>}
+            <button type="button" className={styles.read} onClick={() => open(featured)}>
+              {t("readMore")}
+              <span aria-hidden>
+                <ArrowRight />
+              </span>
+            </button>
+            <svg className={styles.cal} viewBox="0 0 180 190" aria-hidden>
+              <g className={styles.calLine}>
+                <path pathLength={1} d="M80 160H20Q6 160 6 146V34Q6 20 20 20H126Q140 20 140 34V74" />
+                <path pathLength={1} d="M38 6V32M108 6V32" />
+              </g>
+              <path className={styles.calFill} d="M6 36Q6 20 20 20H126Q140 20 140 36V50H6Z" />
+              <g className={styles.calFill}>
+                {[26, 52, 78, 104].map((x) => (
+                  <rect key={`a${x}`} x={x} y="66" width="17" height="15" rx="2" />
+                ))}
+                {[26, 52, 78].map((x) => (
+                  <rect key={`b${x}`} x={x} y="90" width="17" height="15" rx="2" />
+                ))}
+                {[26, 52, 78].map((x) => (
+                  <rect key={`c${x}`} x={x} y="114" width="17" height="15" rx="2" />
+                ))}
+              </g>
+              <circle className={styles.clockFace} cx="128" cy="134" r="49" />
+              <g className={styles.hands}>
+                <path className={styles.min} d="M128 134V104" />
+                <path className={styles.hour} d="M128 134V112" />
+              </g>
+            </svg>
+          </article>
+        </div>
+      )}
+
+      {total > 0 && (
+        <div className={styles.all}>
+          <i aria-hidden />
+          <button type="button" onClick={() => setListOpen(true)}>
+            {t("viewAll")}
+            <span aria-hidden>
+              <ArrowRight />
+            </span>
+          </button>
+          <i aria-hidden />
+        </div>
       )}
 
       {/* every notice, a page at a time; one opens on top of the list */}
@@ -177,20 +278,20 @@ export function NoticeBoard({
       </Dialog>
 
       <NoticeDialog subdomain={subdomain} opened={opened} onClose={close} />
-    </>
+    </div>
   );
 }
 
 const useDay = (iso: string) => {
   const format = useFormatter();
-  return (opts: { day?: "numeric"; month?: "short"; year?: "numeric" }) => format.dateTime(new Date(iso), { ...opts, timeZone: "Asia/Dhaka" });
+  return (opts: { day?: "numeric" | "2-digit"; month?: "short"; year?: "numeric" }) => format.dateTime(new Date(iso), { ...opts, timeZone: "Asia/Dhaka" });
 };
 
 /*
- * One notice on the page, as the mockup's card: white, 12px corners, a light edge and a soft shadow;
- * its date as a ruled block (the day extra bold in the deep accent, the month, the year), the title,
- * the start of the text and "View", and the category's icon in a round pale tint at the right.
- * The whole card opens the notice.
+ * One notice on the board: a white rounded row with its date at the left (the month in gold, the
+ * day big and flipping down, the year; a gold rule after it), the category as a pale gold label, the
+ * title and the start of the text on one line each, and an arrow in a round tint at the right. The
+ * whole row opens the notice.
  */
 function NoticeCard({ notice: n, onOpen }: { notice: PublicNoticeItem; onOpen: () => void }) {
   const t = useTranslations("schoolHome.notices");
@@ -199,46 +300,27 @@ function NoticeCard({ notice: n, onOpen }: { notice: PublicNoticeItem; onOpen: (
   const Icon = CATEGORY_ICONS[n.category];
 
   return (
-    <article className="group relative flex h-full items-start justify-between gap-4 rounded-[12px] border border-slate-200/80 bg-white p-5 shadow-sm transition hover:shadow-md">
-      <div className="flex min-w-0 items-start gap-4">
-        <time dateTime={n.publishAt} className="shrink-0 border-r border-slate-200 pr-4 text-center tabular-nums">
-          <span className="block text-2xl leading-none font-extrabold text-brand-ink">{day({ day: "numeric" })}</span>
-          <span className="mt-1 block text-xs font-semibold text-slate-600">{day({ month: "short" })}</span>
-          <span className="block text-[11px] text-slate-500">{day({ year: "numeric" })}</span>
-        </time>
-        <div className="min-w-0">
-          <h3 className="mb-1.5 line-clamp-2 text-sm font-bold text-brand-ink sm:text-[15px]">{n.title}</h3>
-          {n.excerpt && <p className="mb-3 line-clamp-2 text-xs leading-relaxed text-slate-600">{n.excerpt}</p>}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
-            {/* the whole card opens the notice, through this button */}
-            <button
-              type="button"
-              onClick={onOpen}
-              className="inline-flex items-center gap-1.5 font-bold text-brand-ink transition group-hover:text-site-gold after:absolute after:inset-0 after:rounded-[12px] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-brand-ink"
-            >
-              <Eye className="size-3.5" />
-              {t("view")}
-            </button>
-            {n.pinned && (
-              <span className="inline-flex items-center gap-1">
-                <Pin className="size-3" /> {t("pinned")}
-              </span>
-            )}
-            {n.attachmentCount > 0 && (
-              <span className="inline-flex items-center gap-1">
-                <Paperclip className="size-3" /> {t("files", { count: n.attachmentCount })}
-              </span>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* what kind of notice it is */}
-      <span className="pointer-events-none flex size-10 shrink-0 items-center justify-center rounded-full bg-site-ice text-brand-ink">
-        <Icon aria-hidden className="size-4" />
-        <span className="sr-only">{tCategory(n.category)}</span>
+    <button type="button" className={styles.row} onClick={onOpen}>
+      <time dateTime={n.publishAt}>
+        <span>{day({ month: "short" })}</span>
+        <b>{day({ day: "2-digit" })}</b>
+        <span>{day({ year: "numeric" })}</span>
+      </time>
+      <span className={styles.tag}>
+        <Icon aria-hidden />
+        {tCategory(n.category)}
       </span>
-    </article>
+      <strong>{n.title}</strong>
+      {n.excerpt && <span className={styles.desc}>{n.excerpt}</span>}
+      {(n.pinned || n.attachmentCount > 0) && (
+        <span className="sr-only">
+          {n.pinned && t("pinned")} {n.attachmentCount > 0 && t("files", { count: n.attachmentCount })}
+        </span>
+      )}
+      <span className={styles.go} aria-hidden>
+        <ChevronRight />
+      </span>
+    </button>
   );
 }
 

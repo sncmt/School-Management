@@ -6028,7 +6028,11 @@
       "until": "{date} পর্যন্ত",
       "notFound": "নোটিশটি পাওয়া যাচ্ছে না",
       "notFoundHint": "নোটিশটি সরানো হয়েছে বা আর পাবলিক নেই।",
-      "label": "নোটিশ"
+            "label": "Notices",
+      "boardTitle": "Notice Board",
+      "subtitle": "Stay updated with the latest news, events and important announcements.",
+      "important": "Important",
+      "readMore": "Read More"
     },
     "hero": {
       "tagline": "যেখানে কৌতূহলী মন বেড়ে ওঠে, চরিত্র গড়ে ওঠে, আর প্রতিটি শিক্ষার্থী নিজেকে মেলে ধরার সুযোগ পায়।",

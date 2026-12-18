@@ -6028,7 +6028,11 @@
       "until": "until {date}",
       "notFound": "Notice not available",
       "notFoundHint": "This notice has been removed or is no longer public.",
-      "label": "Notices"
+            "label": "Notices",
+      "boardTitle": "Notice Board",
+      "subtitle": "Stay updated with the latest news, events and important announcements.",
+      "important": "Important",
+      "readMore": "Read More"
     },
     "hero": {
       "tagline": "A place where curious minds grow, character is shaped, and every student is helped to shine.",
